@@ -3503,22 +3503,25 @@
         ]
       },
       "interaction": {
-        "mode": "stand-beside",
+        "mode": "multi-layer",
         "approachOffset": {
-          "x": 0,
-          "y": 46
+          "x": 12,
+          "y": 56
         },
         "seatOffset": {
-          "x": 0,
-          "y": 46
+          "x": 282,
+          "y": 352
         },
         "exitOffset": {
-          "x": 0,
-          "y": 54
+          "x": 18,
+          "y": 72
         },
-        "facing": "n",
+        "facing": "left",
         "characterAnim": "player-tend-chickens-strip",
-        "characterLayer": "ysort"
+        "characterLayer": "between",
+        "backPath": "assets/buildings/chickens-t2-reinforced-chicken-yard-back.webp",
+        "frontPath": "assets/buildings/chickens-t2-reinforced-chicken-yard-front.webp",
+        "fxPath": "assets/buildings/chickens-t2-reinforced-chicken-yard-fx-strip.webp"
       },
       "bbox": [
         38,
@@ -6025,22 +6028,25 @@
         ]
       },
       "interaction": {
-        "mode": "stand-beside",
+        "mode": "multi-layer",
         "approachOffset": {
-          "x": 0,
-          "y": 46
+          "x": 34,
+          "y": 48
         },
         "seatOffset": {
-          "x": 0,
-          "y": 46
+          "x": 330,
+          "y": 425
         },
         "exitOffset": {
-          "x": 0,
-          "y": 54
+          "x": 46,
+          "y": 62
         },
-        "facing": "n",
+        "facing": "left",
         "characterAnim": "player-cook-stove-strip",
-        "characterLayer": "ysort"
+        "characterLayer": "between",
+        "backPath": "assets/buildings/hearth-t2-cast-iron-wood-stove-back.webp",
+        "frontPath": "assets/buildings/hearth-t2-cast-iron-wood-stove-front.webp",
+        "fxPath": "assets/buildings/hearth-t2-cast-iron-wood-stove-fx-strip.webp"
       },
       "bbox": [
         69,
@@ -11366,22 +11372,25 @@
         ]
       },
       "interaction": {
-        "mode": "stand-beside",
+        "mode": "multi-layer",
         "approachOffset": {
-          "x": 0,
+          "x": -36,
           "y": 46
         },
         "seatOffset": {
-          "x": 0,
-          "y": 46
+          "x": 196,
+          "y": 352
         },
         "exitOffset": {
-          "x": 0,
-          "y": 54
+          "x": -48,
+          "y": 60
         },
-        "facing": "n",
+        "facing": "left",
         "characterAnim": "player-storage-sort-strip",
-        "characterLayer": "ysort"
+        "characterLayer": "between",
+        "backPath": "assets/buildings/storage-t2-reinforced-supply-shed-back.webp",
+        "frontPath": "assets/buildings/storage-t2-reinforced-supply-shed-front.webp",
+        "fxPath": "assets/buildings/storage-t2-reinforced-supply-shed-fx-strip.webp"
       },
       "bbox": [
         31,
@@ -13403,22 +13412,25 @@
         ]
       },
       "interaction": {
-        "mode": "stand-beside",
+        "mode": "multi-layer",
         "approachOffset": {
-          "x": 0,
-          "y": 46
+          "x": 18,
+          "y": 48
         },
         "seatOffset": {
-          "x": 0,
-          "y": 46
+          "x": 296,
+          "y": 378
         },
         "exitOffset": {
-          "x": 0,
-          "y": 54
+          "x": 24,
+          "y": 62
         },
-        "facing": "n",
+        "facing": "left",
         "characterAnim": "player-wash-shower-strip",
-        "characterLayer": "ysort"
+        "characterLayer": "between",
+        "backPath": "assets/buildings/wash-t2-privacy-outdoor-shower-back.webp",
+        "frontPath": "assets/buildings/wash-t2-privacy-outdoor-shower-front.webp",
+        "fxPath": "assets/buildings/wash-t2-privacy-outdoor-shower-fx-strip.webp"
       },
       "bbox": [
         69,
@@ -15440,22 +15452,25 @@
         ]
       },
       "interaction": {
-        "mode": "stand-beside",
+        "mode": "multi-layer",
         "approachOffset": {
-          "x": 0,
-          "y": 46
+          "x": 42,
+          "y": 44
         },
         "seatOffset": {
-          "x": 0,
-          "y": 46
+          "x": 360,
+          "y": 395
         },
         "exitOffset": {
-          "x": 0,
-          "y": 54
+          "x": 54,
+          "y": 58
         },
-        "facing": "n",
+        "facing": "left",
         "characterAnim": "player-water-fetch-strip",
-        "characterLayer": "ysort"
+        "characterLayer": "between",
+        "backPath": "assets/buildings/water-t3-water-tower-well-back.webp",
+        "frontPath": "assets/buildings/water-t3-water-tower-well-front.webp",
+        "fxPath": "assets/buildings/water-t3-water-tower-well-fx-strip.webp"
       },
       "bbox": [
         39,
@@ -16022,22 +16037,25 @@
         ]
       },
       "interaction": {
-        "mode": "stand-beside",
+        "mode": "multi-layer",
         "approachOffset": {
-          "x": 0,
-          "y": 46
-        },
-        "seatOffset": {
-          "x": 0,
-          "y": 46
-        },
-        "exitOffset": {
-          "x": 0,
+          "x": 32,
           "y": 54
         },
-        "facing": "n",
+        "seatOffset": {
+          "x": 315,
+          "y": 382
+        },
+        "exitOffset": {
+          "x": 48,
+          "y": 70
+        },
+        "facing": "left",
         "characterAnim": "player-workshop-craft-strip",
-        "characterLayer": "ysort"
+        "characterLayer": "between",
+        "backPath": "assets/buildings/workshop-t2-covered-workbench-back.webp",
+        "frontPath": "assets/buildings/workshop-t2-covered-workbench-front.webp",
+        "fxPath": "assets/buildings/workshop-t2-covered-workbench-fx-strip.webp"
       },
       "bbox": [
         67,
