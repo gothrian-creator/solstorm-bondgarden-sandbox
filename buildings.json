@@ -1,0 +1,687 @@
+[
+  {
+    "id": "water-collection",
+    "name": "Water Collection",
+    "sv": "Vatteninsamling",
+    "category": "Vatten",
+    "purpose": "Dricksvatten, odling, hygien",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Rain Barrels",
+        "visual": "Blå plasttunnor under stuprör, presenning som tratt"
+      },
+      {
+        "tier": 2,
+        "name": "Hand-Pump Well",
+        "visual": "Gjutet järnhandpump på stensockel, hink och tråg bredvid"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1 (balkong/tak) – T2 (liten tank)",
+      "house": "T1–T2 (T2 = tidigare T3, om tomt finns)",
+      "farm": "T1–T2"
+    },
+    "skill": "T2: Ingenjör",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Filtered Cistern",
+      "visual": "Stor tank med grus-/kolfilter i lager, kran och lock",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1 (balkong/tak) – T2 (liten tank)",
+      "house": "T1–T2; T3 om tomt finns",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "T3: Ingenjör",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —",
+    "note": "Bas nära vattendrag (bäck/å/sjö) kan dessutom hämta råvatten därifrån: hinkar i början, pump/ledning senare. Råvattnet måste kokas eller filtreras. Se designdok 2026-12-17."
+  },
+  {
+    "id": "garden-plots",
+    "name": "Garden Plots",
+    "sv": "Odling",
+    "category": "Mat",
+    "purpose": "Grönsaker och potatis",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Planter Boxes",
+        "visual": "Hopspikade lådor och hinkar med jord"
+      },
+      {
+        "tier": 2,
+        "name": "Greenhouse",
+        "visual": "Växthus av gamla fönster och plast med vattentunnor inne"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1 (fönsterbräda/balkong)",
+      "house": "T1–T2 (trädgårdsland)",
+      "farm": "T1–T2 + Åker (plöjd mark)"
+    },
+    "skill": "T2: Ingenjör eller Bonde",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Raised Beds",
+      "visual": "Rader av upphöjda bäddar i trä med gångar och spaljéer",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1 (fönsterbräda/balkong)",
+      "house": "T1–T3 (trädgårdsland)",
+      "farm": "T1–T3 + Åker (plöjd mark)"
+    },
+    "previousSkill": "T3: Ingenjör eller Bonde",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "field-ploughed-acre",
+    "name": "Field / Ploughed Acre",
+    "sv": "Åker",
+    "category": "Mat",
+    "purpose": "Storskalig mat (spannmål, potatis)",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Hand-dug Patch",
+        "visual": "Spadvänd jord, några rader potatis"
+      },
+      {
+        "tier": 2,
+        "name": "Irrigated Field",
+        "visual": "Åker med diken och vattenränna från brunnen"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "–",
+      "house": "–",
+      "farm": "T1–T2"
+    },
+    "skill": "Bonde (öppet om kravet gäller nya T2)",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Ploughed Field",
+      "visual": "Plöjda fåror med häst-/handplog",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "–",
+      "house": "–",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "T2: Bonde",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "chicken-coop",
+    "name": "Chicken Coop & Run",
+    "sv": "Hönsgård",
+    "category": "Djur",
+    "purpose": "Ägg och protein. Egen inhägnad byggnad för hönsen; djur ger stora överlevnadsbuffar.",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Improvised Coop & Run",
+        "visual": "Enkel hönsgård: hopspikad bur av lastpallar och brädor med nätruta som rastgård"
+      },
+      {
+        "tier": 2,
+        "name": "Proper Coop & Fenced Run",
+        "visual": "Ordentlig, permanent hönsgård: timrat hönshus med värpreden och lucka, inhägnad rastgård med nät över"
+      }
+    ],
+    "maxTiers": 2,
+    "baseAvail": {
+      "apartment": "– (inga djur i lägenhet)",
+      "house": "T1–T2 (om tomt/gård finns – öppet)",
+      "farm": "T1–T2"
+    },
+    "skill": "– (öppet)",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "cow-pasture",
+    "name": "Free-range Cow Pasture with Shelter",
+    "sv": "Kohage med ligghall",
+    "category": "Djur",
+    "purpose": "Frigående kor: mjölk, mejeriprodukter och matsäkerhet. Öppen beteshage med tak över liggplatsen.",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Simple Pasture & Lean-to",
+        "visual": "Enkel kohage: stängsel av stolpar och rep/tråd, provisoriskt lutande skärmtak som liggskydd, vattentråg"
+      },
+      {
+        "tier": 2,
+        "name": "Proper Pasture & Roofed Shelter",
+        "visual": "Ordentlig kohage: rejält staket, permanent ligghall med tak och halm, mjölkpall och vattenkar"
+      }
+    ],
+    "maxTiers": 2,
+    "baseAvail": {
+      "apartment": "– (inga djur i lägenhet)",
+      "house": "– (kräver betesmark – öppet)",
+      "farm": "T1–T2"
+    },
+    "skill": "– (öppet)",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "horse-paddock",
+    "name": "Horse Paddock with Wind Shelter",
+    "sv": "Hästhage med vindskydd",
+    "category": "Djur",
+    "purpose": "Hästar som tyst, bränslefritt färdmedel på världskartan. Hästar behöver bara tak över huvudet och tillgång till vatten – ingen uppgradering.",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Paddock with Wind Shelter",
+        "visual": "Hästhage utomhus med vindskydd/skärmtak, vattenkar och höhäck, stolpe att binda hästen vid"
+      }
+    ],
+    "maxTiers": 1,
+    "baseAvail": {
+      "apartment": "– (inga djur i lägenhet)",
+      "house": "– (kräver mark – öppet)",
+      "farm": "T1 (enda steget)"
+    },
+    "skill": "–",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —",
+    "note": "1 tier, inga uppgraderingar (beslut 2026-12-17)."
+  },
+  {
+    "id": "food-preservation",
+    "name": "Food Preservation",
+    "sv": "Matkonservering",
+    "category": "Mat",
+    "purpose": "Torka, röka, lagra mat längre",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Drying Rack",
+        "visual": "Torkställning med strängar av kött och svamp"
+      },
+      {
+        "tier": 2,
+        "name": "Root Cellar",
+        "visual": "Jordkällare med trädörr, hyllor med burkar och potatislårar"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1",
+      "house": "T1 (T2 = öppet: tidigare tak under gamla T3)",
+      "farm": "T1–T2"
+    },
+    "skill": "T2: Ingenjör",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Smokehouse",
+      "visual": "Litet rökeri av plåt och tegel med rök ur skorsten",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1",
+      "house": "T1–T2",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "T3: Ingenjör",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "perimeter-wall",
+    "name": "Perimeter Wall",
+    "sv": "Mur / staket",
+    "category": "Försvar",
+    "purpose": "Hindrar inkräktare",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Scrap Fence",
+        "visual": "Lappat staket av lastpallar, plåt och bildörrar"
+      },
+      {
+        "tier": 2,
+        "name": "Reinforced Metal Wall",
+        "visual": "Plåtmur på stålstolpar med taggtråd i krönet"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1 (barrikadera trapphus)",
+      "house": "T1 (T2 = öppet: tidigare tak under gamla T3)",
+      "farm": "T1–T2"
+    },
+    "skill": "T2: Ingenjör",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Timber Palisade",
+      "visual": "Tät palissad av vässade stockar",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1 (barrikadera trapphus)",
+      "house": "T1–T2",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "T3: Ingenjör",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "gate",
+    "name": "Gate",
+    "sv": "Grind / port",
+    "category": "Försvar",
+    "purpose": "Kontrollerad in/utfart",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Barricaded Door",
+        "visual": "Dörr med möbler staplade bakom"
+      },
+      {
+        "tier": 2,
+        "name": "Steel Gate + Chicane",
+        "visual": "Svetsad stålport med sicksackgång framför"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1 (T2 = öppet: tidigare tak under gamla T3; trapphusdörr)",
+      "house": "T1–T2",
+      "farm": "T1–T2"
+    },
+    "skill": "T2: Ingenjör",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Timber Gate",
+      "visual": "Dubbel trägrind med bom",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1–T2 (trapphusdörr)",
+      "house": "T1–T3",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "T3: Ingenjör",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "lookout",
+    "name": "Lookout",
+    "sv": "Utkik / vakttorn",
+    "category": "Försvar",
+    "purpose": "Ser räder i tid, förlänger synfält",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Lookout Perch",
+        "visual": "Stol och kikare vid fönster/tak"
+      },
+      {
+        "tier": 2,
+        "name": "Watchtower + Watchpost",
+        "visual": "Täckt torn med skyddsplåt, signalklocka och lykta"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1 (tak/fönster)",
+      "house": "T1 (T2 = öppet: tidigare tak under gamla T3)",
+      "farm": "T1–T2"
+    },
+    "skill": "T2: Ingenjör",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Watch Platform",
+      "visual": "Träplattform på stolpar med stege",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1 (tak/fönster)",
+      "house": "T1–T2",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "T2–T3: Ingenjör",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "hearth",
+    "name": "Hearth",
+    "sv": "Eldstad",
+    "category": "Värme",
+    "purpose": "Värme, matlagning, kokning av vatten",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Fire Pit",
+        "visual": "Stenring med glöd och vedhög"
+      },
+      {
+        "tier": 2,
+        "name": "Insulated Brick Hearth",
+        "visual": "Murad tegelspis med bakugn och värmemagasin"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1 (balkong) – T2 (kamin med rör)",
+      "house": "T1–T2",
+      "farm": "T1–T2"
+    },
+    "skill": "T2: Ingenjör",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Wood Stove",
+      "visual": "Gjutjärnskamin med rör ut genom fönster/vägg",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1 (balkong) – T2 (kamin med rör)",
+      "house": "T1–T3",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "T3: Ingenjör",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "built-in-kitchen",
+    "name": "Built-in Kitchen & Stove",
+    "sv": "Inbyggt kök & spis",
+    "category": "Matlagning",
+    "purpose": "Finns redan i lägenhet, hus och boningshus. Elspisen är död efter nätsammanbrottet; kopplas en generator (med bränsle) in får spisen ström och kan användas för riktig matlagning. Utan el: stormkök, vedspis eller eldstad.",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Existing Kitchen (no power)",
+        "visual": "Befintligt kök med elspis, mörk och kall; sladd/generator syns inkopplad när den är strömsatt"
+      }
+    ],
+    "maxTiers": 1,
+    "baseAvail": {
+      "apartment": "Finns från start (kräver generator + bränsle)",
+      "house": "Finns från start (kräver generator + bränsle)",
+      "farm": "Finns från start i boningshuset (kräver generator + bränsle)"
+    },
+    "skill": "–",
+    "cost": "Ingen byggkostnad (finns från start); generator + bränsle (—)",
+    "card": "Cook Food",
+    "scaling": "–",
+    "existingStation": true,
+    "note": "Befintlig station, inte en byggbar uppgraderingskedja. Ingen uppgradering beslutad."
+  },
+  {
+    "id": "storage",
+    "name": "Storage",
+    "sv": "Förråd",
+    "category": "Lager",
+    "purpose": "Lagerplatser, skydd mot stöld och förfall",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Crates & Boxes",
+        "visual": "Staplade lådor och plastbackar"
+      },
+      {
+        "tier": 2,
+        "name": "Secure Storeroom",
+        "visual": "Låst rum med stålhyllor, inventarielista på väggen"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1 (T2 = öppet: tidigare tak under gamla T3)",
+      "house": "T1–T2",
+      "farm": "T1–T2"
+    },
+    "skill": "–",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Shelved Pantry",
+      "visual": "Hyllor med etiketter och hänglås",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1–T2",
+      "house": "T1–T3",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "–",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "workshop",
+    "name": "Workshop",
+    "sv": "Verkstad",
+    "category": "Produktion",
+    "purpose": "Låser upp tillverkning och vapenuppgraderingar",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Workbench",
+        "visual": "Arbetsbänk med skruvstycke och verktygstavla"
+      },
+      {
+        "tier": 2,
+        "name": "Forge / Machine Shop",
+        "visual": "Ässja med blåsbälg, städ och handdriven svarv"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1",
+      "house": "T1 (T2 = öppet: tidigare tak under gamla T3)",
+      "farm": "T1–T2"
+    },
+    "skill": "Ingenjör/Hantverkare (öppet om kravet gäller nya T2); T2: Ingenjör + Smed",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Tool Shed Workshop",
+      "visual": "Skjul med hyllor av verktyg, städ och sågbock",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1",
+      "house": "T1–T2",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "T2: Ingenjör/Hantverkare; T3: Ingenjör + Smed",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "infirmary",
+    "name": "Infirmary",
+    "sv": "Sjukstuga",
+    "category": "Hälsa",
+    "purpose": "Behandla sår och sjukdom, isolera smitta",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "First-Aid Corner",
+        "visual": "Madrass och låda med förband"
+      },
+      {
+        "tier": 2,
+        "name": "Field Clinic",
+        "visual": "Separat rum med sängar, instrumentbord och isolering"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1 (T2 = öppet: tidigare tak under gamla T3)",
+      "house": "T1–T2",
+      "farm": "T1–T2"
+    },
+    "skill": "Sjukvård (öppet om kravet gäller nya T2); T2: Läkare",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Sickbay",
+      "visual": "Två britsar, draperier och medicinhylla",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1–T2",
+      "house": "T1–T3",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "T2: Sjukvård; T3: Läkare",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "wash-station",
+    "name": "Wash Station",
+    "sv": "Tvättstation",
+    "category": "Hygien",
+    "purpose": "Hygien mot sjukdom, moral",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Wash Basin",
+        "visual": "Balja och kanna på en pall"
+      },
+      {
+        "tier": 2,
+        "name": "Sauna & Bathhouse",
+        "visual": "Vedeldad bastu med tvättrum – nordisk moral-boost"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1 (T2 = öppet: tidigare tak under gamla T3)",
+      "house": "T1–T2",
+      "farm": "T1–T2"
+    },
+    "skill": "T2: Ingenjör",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Wash Station",
+      "visual": "Hink-dusch, tvättbräda och gråvattenränna",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1–T2",
+      "house": "T1–T3",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "T3: Ingenjör",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —",
+    "note": "Bas nära vattendrag får en naturlig hygienfördel: överlevare och spelaren kan tvätta sig/bada där (små lägeranimationer)."
+  },
+  {
+    "id": "latrine",
+    "name": "Latrine",
+    "sv": "Latrin",
+    "category": "Hygien",
+    "purpose": "Minskar sjukdom",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Latrine Bucket",
+        "visual": "Hink med lock och sågspån"
+      },
+      {
+        "tier": 2,
+        "name": "Composting Toilet",
+        "visual": "Ventilerad komposttoalett – gödsel till odlingen"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1",
+      "house": "T1–T2",
+      "farm": "T1–T2"
+    },
+    "skill": "T2: Ingenjör",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Outhouse",
+      "visual": "Utedass med hjärta i dörren",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1",
+      "house": "T1–T3",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "T3: Ingenjör",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  },
+  {
+    "id": "living-quarters",
+    "name": "Living Quarters",
+    "sv": "Sovplatser",
+    "category": "Boende",
+    "purpose": "Vila, kapacitet för rekryter, moral",
+    "tiers": [
+      {
+        "tier": 1,
+        "name": "Mattresses on Floor",
+        "visual": "Madrasser och filtar på golvet"
+      },
+      {
+        "tier": 2,
+        "name": "Insulated Quarters",
+        "visual": "Isolerade rum med gardiner, mattor och personliga föremål"
+      }
+    ],
+    "baseAvail": {
+      "apartment": "T1 (T2 = öppet: tidigare tak under gamla T3)",
+      "house": "T1–T2",
+      "farm": "T1–T2"
+    },
+    "skill": "–",
+    "cost": "Tid + ansträngning (—) + material (—)",
+    "card": "Build Structure / Upgrade Building",
+    "maxTiers": 2,
+    "retiredTier": {
+      "tier": 2,
+      "name": "Bunk Room",
+      "visual": "Våningssängar av virke, personliga lådor",
+      "note": "Tidigare mellansteg (gamla Tier 2). Utgått som eget steg 2026-12-17; kan återanvändas som art-/variantreferens."
+    },
+    "previousBaseAvail": {
+      "apartment": "T1–T2",
+      "house": "T1–T3",
+      "farm": "T1–T3"
+    },
+    "previousSkill": "–",
+    "scaling": "Byggkostnad och avkastning skalas proportionellt med bastypen (Lägenhet liten < Hus mellan < Bondgård stor). Värden: —"
+  }
+]

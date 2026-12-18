@@ -1,0 +1,1582 @@
+{
+  "bases": [
+    {
+      "id": "base-farm-plot-overview",
+      "path": "assets/bases/base-farm-plot-overview.webp",
+      "width": 1280,
+      "height": 1280
+    },
+    {
+      "id": "base-farm-plot-overview-stream",
+      "path": "assets/bases/base-farm-plot-overview-stream.webp",
+      "width": 1280,
+      "height": 1280
+    },
+    {
+      "id": "farm-house-interior-overview",
+      "path": "assets/bases/farm-house-interior-overview.webp",
+      "width": 1280,
+      "height": 1280
+    },
+    {
+      "id": "farm-kitchen-unpowered",
+      "path": "assets/bases/farm-kitchen-unpowered.webp",
+      "width": 768,
+      "height": 768
+    },
+    {
+      "id": "farm-kitchen-powered",
+      "path": "assets/bases/farm-kitchen-powered.webp",
+      "width": 768,
+      "height": 768
+    },
+    {
+      "id": "base-house-plot-overview",
+      "path": "assets/bases/base-house-plot-overview.webp",
+      "width": 1280,
+      "height": 1280
+    },
+    {
+      "id": "base-apt-floorplan-shell",
+      "path": "assets/bases/base-apt-floorplan-shell.webp",
+      "width": 1280,
+      "height": 1280
+    }
+  ],
+  "buildings": [
+    {
+      "id": "apt-medical-t1-first-aid-corner-damaged",
+      "baseId": "apt-medical-t1-first-aid-corner",
+      "state": "damaged",
+      "path": "assets/buildings/apt-medical-t1-first-aid-corner-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-medical-t1-first-aid-corner-demolished",
+      "baseId": "apt-medical-t1-first-aid-corner",
+      "state": "demolished",
+      "path": "assets/buildings/apt-medical-t1-first-aid-corner-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-medical-t1-first-aid-corner",
+      "baseId": "apt-medical-t1-first-aid-corner",
+      "state": "intact",
+      "path": "assets/buildings/apt-medical-t1-first-aid-corner.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-medical-t2-stocked-sickbay-nook-damaged",
+      "baseId": "apt-medical-t2-stocked-sickbay-nook",
+      "state": "damaged",
+      "path": "assets/buildings/apt-medical-t2-stocked-sickbay-nook-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-medical-t2-stocked-sickbay-nook-demolished",
+      "baseId": "apt-medical-t2-stocked-sickbay-nook",
+      "state": "demolished",
+      "path": "assets/buildings/apt-medical-t2-stocked-sickbay-nook-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-medical-t2-stocked-sickbay-nook",
+      "baseId": "apt-medical-t2-stocked-sickbay-nook",
+      "state": "intact",
+      "path": "assets/buildings/apt-medical-t2-stocked-sickbay-nook.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-radio-t1-window-radio-table-damaged",
+      "baseId": "apt-radio-t1-window-radio-table",
+      "state": "damaged",
+      "path": "assets/buildings/apt-radio-t1-window-radio-table-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-radio-t1-window-radio-table-demolished",
+      "baseId": "apt-radio-t1-window-radio-table",
+      "state": "demolished",
+      "path": "assets/buildings/apt-radio-t1-window-radio-table-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-radio-t1-window-radio-table",
+      "baseId": "apt-radio-t1-window-radio-table",
+      "state": "intact",
+      "path": "assets/buildings/apt-radio-t1-window-radio-table.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-radio-t2-full-window-comms-station-damaged",
+      "baseId": "apt-radio-t2-full-window-comms-station",
+      "state": "damaged",
+      "path": "assets/buildings/apt-radio-t2-full-window-comms-station-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-radio-t2-full-window-comms-station-demolished",
+      "baseId": "apt-radio-t2-full-window-comms-station",
+      "state": "demolished",
+      "path": "assets/buildings/apt-radio-t2-full-window-comms-station-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-radio-t2-full-window-comms-station",
+      "baseId": "apt-radio-t2-full-window-comms-station",
+      "state": "intact",
+      "path": "assets/buildings/apt-radio-t2-full-window-comms-station.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-storage-t1-stacked-crates-shelf-damaged",
+      "baseId": "apt-storage-t1-stacked-crates-shelf",
+      "state": "damaged",
+      "path": "assets/buildings/apt-storage-t1-stacked-crates-shelf-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-storage-t1-stacked-crates-shelf-demolished",
+      "baseId": "apt-storage-t1-stacked-crates-shelf",
+      "state": "demolished",
+      "path": "assets/buildings/apt-storage-t1-stacked-crates-shelf-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-storage-t1-stacked-crates-shelf",
+      "baseId": "apt-storage-t1-stacked-crates-shelf",
+      "state": "intact",
+      "path": "assets/buildings/apt-storage-t1-stacked-crates-shelf.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-storage-t2-reinforced-pantry-shelving-damaged",
+      "baseId": "apt-storage-t2-reinforced-pantry-shelving",
+      "state": "damaged",
+      "path": "assets/buildings/apt-storage-t2-reinforced-pantry-shelving-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-storage-t2-reinforced-pantry-shelving-demolished",
+      "baseId": "apt-storage-t2-reinforced-pantry-shelving",
+      "state": "demolished",
+      "path": "assets/buildings/apt-storage-t2-reinforced-pantry-shelving-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "apt-storage-t2-reinforced-pantry-shelving",
+      "baseId": "apt-storage-t2-reinforced-pantry-shelving",
+      "state": "intact",
+      "path": "assets/buildings/apt-storage-t2-reinforced-pantry-shelving.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cable-bend-90",
+      "baseId": "cable-bend-90",
+      "state": "intact",
+      "path": "assets/buildings/cable-bend-90.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cable-straight",
+      "baseId": "cable-straight",
+      "state": "intact",
+      "path": "assets/buildings/cable-straight.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cable-wall-transition",
+      "baseId": "cable-wall-transition",
+      "state": "intact",
+      "path": "assets/buildings/cable-wall-transition.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cattle-t1-simple-pasture-damaged",
+      "baseId": "cattle-t1-simple-pasture",
+      "state": "damaged",
+      "path": "assets/buildings/cattle-t1-simple-pasture-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cattle-t1-simple-pasture-demolished",
+      "baseId": "cattle-t1-simple-pasture",
+      "state": "demolished",
+      "path": "assets/buildings/cattle-t1-simple-pasture-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cattle-t1-simple-pasture",
+      "baseId": "cattle-t1-simple-pasture",
+      "state": "intact",
+      "path": "assets/buildings/cattle-t1-simple-pasture.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cattle-t2-proper-cow-barn-pasture-damaged",
+      "baseId": "cattle-t2-proper-cow-barn-pasture",
+      "state": "damaged",
+      "path": "assets/buildings/cattle-t2-proper-cow-barn-pasture-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cattle-t2-proper-cow-barn-pasture-demolished",
+      "baseId": "cattle-t2-proper-cow-barn-pasture",
+      "state": "demolished",
+      "path": "assets/buildings/cattle-t2-proper-cow-barn-pasture-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cattle-t2-proper-cow-barn-pasture",
+      "baseId": "cattle-t2-proper-cow-barn-pasture",
+      "state": "intact",
+      "path": "assets/buildings/cattle-t2-proper-cow-barn-pasture.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cattle-t3-nordic-dairy-barn-damaged",
+      "baseId": "cattle-t3-nordic-dairy-barn",
+      "state": "damaged",
+      "path": "assets/buildings/cattle-t3-nordic-dairy-barn-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cattle-t3-nordic-dairy-barn-demolished",
+      "baseId": "cattle-t3-nordic-dairy-barn",
+      "state": "demolished",
+      "path": "assets/buildings/cattle-t3-nordic-dairy-barn-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cattle-t3-nordic-dairy-barn",
+      "baseId": "cattle-t3-nordic-dairy-barn",
+      "state": "intact",
+      "path": "assets/buildings/cattle-t3-nordic-dairy-barn.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "chickens-t1-improvised-chicken-coop-damaged",
+      "baseId": "chickens-t1-improvised-chicken-coop",
+      "state": "damaged",
+      "path": "assets/buildings/chickens-t1-improvised-chicken-coop-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "chickens-t1-improvised-chicken-coop-demolished",
+      "baseId": "chickens-t1-improvised-chicken-coop",
+      "state": "demolished",
+      "path": "assets/buildings/chickens-t1-improvised-chicken-coop-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "chickens-t1-improvised-chicken-coop",
+      "baseId": "chickens-t1-improvised-chicken-coop",
+      "state": "intact",
+      "path": "assets/buildings/chickens-t1-improvised-chicken-coop.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "chickens-t2-reinforced-chicken-yard-damaged",
+      "baseId": "chickens-t2-reinforced-chicken-yard",
+      "state": "damaged",
+      "path": "assets/buildings/chickens-t2-reinforced-chicken-yard-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "chickens-t2-reinforced-chicken-yard-demolished",
+      "baseId": "chickens-t2-reinforced-chicken-yard",
+      "state": "demolished",
+      "path": "assets/buildings/chickens-t2-reinforced-chicken-yard-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "chickens-t2-reinforced-chicken-yard",
+      "baseId": "chickens-t2-reinforced-chicken-yard",
+      "state": "intact",
+      "path": "assets/buildings/chickens-t2-reinforced-chicken-yard.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "chickens-t3-insulated-henhouse-damaged",
+      "baseId": "chickens-t3-insulated-henhouse",
+      "state": "damaged",
+      "path": "assets/buildings/chickens-t3-insulated-henhouse-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "chickens-t3-insulated-henhouse-demolished",
+      "baseId": "chickens-t3-insulated-henhouse",
+      "state": "demolished",
+      "path": "assets/buildings/chickens-t3-insulated-henhouse-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "chickens-t3-insulated-henhouse",
+      "baseId": "chickens-t3-insulated-henhouse",
+      "state": "intact",
+      "path": "assets/buildings/chickens-t3-insulated-henhouse.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "farming-t1-planter-boxes-damaged",
+      "baseId": "farming-t1-planter-boxes",
+      "state": "damaged",
+      "path": "assets/buildings/farming-t1-planter-boxes-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "farming-t1-planter-boxes-demolished",
+      "baseId": "farming-t1-planter-boxes",
+      "state": "demolished",
+      "path": "assets/buildings/farming-t1-planter-boxes-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "farming-t1-planter-boxes",
+      "baseId": "farming-t1-planter-boxes",
+      "state": "intact",
+      "path": "assets/buildings/farming-t1-planter-boxes.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "farming-t2-raised-garden-beds-damaged",
+      "baseId": "farming-t2-raised-garden-beds",
+      "state": "damaged",
+      "path": "assets/buildings/farming-t2-raised-garden-beds-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "farming-t2-raised-garden-beds-demolished",
+      "baseId": "farming-t2-raised-garden-beds",
+      "state": "demolished",
+      "path": "assets/buildings/farming-t2-raised-garden-beds-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "farming-t2-raised-garden-beds",
+      "baseId": "farming-t2-raised-garden-beds",
+      "state": "intact",
+      "path": "assets/buildings/farming-t2-raised-garden-beds.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "field-t1-hand-dug-patch",
+      "baseId": "field-t1-hand-dug-patch",
+      "state": "intact",
+      "path": "assets/buildings/field-t1-hand-dug-patch.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "field-t2-irrigated-field",
+      "baseId": "field-t2-irrigated-field",
+      "state": "intact",
+      "path": "assets/buildings/field-t2-irrigated-field.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "field-t3-estate-irrigated-acre",
+      "baseId": "field-t3-estate-irrigated-acre",
+      "state": "intact",
+      "path": "assets/buildings/field-t3-estate-irrigated-acre.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "garden-t3-heated-greenhouse-damaged",
+      "baseId": "garden-t3-heated-greenhouse",
+      "state": "damaged",
+      "path": "assets/buildings/garden-t3-heated-greenhouse-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "garden-t3-heated-greenhouse-demolished",
+      "baseId": "garden-t3-heated-greenhouse",
+      "state": "demolished",
+      "path": "assets/buildings/garden-t3-heated-greenhouse-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "garden-t3-heated-greenhouse",
+      "baseId": "garden-t3-heated-greenhouse",
+      "state": "intact",
+      "path": "assets/buildings/garden-t3-heated-greenhouse.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "gate-t1-barricaded-wooden-gate-damaged",
+      "baseId": "gate-t1-barricaded-wooden-gate",
+      "state": "damaged",
+      "path": "assets/buildings/gate-t1-barricaded-wooden-gate-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "gate-t1-barricaded-wooden-gate-demolished",
+      "baseId": "gate-t1-barricaded-wooden-gate",
+      "state": "demolished",
+      "path": "assets/buildings/gate-t1-barricaded-wooden-gate-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "gate-t1-barricaded-wooden-gate",
+      "baseId": "gate-t1-barricaded-wooden-gate",
+      "state": "intact",
+      "path": "assets/buildings/gate-t1-barricaded-wooden-gate.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "gate-t2-reinforced-steel-gate-damaged",
+      "baseId": "gate-t2-reinforced-steel-gate",
+      "state": "damaged",
+      "path": "assets/buildings/gate-t2-reinforced-steel-gate-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "gate-t2-reinforced-steel-gate-demolished",
+      "baseId": "gate-t2-reinforced-steel-gate",
+      "state": "demolished",
+      "path": "assets/buildings/gate-t2-reinforced-steel-gate-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "gate-t2-reinforced-steel-gate",
+      "baseId": "gate-t2-reinforced-steel-gate",
+      "state": "intact",
+      "path": "assets/buildings/gate-t2-reinforced-steel-gate.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "gate-t3-armored-checkpoint-gate-damaged",
+      "baseId": "gate-t3-armored-checkpoint-gate",
+      "state": "damaged",
+      "path": "assets/buildings/gate-t3-armored-checkpoint-gate-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "gate-t3-armored-checkpoint-gate-demolished",
+      "baseId": "gate-t3-armored-checkpoint-gate",
+      "state": "demolished",
+      "path": "assets/buildings/gate-t3-armored-checkpoint-gate-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "gate-t3-armored-checkpoint-gate",
+      "baseId": "gate-t3-armored-checkpoint-gate",
+      "state": "intact",
+      "path": "assets/buildings/gate-t3-armored-checkpoint-gate.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "hearth-t1-open-fire-pit",
+      "baseId": "hearth-t1-open-fire-pit",
+      "state": "intact",
+      "path": "assets/buildings/hearth-t1-open-fire-pit.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "hearth-t2-cast-iron-wood-stove",
+      "baseId": "hearth-t2-cast-iron-wood-stove",
+      "state": "intact",
+      "path": "assets/buildings/hearth-t2-cast-iron-wood-stove.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "hearth-t3-roofed-brick-cookhouse-damaged",
+      "baseId": "hearth-t3-roofed-brick-cookhouse",
+      "state": "damaged",
+      "path": "assets/buildings/hearth-t3-roofed-brick-cookhouse-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "hearth-t3-roofed-brick-cookhouse-demolished",
+      "baseId": "hearth-t3-roofed-brick-cookhouse",
+      "state": "demolished",
+      "path": "assets/buildings/hearth-t3-roofed-brick-cookhouse-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "hearth-t3-roofed-brick-cookhouse",
+      "baseId": "hearth-t3-roofed-brick-cookhouse",
+      "state": "intact",
+      "path": "assets/buildings/hearth-t3-roofed-brick-cookhouse.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "horse-paddock-damaged",
+      "baseId": "horse-paddock",
+      "state": "damaged",
+      "path": "assets/buildings/horse-paddock-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "horse-paddock-demolished",
+      "baseId": "horse-paddock",
+      "state": "demolished",
+      "path": "assets/buildings/horse-paddock-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "horse-paddock",
+      "baseId": "horse-paddock",
+      "state": "intact",
+      "path": "assets/buildings/horse-paddock.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "house-chickens-t1-compact-coop-damaged",
+      "baseId": "house-chickens-t1-compact-coop",
+      "state": "damaged",
+      "path": "assets/buildings/house-chickens-t1-compact-coop-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "house-chickens-t1-compact-coop-demolished",
+      "baseId": "house-chickens-t1-compact-coop",
+      "state": "demolished",
+      "path": "assets/buildings/house-chickens-t1-compact-coop-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "house-chickens-t1-compact-coop",
+      "baseId": "house-chickens-t1-compact-coop",
+      "state": "intact",
+      "path": "assets/buildings/house-chickens-t1-compact-coop.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "house-chickens-t2-backyard-coop-run-damaged",
+      "baseId": "house-chickens-t2-backyard-coop-run",
+      "state": "damaged",
+      "path": "assets/buildings/house-chickens-t2-backyard-coop-run-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "house-chickens-t2-backyard-coop-run-demolished",
+      "baseId": "house-chickens-t2-backyard-coop-run",
+      "state": "demolished",
+      "path": "assets/buildings/house-chickens-t2-backyard-coop-run-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "house-chickens-t2-backyard-coop-run",
+      "baseId": "house-chickens-t2-backyard-coop-run",
+      "state": "intact",
+      "path": "assets/buildings/house-chickens-t2-backyard-coop-run.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "kitchen-t1-dead-kitchen-camp-setup",
+      "baseId": "kitchen-t1-dead-kitchen-camp-setup",
+      "state": "intact",
+      "path": "assets/buildings/kitchen-t1-dead-kitchen-camp-setup.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "kitchen-t2-generator-powered-kitchen",
+      "baseId": "kitchen-t2-generator-powered-kitchen",
+      "state": "intact",
+      "path": "assets/buildings/kitchen-t2-generator-powered-kitchen.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "latrine-t1-privacy-screen-bucket",
+      "baseId": "latrine-t1-privacy-screen-bucket",
+      "state": "intact",
+      "path": "assets/buildings/latrine-t1-privacy-screen-bucket.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "latrine-t2-composting-outhouse",
+      "baseId": "latrine-t2-composting-outhouse",
+      "state": "intact",
+      "path": "assets/buildings/latrine-t2-composting-outhouse.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "latrine-t3-composting-fertilizer-privy",
+      "baseId": "latrine-t3-composting-fertilizer-privy",
+      "state": "intact",
+      "path": "assets/buildings/latrine-t3-composting-fertilizer-privy.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "medical-t1-field-first-aid-tent-damaged",
+      "baseId": "medical-t1-field-first-aid-tent",
+      "state": "damaged",
+      "path": "assets/buildings/medical-t1-field-first-aid-tent-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "medical-t1-field-first-aid-tent-demolished",
+      "baseId": "medical-t1-field-first-aid-tent",
+      "state": "demolished",
+      "path": "assets/buildings/medical-t1-field-first-aid-tent-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "medical-t1-field-first-aid-tent",
+      "baseId": "medical-t1-field-first-aid-tent",
+      "state": "intact",
+      "path": "assets/buildings/medical-t1-field-first-aid-tent.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "medical-t2-timber-infirmary-cabin-damaged",
+      "baseId": "medical-t2-timber-infirmary-cabin",
+      "state": "damaged",
+      "path": "assets/buildings/medical-t2-timber-infirmary-cabin-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "medical-t2-timber-infirmary-cabin-demolished",
+      "baseId": "medical-t2-timber-infirmary-cabin",
+      "state": "demolished",
+      "path": "assets/buildings/medical-t2-timber-infirmary-cabin-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "medical-t2-timber-infirmary-cabin",
+      "baseId": "medical-t2-timber-infirmary-cabin",
+      "state": "intact",
+      "path": "assets/buildings/medical-t2-timber-infirmary-cabin.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "medical-t3-farmhouse-surgical-clinic-damaged",
+      "baseId": "medical-t3-farmhouse-surgical-clinic",
+      "state": "damaged",
+      "path": "assets/buildings/medical-t3-farmhouse-surgical-clinic-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "medical-t3-farmhouse-surgical-clinic-demolished",
+      "baseId": "medical-t3-farmhouse-surgical-clinic",
+      "state": "demolished",
+      "path": "assets/buildings/medical-t3-farmhouse-surgical-clinic-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "medical-t3-farmhouse-surgical-clinic",
+      "baseId": "medical-t3-farmhouse-surgical-clinic",
+      "state": "intact",
+      "path": "assets/buildings/medical-t3-farmhouse-surgical-clinic.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "power-generator",
+      "baseId": "power-generator",
+      "state": "intact",
+      "path": "assets/buildings/power-generator.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "power-solar-12v-battery",
+      "baseId": "power-solar-12v-battery",
+      "state": "intact",
+      "path": "assets/buildings/power-solar-12v-battery.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "preservation-t1-drying-rack-damaged",
+      "baseId": "preservation-t1-drying-rack",
+      "state": "damaged",
+      "path": "assets/buildings/preservation-t1-drying-rack-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "preservation-t1-drying-rack-demolished",
+      "baseId": "preservation-t1-drying-rack",
+      "state": "demolished",
+      "path": "assets/buildings/preservation-t1-drying-rack-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "preservation-t1-drying-rack",
+      "baseId": "preservation-t1-drying-rack",
+      "state": "intact",
+      "path": "assets/buildings/preservation-t1-drying-rack.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "preservation-t2-root-cellar-smokehouse-damaged",
+      "baseId": "preservation-t2-root-cellar-smokehouse",
+      "state": "damaged",
+      "path": "assets/buildings/preservation-t2-root-cellar-smokehouse-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "preservation-t2-root-cellar-smokehouse-demolished",
+      "baseId": "preservation-t2-root-cellar-smokehouse",
+      "state": "demolished",
+      "path": "assets/buildings/preservation-t2-root-cellar-smokehouse-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "preservation-t2-root-cellar-smokehouse",
+      "baseId": "preservation-t2-root-cellar-smokehouse",
+      "state": "intact",
+      "path": "assets/buildings/preservation-t2-root-cellar-smokehouse.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "preservation-t3-icehouse-smokehouse-damaged",
+      "baseId": "preservation-t3-icehouse-smokehouse",
+      "state": "damaged",
+      "path": "assets/buildings/preservation-t3-icehouse-smokehouse-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "preservation-t3-icehouse-smokehouse-demolished",
+      "baseId": "preservation-t3-icehouse-smokehouse",
+      "state": "demolished",
+      "path": "assets/buildings/preservation-t3-icehouse-smokehouse-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "preservation-t3-icehouse-smokehouse",
+      "baseId": "preservation-t3-icehouse-smokehouse",
+      "state": "intact",
+      "path": "assets/buildings/preservation-t3-icehouse-smokehouse.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "quarters-t1-floor-mattresses-bedrolls",
+      "baseId": "quarters-t1-floor-mattresses-bedrolls",
+      "state": "intact",
+      "path": "assets/buildings/quarters-t1-floor-mattresses-bedrolls.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "quarters-t2-insulated-bedroom-quarters",
+      "baseId": "quarters-t2-insulated-bedroom-quarters",
+      "state": "intact",
+      "path": "assets/buildings/quarters-t2-insulated-bedroom-quarters.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "radio-t1-makeshift-radio-desk-damaged",
+      "baseId": "radio-t1-makeshift-radio-desk",
+      "state": "damaged",
+      "path": "assets/buildings/radio-t1-makeshift-radio-desk-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "radio-t1-makeshift-radio-desk-demolished",
+      "baseId": "radio-t1-makeshift-radio-desk",
+      "state": "demolished",
+      "path": "assets/buildings/radio-t1-makeshift-radio-desk-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "radio-t1-makeshift-radio-desk",
+      "baseId": "radio-t1-makeshift-radio-desk",
+      "state": "intact",
+      "path": "assets/buildings/radio-t1-makeshift-radio-desk.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "radio-t2-full-comms-shack-damaged",
+      "baseId": "radio-t2-full-comms-shack",
+      "state": "damaged",
+      "path": "assets/buildings/radio-t2-full-comms-shack-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "radio-t2-full-comms-shack-demolished",
+      "baseId": "radio-t2-full-comms-shack",
+      "state": "demolished",
+      "path": "assets/buildings/radio-t2-full-comms-shack-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "radio-t2-full-comms-shack",
+      "baseId": "radio-t2-full-comms-shack",
+      "state": "intact",
+      "path": "assets/buildings/radio-t2-full-comms-shack.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "sleep-t1-floor-mat-pillow",
+      "baseId": "sleep-t1-floor-mat-pillow",
+      "state": "intact",
+      "path": "assets/buildings/sleep-t1-floor-mat-pillow.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "sleep-t2-sofa-couch",
+      "baseId": "sleep-t2-sofa-couch",
+      "state": "intact",
+      "path": "assets/buildings/sleep-t2-sofa-couch.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "sleep-t3-wooden-bed",
+      "baseId": "sleep-t3-wooden-bed",
+      "state": "intact",
+      "path": "assets/buildings/sleep-t3-wooden-bed.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "storage-freezer-box",
+      "baseId": "storage-freezer-box",
+      "state": "intact",
+      "path": "assets/buildings/storage-freezer-box.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "storage-t1-tarp-supply-rack-damaged",
+      "baseId": "storage-t1-tarp-supply-rack",
+      "state": "damaged",
+      "path": "assets/buildings/storage-t1-tarp-supply-rack-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "storage-t1-tarp-supply-rack-demolished",
+      "baseId": "storage-t1-tarp-supply-rack",
+      "state": "demolished",
+      "path": "assets/buildings/storage-t1-tarp-supply-rack-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "storage-t1-tarp-supply-rack",
+      "baseId": "storage-t1-tarp-supply-rack",
+      "state": "intact",
+      "path": "assets/buildings/storage-t1-tarp-supply-rack.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "storage-t2-reinforced-supply-shed-damaged",
+      "baseId": "storage-t2-reinforced-supply-shed",
+      "state": "damaged",
+      "path": "assets/buildings/storage-t2-reinforced-supply-shed-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "storage-t2-reinforced-supply-shed-demolished",
+      "baseId": "storage-t2-reinforced-supply-shed",
+      "state": "demolished",
+      "path": "assets/buildings/storage-t2-reinforced-supply-shed-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "storage-t2-reinforced-supply-shed",
+      "baseId": "storage-t2-reinforced-supply-shed",
+      "state": "intact",
+      "path": "assets/buildings/storage-t2-reinforced-supply-shed.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "storage-t3-fortified-granary-vault-damaged",
+      "baseId": "storage-t3-fortified-granary-vault",
+      "state": "damaged",
+      "path": "assets/buildings/storage-t3-fortified-granary-vault-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "storage-t3-fortified-granary-vault-demolished",
+      "baseId": "storage-t3-fortified-granary-vault",
+      "state": "demolished",
+      "path": "assets/buildings/storage-t3-fortified-granary-vault-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "storage-t3-fortified-granary-vault",
+      "baseId": "storage-t3-fortified-granary-vault",
+      "state": "intact",
+      "path": "assets/buildings/storage-t3-fortified-granary-vault.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wall-t1-scrap-wood-fence-damaged",
+      "baseId": "wall-t1-scrap-wood-fence",
+      "state": "damaged",
+      "path": "assets/buildings/wall-t1-scrap-wood-fence-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wall-t1-scrap-wood-fence-demolished",
+      "baseId": "wall-t1-scrap-wood-fence",
+      "state": "demolished",
+      "path": "assets/buildings/wall-t1-scrap-wood-fence-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wall-t1-scrap-wood-fence",
+      "baseId": "wall-t1-scrap-wood-fence",
+      "state": "intact",
+      "path": "assets/buildings/wall-t1-scrap-wood-fence.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wall-t2-sturdy-timber-palisade-damaged",
+      "baseId": "wall-t2-sturdy-timber-palisade",
+      "state": "damaged",
+      "path": "assets/buildings/wall-t2-sturdy-timber-palisade-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wall-t2-sturdy-timber-palisade-demolished",
+      "baseId": "wall-t2-sturdy-timber-palisade",
+      "state": "demolished",
+      "path": "assets/buildings/wall-t2-sturdy-timber-palisade-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wall-t2-sturdy-timber-palisade",
+      "baseId": "wall-t2-sturdy-timber-palisade",
+      "state": "intact",
+      "path": "assets/buildings/wall-t2-sturdy-timber-palisade.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wall-t3-fortified-bastion-wall-damaged",
+      "baseId": "wall-t3-fortified-bastion-wall",
+      "state": "damaged",
+      "path": "assets/buildings/wall-t3-fortified-bastion-wall-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wall-t3-fortified-bastion-wall-demolished",
+      "baseId": "wall-t3-fortified-bastion-wall",
+      "state": "demolished",
+      "path": "assets/buildings/wall-t3-fortified-bastion-wall-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wall-t3-fortified-bastion-wall",
+      "baseId": "wall-t3-fortified-bastion-wall",
+      "state": "intact",
+      "path": "assets/buildings/wall-t3-fortified-bastion-wall.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wall-tier-plus-electric-fence-damaged",
+      "baseId": "wall-tier-plus-electric-fence",
+      "state": "damaged",
+      "path": "assets/buildings/wall-tier-plus-electric-fence-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wall-tier-plus-electric-fence-demolished",
+      "baseId": "wall-tier-plus-electric-fence",
+      "state": "demolished",
+      "path": "assets/buildings/wall-tier-plus-electric-fence-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wall-tier-plus-electric-fence",
+      "baseId": "wall-tier-plus-electric-fence",
+      "state": "intact",
+      "path": "assets/buildings/wall-tier-plus-electric-fence.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wash-t1-outdoor-shower-damaged",
+      "baseId": "wash-t1-outdoor-shower",
+      "state": "damaged",
+      "path": "assets/buildings/wash-t1-outdoor-shower-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wash-t1-outdoor-shower-demolished",
+      "baseId": "wash-t1-outdoor-shower",
+      "state": "demolished",
+      "path": "assets/buildings/wash-t1-outdoor-shower-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wash-t1-outdoor-shower",
+      "baseId": "wash-t1-outdoor-shower",
+      "state": "intact",
+      "path": "assets/buildings/wash-t1-outdoor-shower.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wash-t2-privacy-outdoor-shower-damaged",
+      "baseId": "wash-t2-privacy-outdoor-shower",
+      "state": "damaged",
+      "path": "assets/buildings/wash-t2-privacy-outdoor-shower-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wash-t2-privacy-outdoor-shower-demolished",
+      "baseId": "wash-t2-privacy-outdoor-shower",
+      "state": "demolished",
+      "path": "assets/buildings/wash-t2-privacy-outdoor-shower-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wash-t2-privacy-outdoor-shower",
+      "baseId": "wash-t2-privacy-outdoor-shower",
+      "state": "intact",
+      "path": "assets/buildings/wash-t2-privacy-outdoor-shower.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wash-t3-wood-fired-bathhouse-sauna-damaged",
+      "baseId": "wash-t3-wood-fired-bathhouse-sauna",
+      "state": "damaged",
+      "path": "assets/buildings/wash-t3-wood-fired-bathhouse-sauna-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wash-t3-wood-fired-bathhouse-sauna-demolished",
+      "baseId": "wash-t3-wood-fired-bathhouse-sauna",
+      "state": "demolished",
+      "path": "assets/buildings/wash-t3-wood-fired-bathhouse-sauna-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "wash-t3-wood-fired-bathhouse-sauna",
+      "baseId": "wash-t3-wood-fired-bathhouse-sauna",
+      "state": "intact",
+      "path": "assets/buildings/wash-t3-wood-fired-bathhouse-sauna.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "watchpost-t1-wooden-platform-damaged",
+      "baseId": "watchpost-t1-wooden-platform",
+      "state": "damaged",
+      "path": "assets/buildings/watchpost-t1-wooden-platform-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "watchpost-t1-wooden-platform-demolished",
+      "baseId": "watchpost-t1-wooden-platform",
+      "state": "demolished",
+      "path": "assets/buildings/watchpost-t1-wooden-platform-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "watchpost-t1-wooden-platform",
+      "baseId": "watchpost-t1-wooden-platform",
+      "state": "intact",
+      "path": "assets/buildings/watchpost-t1-wooden-platform.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "watchpost-t2-covered-watchtower-damaged",
+      "baseId": "watchpost-t2-covered-watchtower",
+      "state": "damaged",
+      "path": "assets/buildings/watchpost-t2-covered-watchtower-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "watchpost-t2-covered-watchtower-demolished",
+      "baseId": "watchpost-t2-covered-watchtower",
+      "state": "demolished",
+      "path": "assets/buildings/watchpost-t2-covered-watchtower-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "watchpost-t2-covered-watchtower",
+      "baseId": "watchpost-t2-covered-watchtower",
+      "state": "intact",
+      "path": "assets/buildings/watchpost-t2-covered-watchtower.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "watchpost-t3-armored-spotlight-tower-damaged",
+      "baseId": "watchpost-t3-armored-spotlight-tower",
+      "state": "damaged",
+      "path": "assets/buildings/watchpost-t3-armored-spotlight-tower-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "watchpost-t3-armored-spotlight-tower-demolished",
+      "baseId": "watchpost-t3-armored-spotlight-tower",
+      "state": "demolished",
+      "path": "assets/buildings/watchpost-t3-armored-spotlight-tower-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "watchpost-t3-armored-spotlight-tower",
+      "baseId": "watchpost-t3-armored-spotlight-tower",
+      "state": "intact",
+      "path": "assets/buildings/watchpost-t3-armored-spotlight-tower.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "water-t1-rain-barrels-damaged",
+      "baseId": "water-t1-rain-barrels",
+      "state": "damaged",
+      "path": "assets/buildings/water-t1-rain-barrels-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "water-t1-rain-barrels-demolished",
+      "baseId": "water-t1-rain-barrels",
+      "state": "demolished",
+      "path": "assets/buildings/water-t1-rain-barrels-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "water-t1-rain-barrels",
+      "baseId": "water-t1-rain-barrels",
+      "state": "intact",
+      "path": "assets/buildings/water-t1-rain-barrels.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "water-t2-filtered-water-cistern-damaged",
+      "baseId": "water-t2-filtered-water-cistern",
+      "state": "damaged",
+      "path": "assets/buildings/water-t2-filtered-water-cistern-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "water-t2-filtered-water-cistern-demolished",
+      "baseId": "water-t2-filtered-water-cistern",
+      "state": "demolished",
+      "path": "assets/buildings/water-t2-filtered-water-cistern-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "water-t2-filtered-water-cistern",
+      "baseId": "water-t2-filtered-water-cistern",
+      "state": "intact",
+      "path": "assets/buildings/water-t2-filtered-water-cistern.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "water-t3-water-tower-well-damaged",
+      "baseId": "water-t3-water-tower-well",
+      "state": "damaged",
+      "path": "assets/buildings/water-t3-water-tower-well-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "water-t3-water-tower-well-demolished",
+      "baseId": "water-t3-water-tower-well",
+      "state": "demolished",
+      "path": "assets/buildings/water-t3-water-tower-well-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "water-t3-water-tower-well",
+      "baseId": "water-t3-water-tower-well",
+      "state": "intact",
+      "path": "assets/buildings/water-t3-water-tower-well.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "workshop-t1-makeshift-tool-table-damaged",
+      "baseId": "workshop-t1-makeshift-tool-table",
+      "state": "damaged",
+      "path": "assets/buildings/workshop-t1-makeshift-tool-table-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "workshop-t1-makeshift-tool-table-demolished",
+      "baseId": "workshop-t1-makeshift-tool-table",
+      "state": "demolished",
+      "path": "assets/buildings/workshop-t1-makeshift-tool-table-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "workshop-t1-makeshift-tool-table",
+      "baseId": "workshop-t1-makeshift-tool-table",
+      "state": "intact",
+      "path": "assets/buildings/workshop-t1-makeshift-tool-table.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "workshop-t2-covered-workbench-damaged",
+      "baseId": "workshop-t2-covered-workbench",
+      "state": "damaged",
+      "path": "assets/buildings/workshop-t2-covered-workbench-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "workshop-t2-covered-workbench-demolished",
+      "baseId": "workshop-t2-covered-workbench",
+      "state": "demolished",
+      "path": "assets/buildings/workshop-t2-covered-workbench-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "workshop-t2-covered-workbench",
+      "baseId": "workshop-t2-covered-workbench",
+      "state": "intact",
+      "path": "assets/buildings/workshop-t2-covered-workbench.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "workshop-t3-powered-machine-smithy-damaged",
+      "baseId": "workshop-t3-powered-machine-smithy",
+      "state": "damaged",
+      "path": "assets/buildings/workshop-t3-powered-machine-smithy-damaged.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "workshop-t3-powered-machine-smithy-demolished",
+      "baseId": "workshop-t3-powered-machine-smithy",
+      "state": "demolished",
+      "path": "assets/buildings/workshop-t3-powered-machine-smithy-demolished.webp",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "workshop-t3-powered-machine-smithy",
+      "baseId": "workshop-t3-powered-machine-smithy",
+      "state": "intact",
+      "path": "assets/buildings/workshop-t3-powered-machine-smithy.webp",
+      "width": 512,
+      "height": 512
+    }
+  ],
+  "animations": {
+    "life": [
+      {
+        "id": "player-drink-strip",
+        "frames": 4,
+        "path": "assets/animations/life/player-drink-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-eat-strip",
+        "frames": 4,
+        "path": "assets/animations/life/player-eat-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-idle-strip",
+        "frames": 4,
+        "path": "assets/animations/life/player-idle-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-sleep-bed-strip",
+        "frames": 4,
+        "path": "assets/animations/life/player-sleep-bed-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-sleep-mat-strip",
+        "frames": 4,
+        "path": "assets/animations/life/player-sleep-mat-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-sleep-sofa-strip",
+        "frames": 4,
+        "path": "assets/animations/life/player-sleep-sofa-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-walk-strip",
+        "frames": 4,
+        "path": "assets/animations/life/player-walk-strip.webp",
+        "width": 1024,
+        "height": 256
+      }
+    ],
+    "stations": [
+      {
+        "id": "player-cook-stove-strip",
+        "frames": 4,
+        "path": "assets/animations/stations/player-cook-stove-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-farm-tend-strip",
+        "frames": 4,
+        "path": "assets/animations/stations/player-farm-tend-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-medical-rest-strip",
+        "frames": 4,
+        "path": "assets/animations/stations/player-medical-rest-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-medical-treat-strip",
+        "frames": 4,
+        "path": "assets/animations/stations/player-medical-treat-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-radio-operate-strip",
+        "frames": 4,
+        "path": "assets/animations/stations/player-radio-operate-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-storage-sort-strip",
+        "frames": 4,
+        "path": "assets/animations/stations/player-storage-sort-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-tend-chickens-strip",
+        "frames": 4,
+        "path": "assets/animations/stations/player-tend-chickens-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-tend-livestock-strip",
+        "frames": 4,
+        "path": "assets/animations/stations/player-tend-livestock-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-wash-shower-strip",
+        "frames": 4,
+        "path": "assets/animations/stations/player-wash-shower-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-watchpost-guard-strip",
+        "frames": 4,
+        "path": "assets/animations/stations/player-watchpost-guard-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-water-fetch-strip",
+        "frames": 4,
+        "path": "assets/animations/stations/player-water-fetch-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-workshop-craft-strip",
+        "frames": 4,
+        "path": "assets/animations/stations/player-workshop-craft-strip.webp",
+        "width": 1024,
+        "height": 256
+      }
+    ],
+    "combat": [
+      {
+        "id": "player-block-guard-strip",
+        "frames": 4,
+        "path": "assets/animations/combat/player-block-guard-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-dodge-evade-strip",
+        "frames": 4,
+        "path": "assets/animations/combat/player-dodge-evade-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-hit-stagger-strip",
+        "frames": 4,
+        "path": "assets/animations/combat/player-hit-stagger-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-melee-heavy-strip",
+        "frames": 4,
+        "path": "assets/animations/combat/player-melee-heavy-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-melee-light-strip",
+        "frames": 4,
+        "path": "assets/animations/combat/player-melee-light-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-ranged-fire-strip",
+        "frames": 4,
+        "path": "assets/animations/combat/player-ranged-fire-strip.webp",
+        "width": 1024,
+        "height": 256
+      },
+      {
+        "id": "player-throwable-toss-strip",
+        "frames": 4,
+        "path": "assets/animations/combat/player-throwable-toss-strip.webp",
+        "width": 1024,
+        "height": 256
+      }
+    ]
+  }
+}
