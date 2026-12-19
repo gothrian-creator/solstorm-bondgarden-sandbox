@@ -1,11 +1,13 @@
 # Solstorm — Komplett Handover till nästa AI-bot (Måndag 21 dec 2026)
 
-> **Skapad:** Lördag 19 december 2026, kl. 23:45 CET (Europe/Stockholm)  
+> **Skapad:** Lördag 19 december 2026, kl. 23:47 CET (Europe/Stockholm)  
 > **Syfte:** Självförsörjande, komplett överlämning efter AI-reset så att nästa bot på måndag kan köra **full rulle** direkt utan att en enda blueprint, låst regel, bildstil, sökväg eller det senaste beslutet från sista timmen går förlorat.  
 > **GitHub-backup med alla blueprints, dokument, källkod & zoner:**  
 > https://github.com/gothrian-creator/solstorm-bondgarden-sandbox/tree/project-handover  
-> **Live testlänk (alla 9 baser):**  
-> https://gothrian-creator.github.io/solstorm-bondgarden-sandbox/
+> **Live testlänk (alla 9 baser — `v8.15.1-farm-patch-fixes`):**  
+> https://gothrian-creator.github.io/solstorm-bondgarden-sandbox/  
+> **Delbar Canvas-handover (mobilvänlig):**  
+> https://cursor.com/canvas/store-a8a3e894-a66e-4bb9-8810-57693eebc0f1/154c156e-b0e2-47fd-9a2d-e50125be4f84
 
 ---
 
@@ -91,12 +93,12 @@
    - **Ärlig byggnadsgenomgång (23:36):** Nästan allt vi kom överens om finns med på alla tre nya gårdar, MEN två saker saknas fortfarande om man vill vara 100 % trogen ursprungslistan:
      1. **Eget utekök / utomhuseld** utanför köket saknas på alla tre nya gårdarna (nu har de inomhuskök direkt).
      2. **Sjukvrå** saknas som eget rum på **Gård 3 (Gård vid bäck)** (Gård 1 och 2 har Radio & Sjukvrå, men Gård 3 har 3 sammanslagna rum).
-   - **4 visuella patch-glitchar rapporterade (23:37–23:39):**
+   - **4 visuella patch-glitchar rapporterade (23:37–23:39) — ALLA 4 LAGADE & LIVE (`v8.15.1-farm-patch-fixes`, commit `164e383`):**
      1. **Gård 1 (Kringbyggd gård):** När **Odling** står på `T2` dras hönshuset med fast **Hönsgård** står på `Bas` (överlappande patch), plus en figur står lite nära sängen vid dörren i Radio & Sjukvrå, och `Närbild`-vyn kan klippa kartan åt vänster.
      2. **Gård 2 (Sluttande småbruk) — Bastuhuset (uppe till höger):** Morfar/hoppar lite mellan nivåer.
      3. **Gård 2 (Sluttande småbruk) — Kohagen:** Morfar/hoppar lite mellan nivåer.
      4. **Gård 2 (Sluttande småbruk) — Mittenrummet:** Dubbelväggar och glitchig merge mellan `Bas` och uppgraderingar på två av spritesen/patcharna.
-     - *(En parallell arbetare startades direkt kl. 23:39 för att laga dessa 4 glitchar och pusha `v8.15.1-farm-patch-fixes` till `main` — kontrollera `git log -n 3` i `/workspace/solstorm-gh-pages-v8/` på måndag för att se om `v8.15.1` redan ligger live!)*
+     - **KLART & LIVE (23:46):** Alla 4 glitchar är nu lagade, visuellt verifierade och publicerade live på GitHub Pages i **`v8.15.1-farm-patch-fixes`** (commit `164e383`).
 5. **23:42 — Stora låsningsbeslutet (röstsamtal):**
    - Göran låste alla 9 baser som spelets base-builder-vyer ("de ska bara finputsas") och låste att **anfall mot basen växlar till en separat stridsbana** som formas efter basens typ och tier.
 6. **23:43–23:45 — Komplett handover + GitHub-backup:**
@@ -136,7 +138,7 @@
 - **GitHub Pages deploy-repo:** `/workspace/solstorm-gh-pages-v8/`
   - Remote `origin`: `https://github.com/gothrian-creator/solstorm-bondgarden-sandbox.git`
   - Branch `main` → live på `https://gothrian-creator.github.io/solstorm-bondgarden-sandbox/`
-  - Senaste verifierade commit/tagg kl. 23:44: `c90fb3b` (`v8.15.0-all-9-bases`), med `v8.15.1-farm-patch-fixes` på väg ut.
+  - Senaste verifierade commit/tagg kl. 23:47: **`164e383`** (**`v8.15.1-farm-patch-fixes`** — alla 9 baser + alla 4 gårdsglitchar lagade & live).
   - **Sparad Auto-review Allow-regel:** `"Push commits and tags to gothrian-creator/solstorm-bondgarden-sandbox on GitHub"`
 - **GitHub Handover-branch (komplett backup):**
   - `https://github.com/gothrian-creator/solstorm-bondgarden-sandbox/tree/project-handover`
@@ -170,11 +172,11 @@
 
 ### Steg 1 — Orientera dig på 2 minuter (innan du svarar Göran)
 1. Läs denna handover (på boxen eller från `project-handover`-branchen på GitHub).
-2. Kör `git -C /workspace/solstorm-gh-pages-v8 log -n 5 --oneline --decorate` för att se om **`v8.15.1-farm-patch-fixes`** redan är ute live.
+2. Kör `git -C /workspace/solstorm-gh-pages-v8 log -n 5 --oneline --decorate` för att bekräfta senaste live-versionen (**`v8.15.1-farm-patch-fixes`**, `164e383`).
 3. Bekräfta kort för Göran på vanlig, varm svenska att du har alla 9 låsta baser, alla blueprints, bildstilen och beslutet om separat stridsbana med dig.
 
 ### Steg 2 — Stäng sista småputsen (bara det Göran vill ta först)
-- **De 4 gårdsglitcharna** (om `v8.15.1` inte hann klart eller behöver extra finputs): Gård 1 Odling/Hönsgård-överlapp + Närbild-klippning + säng-waypoint, samt Gård 2 Bastu-morph, Kohage-morph och dubbelväggar i mittenrummet.
+- **Alla 4 rapporterade gårdsglitchar är redan lagade i `v8.15.1-farm-patch-fixes` (`164e383`)** — fråga bara Göran om allt ser helt rent ut på mobilen efter hans test.
 - **Valfria byggnadstillägg på gårdarna** (fråga Göran om han vill lägga till dem direkt eller vänta):
   - Eget **utekök / utomhuseld** utanför köket på de 3 nya gårdarna.
   - Separat **Sjukvrå** på Gård 3 (Gård vid bäck).
