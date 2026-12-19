@@ -1,0 +1,598 @@
+{
+  "game": "Solar Flare Survival",
+  "style": "E",
+  "note": "Updated 2026-12-19 to locked older Nordic/Germanic theme (60 NPCs + 6 protagonists + 2 farm children = 68 unique names). Previous English roster backed up in roster-index.prev-en.json.",
+  "characters": [
+    {
+      "batch": 1,
+      "slug": "erik-farmer",
+      "old_name": "Erik",
+      "name": "Eirik",
+      "role": "Farmer · late 40s",
+      "changed": true,
+      "prev_en_name": "Erik"
+    },
+    {
+      "batch": 1,
+      "slug": "linnea-cook",
+      "old_name": "Linnea",
+      "name": "Hilda",
+      "role": "Camp Cook · mid-30s",
+      "changed": true,
+      "prev_en_name": "Lucia"
+    },
+    {
+      "batch": 1,
+      "slug": "karin-nurse",
+      "old_name": "Karin",
+      "name": "Thyra",
+      "role": "Nurse / Medic · early 40s",
+      "changed": true,
+      "prev_en_name": "Catherine"
+    },
+    {
+      "batch": 1,
+      "slug": "tomas-carpenter",
+      "old_name": "Tomas",
+      "name": "Gunnar",
+      "role": "Carpenter · late 50s",
+      "changed": true,
+      "prev_en_name": "Thomas"
+    },
+    {
+      "batch": 1,
+      "slug": "samir-teacher",
+      "old_name": "Samir",
+      "name": "Ivar",
+      "role": "Former Teacher · early 30s",
+      "changed": true,
+      "prev_en_name": "Samir"
+    },
+    {
+      "batch": 1,
+      "slug": "astrid-teen",
+      "old_name": "Astrid",
+      "name": "Ingrid",
+      "role": "Camp Runner / Forager · ~20",
+      "changed": true,
+      "prev_en_name": "Grace"
+    },
+    {
+      "batch": 2,
+      "slug": "johan-firefighter",
+      "old_name": "Johan",
+      "name": "Sigurd",
+      "role": "Ex Firefighter · late 30s",
+      "changed": true,
+      "prev_en_name": "John"
+    },
+    {
+      "batch": 2,
+      "slug": "nadia-electrician",
+      "old_name": "Nadia",
+      "name": "Bodil",
+      "role": "Ex Electrician / Engineer · late 20s",
+      "changed": true,
+      "prev_en_name": "Nadia"
+    },
+    {
+      "batch": 2,
+      "slug": "henrik-police",
+      "old_name": "Henrik",
+      "name": "Ulrik",
+      "role": "Ex Community Police Officer · mid-40s",
+      "changed": true,
+      "prev_en_name": "Henry"
+    },
+    {
+      "batch": 2,
+      "slug": "freja-hunter",
+      "old_name": "Freja",
+      "name": "Dagny",
+      "role": "Hunter / Tracker · mid-30s",
+      "changed": true,
+      "prev_en_name": "Harper"
+    },
+    {
+      "batch": 2,
+      "slug": "oskar-mechanic",
+      "old_name": "Oskar",
+      "name": "Harald",
+      "role": "Workshop Mechanic · early 30s",
+      "changed": true,
+      "prev_en_name": "Oscar"
+    },
+    {
+      "batch": 2,
+      "slug": "birgitta-vet",
+      "old_name": "Birgitta",
+      "name": "Freya",
+      "role": "Retired Veterinarian · early 60s",
+      "changed": true,
+      "prev_en_name": "Bridget"
+    },
+    {
+      "batch": 3,
+      "slug": "sven-trader",
+      "old_name": "Sven",
+      "name": "Leif",
+      "role": "Wandering Trader · barter",
+      "changed": true,
+      "prev_en_name": "Walter"
+    },
+    {
+      "batch": 3,
+      "slug": "mira-wanderer",
+      "old_name": "Mira",
+      "name": "Gudrun",
+      "role": "Lone Wanderer · radio contact",
+      "changed": true,
+      "prev_en_name": "Mira"
+    },
+    {
+      "batch": 3,
+      "slug": "viktor-raider-boss",
+      "old_name": "Viktor",
+      "name": "Ragnar",
+      "role": "Raider Boss",
+      "changed": true,
+      "prev_en_name": "Dmitri"
+    },
+    {
+      "batch": 3,
+      "slug": "klara-raider-scout",
+      "old_name": "Klara",
+      "name": "Solveig",
+      "role": "Raider Scout · lookout",
+      "changed": true,
+      "prev_en_name": "Claire"
+    },
+    {
+      "batch": 3,
+      "slug": "mats-guard-patrol",
+      "old_name": "Mats",
+      "name": "Bjorn",
+      "role": "Patrol Guard · faction base",
+      "changed": true,
+      "prev_en_name": "Matt"
+    },
+    {
+      "batch": 3,
+      "slug": "dennis-raider-bruiser",
+      "old_name": "Dennis",
+      "name": "Vidar",
+      "role": "Heavy Looter · enforcer",
+      "changed": true,
+      "prev_en_name": "Dennis"
+    },
+    {
+      "batch": 4,
+      "slug": "ingrid-baker",
+      "old_name": "Ingrid",
+      "name": "Asta",
+      "role": "Baker / Homemaker",
+      "changed": true,
+      "prev_en_name": "Margaret"
+    },
+    {
+      "batch": 4,
+      "slug": "marcus-courier",
+      "old_name": "Marcus",
+      "name": "Knut",
+      "role": "Former Bike Courier",
+      "changed": true,
+      "prev_en_name": "Marcus"
+    },
+    {
+      "batch": 4,
+      "slug": "yasmine-pharmacist",
+      "old_name": "Yasmine",
+      "name": "Maren",
+      "role": "Pharmacist / Herbalist",
+      "changed": true,
+      "prev_en_name": "Yasmine"
+    },
+    {
+      "batch": 4,
+      "slug": "leif-logger",
+      "old_name": "Leif",
+      "name": "Folke",
+      "role": "Forestry Worker",
+      "changed": true,
+      "prev_en_name": "Logan"
+    },
+    {
+      "batch": 4,
+      "slug": "elena-student",
+      "old_name": "Elena",
+      "name": "Alfhild",
+      "role": "University Student",
+      "changed": true,
+      "prev_en_name": "Elena"
+    },
+    {
+      "batch": 4,
+      "slug": "bengt-retired-soldier",
+      "old_name": "Bengt",
+      "name": "Stig",
+      "role": "Retired Home Guard",
+      "changed": true,
+      "prev_en_name": "Bernard"
+    },
+    {
+      "batch": 5,
+      "slug": "anders-blacksmith",
+      "old_name": "Anders",
+      "name": "Bram",
+      "role": "Blacksmith / Welder · mid-40s",
+      "changed": true,
+      "prev_en_name": "Andrew"
+    },
+    {
+      "batch": 5,
+      "slug": "sofia-gardener",
+      "old_name": "Sofia",
+      "name": "Gertrud",
+      "role": "Greenhouse Gardener · late 20s",
+      "changed": true,
+      "prev_en_name": "Sofia"
+    },
+    {
+      "batch": 5,
+      "slug": "gunnar-fisherman",
+      "old_name": "Gunnar",
+      "name": "Sigmund",
+      "role": "Lake & Coast Fisherman · late 50s",
+      "changed": true,
+      "prev_en_name": "Gus"
+    },
+    {
+      "batch": 5,
+      "slug": "hana-tailor",
+      "old_name": "Hana",
+      "name": "Helga",
+      "role": "Seamstress / Mender · early 40s",
+      "changed": true,
+      "prev_en_name": "Hana"
+    },
+    {
+      "batch": 5,
+      "slug": "viktor-truckdriver",
+      "old_name": "Viktor",
+      "name": "Balder",
+      "role": "Ex Long-Haul Trucker · early 50s",
+      "changed": true,
+      "prev_en_name": "Vincent"
+    },
+    {
+      "batch": 5,
+      "slug": "maja-stablehand",
+      "old_name": "Maja",
+      "name": "Brynhild",
+      "role": "Stablehand / Farm Hand · early 20s",
+      "changed": true,
+      "prev_en_name": "Maya"
+    },
+    {
+      "batch": 6,
+      "slug": "farid-radio-tech",
+      "old_name": "Farid",
+      "name": "Dag",
+      "role": "Radio Technician · ham radio",
+      "changed": true,
+      "prev_en_name": "Farid"
+    },
+    {
+      "batch": 6,
+      "slug": "clara-doctor",
+      "old_name": "Clara",
+      "name": "Edda",
+      "role": "Former Clinic Doctor",
+      "changed": true,
+      "prev_en_name": "Clara"
+    },
+    {
+      "batch": 6,
+      "slug": "lucas-scavenger",
+      "old_name": "Lucas",
+      "name": "Hjalmar",
+      "role": "Apartment Scavenger",
+      "changed": true,
+      "prev_en_name": "Lucas"
+    },
+    {
+      "batch": 6,
+      "slug": "rebecka-negotiator",
+      "old_name": "Rebecka",
+      "name": "Estrid",
+      "role": "Spokesperson · mediator",
+      "changed": true,
+      "prev_en_name": "Rebecca"
+    },
+    {
+      "batch": 6,
+      "slug": "nils-archivist",
+      "old_name": "Nils",
+      "name": "Ingvar",
+      "role": "Former Librarian · mapmaker",
+      "changed": true,
+      "prev_en_name": "Neil"
+    },
+    {
+      "batch": 6,
+      "slug": "tove-chemist",
+      "old_name": "Tove",
+      "name": "Frigg",
+      "role": "Water Purification · lab technician",
+      "changed": true,
+      "prev_en_name": "Paige"
+    },
+    {
+      "batch": 7,
+      "slug": "ronnie-lookout",
+      "old_name": "Ronnie",
+      "name": "Jarl",
+      "role": "Nervous Raider Guard · lookout",
+      "changed": true,
+      "prev_en_name": "Ronnie"
+    },
+    {
+      "batch": 7,
+      "slug": "veronica-raider-lieutenant",
+      "old_name": "Veronica",
+      "name": "Gunhild",
+      "role": "Raider Lieutenant · second-in-command",
+      "changed": true,
+      "prev_en_name": "Veronica"
+    },
+    {
+      "batch": 7,
+      "slug": "stefan-highway-scav",
+      "old_name": "Stefan",
+      "name": "Orm",
+      "role": "Highway Scavenger · opportunist",
+      "changed": true,
+      "prev_en_name": "Stephen"
+    },
+    {
+      "batch": 7,
+      "slug": "petra-compound-guard",
+      "old_name": "Petra",
+      "name": "Hervor",
+      "role": "Gate Guard · faction base",
+      "changed": true,
+      "prev_en_name": "Petra"
+    },
+    {
+      "batch": 7,
+      "slug": "kenneth-arsonist",
+      "old_name": "Kenneth",
+      "name": "Roald",
+      "role": "Raider · breacher & demolitions",
+      "changed": true,
+      "prev_en_name": "Kenneth"
+    },
+    {
+      "batch": 7,
+      "slug": "emil-desperate-looter",
+      "old_name": "Emil",
+      "name": "Skald",
+      "role": "Desperate Looter · surrenders easily",
+      "changed": true,
+      "prev_en_name": "Evan"
+    },
+    {
+      "batch": 8,
+      "slug": "per-nightwatch",
+      "old_name": "Per",
+      "name": "Sverre",
+      "role": "Camp Night-Watchman · late 40s",
+      "changed": true,
+      "prev_en_name": "Peter"
+    },
+    {
+      "batch": 8,
+      "slug": "alva-trail-scout",
+      "old_name": "Alva",
+      "name": "Jorunn",
+      "role": "Trail Runner / Scout · mid-20s",
+      "changed": true,
+      "prev_en_name": "Ava"
+    },
+    {
+      "batch": 8,
+      "slug": "boris-boiler-tech",
+      "old_name": "Boris",
+      "name": "Thorbjorn",
+      "role": "Ex Boiler Technician · early 50s",
+      "changed": true,
+      "prev_en_name": "Boris"
+    },
+    {
+      "batch": 8,
+      "slug": "sigrid-herbalist",
+      "old_name": "Sigrid",
+      "name": "Kelda",
+      "role": "Forager / Herbalist · late 50s",
+      "changed": true,
+      "prev_en_name": "Sylvia"
+    },
+    {
+      "batch": 8,
+      "slug": "daniel-paramedic",
+      "old_name": "Daniel",
+      "name": "Valdemar",
+      "role": "Ex Ambulance Medic · early 30s",
+      "changed": true,
+      "prev_en_name": "Daniel"
+    },
+    {
+      "batch": 8,
+      "slug": "lovisa-woodcutter",
+      "old_name": "Lovisa",
+      "name": "Ragnhild",
+      "role": "Rural Woodcutter · mid-30s",
+      "changed": true,
+      "prev_en_name": "Louise"
+    },
+    {
+      "batch": 9,
+      "slug": "helena-shelter-mayor",
+      "old_name": "Helena",
+      "name": "Sigrid",
+      "role": "Town Shelter Leader · early 50s",
+      "changed": true,
+      "prev_en_name": "Helen"
+    },
+    {
+      "batch": 9,
+      "slug": "tarik-caravaneer",
+      "old_name": "Tarik",
+      "name": "Viggo",
+      "role": "Horse-Cart Barter Trader · late 30s",
+      "changed": true,
+      "prev_en_name": "Tarik"
+    },
+    {
+      "batch": 9,
+      "slug": "goran-black-market",
+      "old_name": "Göran",
+      "name": "Arvid",
+      "role": "Black-Market Broker, Scrap & Ammo · mid-50s",
+      "changed": true,
+      "prev_en_name": "Gordon"
+    },
+    {
+      "batch": 9,
+      "slug": "ebba-horse-breeder",
+      "old_name": "Ebba",
+      "name": "Siv",
+      "role": "Horse Trader & Trainer · early 40s",
+      "changed": true,
+      "prev_en_name": "Hannah"
+    },
+    {
+      "batch": 9,
+      "slug": "malik-clinic-head",
+      "old_name": "Malik",
+      "name": "Brand",
+      "role": "Head of the Community Clinic · mid-40s",
+      "changed": true,
+      "prev_en_name": "Malik"
+    },
+    {
+      "batch": 9,
+      "slug": "annika-militia-captain",
+      "old_name": "Annika",
+      "name": "Sunniva",
+      "role": "Rival Militia Captain · late 40s",
+      "changed": true,
+      "prev_en_name": "Andrea"
+    },
+    {
+      "batch": 10,
+      "slug": "filip-musician",
+      "old_name": "Filip",
+      "name": "Gorm",
+      "role": "Former Musician · morale booster",
+      "changed": true,
+      "prev_en_name": "Philip"
+    },
+    {
+      "batch": 10,
+      "slug": "stina-postal-worker",
+      "old_name": "Stina",
+      "name": "Tora",
+      "role": "Former Rural Mail Carrier",
+      "changed": true,
+      "prev_en_name": "Christine"
+    },
+    {
+      "batch": 10,
+      "slug": "kalle-retired-carpenter",
+      "old_name": "Kalle",
+      "name": "Rolf",
+      "role": "Retired Carpenter · handyman",
+      "changed": true,
+      "prev_en_name": "Carl"
+    },
+    {
+      "batch": 10,
+      "slug": "amina-social-worker",
+      "old_name": "Amina",
+      "name": "Unn",
+      "role": "Former Social Worker",
+      "changed": true,
+      "prev_en_name": "Amina"
+    },
+    {
+      "batch": 10,
+      "slug": "viktor-jr-teen",
+      "old_name": "Viktor jr",
+      "name": "Olav",
+      "role": "Teenage Mechanic Apprentice",
+      "changed": true,
+      "prev_en_name": "Victor Jr."
+    },
+    {
+      "batch": 10,
+      "slug": "mona-cafeteria-cook",
+      "old_name": "Mona",
+      "name": "Vigdis",
+      "role": "Former School Cook",
+      "changed": true,
+      "prev_en_name": "Monica"
+    }
+  ],
+  "playable_protagonists": [
+    {
+      "slug": "player-cook",
+      "name": "Astrid",
+      "role": "Resilient Camp Cook · early 30s",
+      "title": "The Cook"
+    },
+    {
+      "slug": "player-engineer",
+      "name": "Alrik",
+      "role": "Resourceful Engineer · mid-30s",
+      "title": "The Engineer"
+    },
+    {
+      "slug": "player-firefighter",
+      "name": "Halvar",
+      "role": "Ex Firefighter · late 20s",
+      "title": "The Firefighter"
+    },
+    {
+      "slug": "player-medic",
+      "name": "Runa",
+      "role": "Steady Field Medic · early 40s",
+      "title": "The Medic"
+    },
+    {
+      "slug": "player-farmer",
+      "name": "Torsten",
+      "role": "Grounded Farmer · late 40s",
+      "title": "The Farmer"
+    },
+    {
+      "slug": "player-scout",
+      "name": "Signe",
+      "role": "Nimble Scout · early 20s",
+      "title": "The Scout"
+    }
+  ],
+  "farm_children": [
+    {
+      "slug": "child-boy",
+      "name": "Birk",
+      "role": "Farm Child (non-combat)"
+    },
+    {
+      "slug": "child-girl",
+      "name": "Ylva",
+      "role": "Farm Child (non-combat)"
+    }
+  ],
+  "naming_theme": "Older Nordic/Germanic names that read and pronounce naturally in English (locked 2026-12-19)"
+}

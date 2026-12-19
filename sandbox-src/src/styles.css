@@ -1,0 +1,1907 @@
+:root {
+  color-scheme: dark;
+  --bg: #141914;
+  --surface: rgba(24, 30, 24, 0.92);
+  --border: rgba(235, 222, 194, 0.16);
+  --text: #f7f1e3;
+  --muted: #c6bda8;
+  --accent: #e7a94c;
+  --green: #72c484;
+  --blue: #5ea3cc;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.top-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(231, 169, 76, 0.7);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.brand-tag {
+  font-size: 12px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.07);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+@media (max-width: 540px) {
+  .brand {
+    display: none;
+  }
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.top-actions::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 540px) {
+  .top-actions {
+    justify-content: flex-start;
+  }
+}
+
+.chip {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 34px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.chip-icon {
+  min-width: 34px;
+  padding: 5px 8px;
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+.chip-active-amber {
+  background: rgba(231, 169, 76, 0.22);
+  border-color: rgba(231, 169, 76, 0.65);
+  color: #ffe2a8;
+}
+
+.chip-active-blue {
+  background: rgba(94, 163, 204, 0.22);
+  border-color: rgba(94, 163, 204, 0.65);
+  color: #cdeaff;
+}
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.stage-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.loading-badge {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(20, 24, 20, 0.9);
+  border: 1px solid var(--border);
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.status-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(18, 22, 18, 0.84);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+.bottom-dock {
+  flex: 0 0 auto;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 10px 10px max(12px, env(safe-area-inset-bottom));
+  z-index: 10;
+}
+
+.dock-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.dock-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.dock-btn:active {
+  transform: scale(0.96);
+}
+
+.dock-btn-active {
+  background: rgba(114, 196, 132, 0.24);
+  border-color: rgba(114, 196, 132, 0.78);
+  color: #e4ffe9;
+}
+
+.dock-btn-done {
+  background: rgba(231, 169, 76, 0.24);
+  border-color: rgba(231, 169, 76, 0.78);
+  color: #ffe8b8;
+}
+
+.dock-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* ===== Alla Animationer (granskningsvy) ===== */
+.anim-view {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.anim-top {
+  gap: 8px;
+}
+
+.anim-back {
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.anim-title {
+  font-weight: 700;
+  font-size: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.anim-counter {
+  font-weight: 700;
+  font-size: 15px;
+  color: #ffe2a8;
+  background: rgba(231, 169, 76, 0.18);
+  border: 1px solid rgba(231, 169, 76, 0.55);
+  border-radius: 999px;
+  padding: 5px 12px;
+  white-space: nowrap;
+}
+
+.anim-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 180px;
+  margin: 8px 10px 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.anim-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.anim-caption {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.anim-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1d1a14;
+  background: rgba(247, 241, 227, 0.9);
+  padding: 4px 10px;
+  border-radius: 10px;
+  max-width: 100%;
+}
+
+.anim-meta {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2a251c;
+  background: rgba(247, 241, 227, 0.82);
+  padding: 3px 9px;
+  border-radius: 9px;
+}
+
+.anim-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 10px 6px;
+}
+
+.anim-row {
+  display: flex;
+  gap: 7px;
+  align-items: stretch;
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.abtn {
+  appearance: none;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 700;
+  padding: 6px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+
+.abtn:active {
+  transform: scale(0.96);
+}
+
+.abtn-on {
+  background: rgba(231, 169, 76, 0.26);
+  border-color: rgba(231, 169, 76, 0.8);
+  color: #ffe8b8;
+}
+
+.abtn-play {
+  flex: 0.9 1 0;
+}
+
+.anim-speed {
+  flex: 2.2 1 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* v8.5.0 mobile dock fix */
+.bottom-dock {
+  overflow: hidden;
+}
+.dock-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.dock-row {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+.dock-row::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 720px) {
+  .dock-row {
+    justify-content: center;
+  }
+}
+.dock-btn {
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  white-space: nowrap;
+}
+
+/* ===== v8.5.3: Kompakta paneler för El & Byggnader, Förråd och Inomhuskök ===== */
+.chip-amber {
+  background: rgba(231, 169, 76, 0.16);
+  border-color: rgba(231, 169, 76, 0.5);
+  color: #ffe2a8;
+}
+
+.dock-btn-off {
+  opacity: 0.65;
+  border-style: dashed;
+}
+
+.dock-btn-fixed {
+  opacity: 0.78;
+}
+
+.overlay-card {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 20px));
+  background: rgba(22, 27, 22, 0.94);
+  border: 1px solid rgba(235, 222, 194, 0.24);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.overlay-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.overlay-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff6e5;
+}
+
+.overlay-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.overlay-close {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(235, 222, 194, 0.1);
+}
+
+.toggle-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.toggle-name {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.toggle-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.switch-pill {
+  appearance: none;
+  border: 1px solid transparent;
+  min-width: 64px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.switch-on {
+  background: rgba(114, 196, 132, 0.28);
+  border-color: rgba(114, 196, 132, 0.8);
+  color: #e4ffe9;
+}
+
+.switch-off {
+  background: rgba(190, 120, 110, 0.22);
+  border-color: rgba(220, 140, 130, 0.55);
+  color: #ffd7d2;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.step-btn {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.step-val {
+  min-width: 22px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.farmhouse-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mini-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f3e8d2;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(235, 222, 194, 0.14);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.farmhouse-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.primary-action-btn {
+  appearance: none;
+  flex: 1 1 180px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(231, 169, 76, 0.75);
+  background: rgba(231, 169, 76, 0.26);
+  color: #fff0cc;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.primary-action-stop {
+  border-color: rgba(114, 196, 132, 0.8);
+  background: rgba(114, 196, 132, 0.24);
+  color: #e4ffe9;
+}
+
+
+/* =========================================================
+   v8.5.5: Pettson & Findus Storybook Watercolor Dialogue Card
+   Hand-painted watercolor paper, sepia dip-pen ink frames,
+   stitched bookmark tabs & watercolor-washed choice strips
+   ========================================================= */
+.dialogue-overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 35;
+  display: flex;
+  justify-content: center;
+  padding: 0 10px;
+  pointer-events: none;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+}
+
+.dialogue-storybook-shell {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 572px;
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 14px 26px rgba(18, 12, 6, 0.56));
+}
+
+/* Hand-cut parchment bookmark tabs tucked along the top edge */
+.dialogue-bookmarks-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 14px 0 18px;
+  margin-bottom: -4px;
+  position: relative;
+  z-index: 3;
+}
+
+.dialogue-npc-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.dialogue-npc-tab {
+  appearance: none;
+  position: relative;
+  border: 1.5px solid rgba(98, 68, 39, 0.65);
+  border-bottom: none;
+  background: linear-gradient(180deg, #ead8b5 0%, #dfc79a 100%);
+  color: #553b22;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 5px 13px 6px;
+  border-radius: 10px 12px 2px 2px / 11px 9px 2px 2px;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 249, 232, 0.65),
+    0 -2px 5px rgba(34, 21, 10, 0.18);
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.dialogue-tab-tilt-0 { transform: rotate(-0.8deg) translateY(2px); }
+.dialogue-tab-tilt-1 { transform: rotate(0.6deg) translateY(2px); }
+.dialogue-tab-tilt-2 { transform: rotate(-0.5deg) translateY(2px); }
+.dialogue-tab-tilt-3 { transform: rotate(0.7deg) translateY(2px); }
+
+.dialogue-npc-tab:hover {
+  background: linear-gradient(180deg, #f5e9ce 0%, #ebd8b2 100%);
+  color: #362212;
+}
+
+.dialogue-npc-tab-active {
+  background: linear-gradient(180deg, #fbf4e2 0%, #f5e8cb 100%);
+  color: #2b1a0e;
+  border-color: #634224;
+  padding-top: 6px;
+  padding-bottom: 8px;
+  transform: rotate(0deg) translateY(0px);
+  z-index: 4;
+  box-shadow:
+    inset 0 3px 0 #a34330,
+    inset 0 4px 0 rgba(255, 250, 238, 0.8),
+    0 -3px 8px rgba(30, 18, 8, 0.22);
+}
+
+.dialogue-tab-label {
+  display: inline-block;
+}
+
+/* Warm hand-inked parchment wax/stitch close button */
+.dialogue-close-btn {
+  appearance: none;
+  border: 1.5px solid rgba(94, 62, 34, 0.72);
+  background: radial-gradient(circle at 38% 32%, #fbf3df 0%, #e7d1a7 100%);
+  color: #54371e;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 5px;
+  border-radius: 53% 47% 51% 49% / 48% 52% 48% 52%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow:
+    0 2px 6px rgba(24, 15, 7, 0.28),
+    inset 0 1px 0 rgba(255, 252, 242, 0.85);
+  transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.dialogue-close-btn:hover {
+  background: radial-gradient(circle at 38% 32%, #f7dfd7 0%, #dfb2a2 100%);
+  color: #6e2318;
+  border-color: #7d3326;
+  transform: rotate(5deg) scale(1.04);
+}
+
+.dialogue-close-svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Main hand-painted Swedish storybook watercolor card */
+.dialogue-card {
+  position: relative;
+  overflow: hidden;
+  background-color: #f6ebd3;
+  background-image:
+    radial-gradient(ellipse at 50% 48%, rgba(255, 251, 240, 0.56) 0%, rgba(250, 240, 218, 0.22) 64%, rgba(168, 122, 68, 0.16) 100%),
+    var(--storybook-paper-url);
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  color: #2b1d12;
+  border: 2px solid #6b492a;
+  border-radius: 15px 18px 16px 14px / 14px 16px 15px 17px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 236, 0.72),
+    inset 0 0 22px rgba(152, 108, 56, 0.22),
+    inset 0 2px 6px rgba(255, 252, 242, 0.65);
+  padding: 15px 17px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  z-index: 2;
+}
+
+.dialogue-ink-border {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dialogue-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dialogue-corner-tl { top: 4px; left: 4px; }
+.dialogue-corner-tr { top: 4px; right: 4px; }
+.dialogue-corner-bl { bottom: 4px; left: 4px; }
+.dialogue-corner-br { bottom: 4px; right: 4px; }
+
+/* Content sits cleanly above decorative ink layers */
+.dialogue-body,
+.dialogue-ink-divider,
+.dialogue-choices,
+.dialogue-reply-actions {
+  position: relative;
+  z-index: 2;
+}
+
+.dialogue-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+/* Lovingly tucked-in storybook portrait cameo with linen tape */
+.dialogue-portrait-wrap {
+  position: relative;
+  flex: 0 0 88px;
+  width: 88px;
+  padding-top: 4px;
+}
+
+.dialogue-portrait-tape {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 36px;
+  height: 11px;
+  transform: translateX(-50%) rotate(-3.5deg);
+  background: linear-gradient(180deg, rgba(247, 238, 210, 0.88) 0%, rgba(226, 207, 165, 0.78) 100%);
+  border: 1px solid rgba(138, 106, 66, 0.36);
+  border-radius: 2px 3px 2px 2px;
+  box-shadow: 0 1px 2px rgba(45, 29, 14, 0.16);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.dialogue-portrait-frame {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 3px;
+  background: linear-gradient(160deg, #fcf7ea 0%, #efe1c1 100%);
+  border: 1.5px solid #725030;
+  border-radius: 7px 9px 8px 7px / 8px 7px 9px 8px;
+  overflow: hidden;
+  transform: rotate(-1.3deg);
+  box-shadow:
+    0 4px 10px rgba(46, 30, 14, 0.28),
+    inset 0 0 0 1px rgba(158, 121, 78, 0.35);
+}
+
+.dialogue-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 4px;
+}
+
+.dialogue-text-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dialogue-header-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dialogue-name {
+  font-size: 17.5px;
+  font-weight: 700;
+  color: #2b1a0e;
+  letter-spacing: 0.005em;
+  line-height: 1.15;
+}
+
+.dialogue-dot {
+  color: #a67840;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.dialogue-role {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-style: italic;
+  color: #6f5032;
+}
+
+.dialogue-spoken {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: #2b1d12;
+  font-weight: 500;
+}
+
+.dialogue-clue {
+  margin: 3px 0 0;
+  padding-left: 9px;
+  border-left: 2px solid rgba(150, 110, 62, 0.45);
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-style: italic;
+  color: #5c4229;
+}
+
+/* Delicate hand-drawn ink divider */
+.dialogue-ink-divider {
+  width: 100%;
+  height: 9px;
+  display: block;
+  margin: -1px 0;
+}
+
+/* Watercolor-washed hand-inked choice strips */
+.dialogue-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dialogue-choice-btn {
+  appearance: none;
+  position: relative;
+  width: 100%;
+  text-align: left;
+  border: 1.5px solid rgba(114, 81, 46, 0.52);
+  border-left-width: 4px;
+  color: #2b1d12;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  border-radius: 9px 13px 10px 11px / 11px 8px 12px 9px;
+  padding: 7px 11px 8px 11px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow:
+    0 1px 3px rgba(48, 32, 16, 0.12),
+    inset 0 1px 0 rgba(255, 252, 242, 0.72);
+  transition: transform 0.12s ease, box-shadow 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+}
+
+.dialogue-tone-warmth {
+  background: linear-gradient(
+    102deg,
+    rgba(191, 214, 176, 0.54) 0%,
+    rgba(227, 237, 216, 0.44) 52%,
+    rgba(253, 248, 234, 0.74) 100%
+  );
+  border-color: rgba(74, 108, 60, 0.52);
+  border-left-color: #4f7741;
+}
+
+.dialogue-tone-compromise {
+  background: linear-gradient(
+    102deg,
+    rgba(237, 207, 146, 0.56) 0%,
+    rgba(247, 232, 194, 0.44) 52%,
+    rgba(253, 248, 234, 0.74) 100%
+  );
+  border-color: rgba(142, 98, 36, 0.52);
+  border-left-color: #9e6b24;
+}
+
+.dialogue-tone-firm {
+  background: linear-gradient(
+    102deg,
+    rgba(222, 171, 158, 0.50) 0%,
+    rgba(240, 213, 204, 0.42) 52%,
+    rgba(253, 248, 234, 0.74) 100%
+  );
+  border-color: rgba(142, 58, 43, 0.52);
+  border-left-color: #9b3e2e;
+}
+
+.dialogue-choice-btn:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 10px rgba(48, 32, 16, 0.18),
+    inset 0 1px 0 rgba(255, 253, 246, 0.88);
+  filter: saturate(1.06);
+}
+
+.dialogue-choice-btn:active {
+  transform: translateY(0px) scale(0.992);
+}
+
+/* Hand-inked journal stamp tone labels */
+.dialogue-tone-pill {
+  align-self: flex-start;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  padding: 2px 8px;
+  border-radius: 5px 7px 6px 5px / 6px 5px 7px 5px;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.tone-pill-warmth {
+  background: rgba(206, 226, 193, 0.86);
+  color: #274f28;
+  border: 1px solid rgba(54, 96, 48, 0.42);
+}
+
+.tone-pill-compromise {
+  background: rgba(244, 222, 174, 0.88);
+  color: #6b4310;
+  border: 1px solid rgba(138, 92, 26, 0.42);
+}
+
+.tone-pill-firm {
+  background: rgba(235, 196, 186, 0.88);
+  color: #74251a;
+  border: 1px solid rgba(136, 52, 38, 0.42);
+}
+
+.dialogue-choice-text {
+  font-size: 13.5px;
+  line-height: 1.32;
+  font-weight: 600;
+  color: #2b1d12;
+}
+
+/* Reply action buttons in hand-inked parchment & Falu-timber */
+.dialogue-reply-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  padding-top: 2px;
+}
+
+.dialogue-action-btn {
+  appearance: none;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  border-radius: 9px 11px 10px 9px / 10px 8px 11px 9px;
+  padding: 7px 15px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.dialogue-action-btn:hover {
+  transform: translateY(-1px);
+}
+
+.dialogue-action-secondary {
+  border: 1.5px solid rgba(108, 76, 44, 0.62);
+  background: linear-gradient(180deg, rgba(255, 250, 236, 0.88) 0%, rgba(239, 224, 192, 0.85) 100%);
+  color: #46301b;
+  box-shadow: 0 2px 5px rgba(42, 26, 12, 0.14);
+}
+
+.dialogue-action-primary {
+  border: 1.5px solid #59331d;
+  background: linear-gradient(180deg, #8b452e 0%, #6d3320 100%);
+  color: #fdf6e6;
+  box-shadow:
+    0 2px 6px rgba(42, 22, 10, 0.28),
+    inset 0 1px 0 rgba(255, 226, 200, 0.35);
+}
+
+@media (max-width: 460px) {
+  .dialogue-overlay {
+    bottom: max(6px, env(safe-area-inset-bottom));
+    padding: 0 7px;
+  }
+
+  .dialogue-bookmarks-row {
+    padding: 0 10px 0 12px;
+  }
+
+  .dialogue-npc-tab {
+    font-size: 11.5px;
+    padding: 4px 10px 5px;
+  }
+
+  .dialogue-npc-tab-active {
+    padding-top: 5px;
+    padding-bottom: 7px;
+  }
+
+  .dialogue-close-btn {
+    width: 27px;
+    height: 27px;
+  }
+
+  .dialogue-card {
+    padding: 11px 12px 11px;
+    gap: 7px;
+    border-radius: 13px 15px 14px 12px / 12px 14px 13px 15px;
+  }
+
+  .dialogue-corner {
+    width: 20px;
+    height: 20px;
+  }
+
+  .dialogue-body {
+    gap: 10px;
+  }
+
+  .dialogue-portrait-wrap {
+    flex: 0 0 70px;
+    width: 70px;
+  }
+
+  .dialogue-portrait-tape {
+    width: 28px;
+    height: 9px;
+  }
+
+  .dialogue-name {
+    font-size: 15.5px;
+  }
+
+  .dialogue-role {
+    font-size: 11.5px;
+  }
+
+  .dialogue-spoken {
+    font-size: 13.2px;
+    line-height: 1.34;
+  }
+
+  .dialogue-clue {
+    font-size: 11.5px;
+    padding-left: 7px;
+  }
+
+  .dialogue-choices {
+    gap: 5.5px;
+  }
+
+  .dialogue-choice-btn {
+    padding: 6px 9px 6.5px;
+    gap: 2.5px;
+  }
+
+  .dialogue-choice-text {
+    font-size: 12.4px;
+    line-height: 1.28;
+  }
+
+  .dialogue-action-btn {
+    padding: 6px 13px;
+    font-size: 12.5px;
+  }
+}
+
+/* =========================================================
+   v8.5.8: Unmistakably worn-down, sun-faded storybook field notebook
+   ========================================================= */
+.dialogue-storybook-shell {
+  filter: drop-shadow(0 12px 24px rgba(24, 16, 10, 0.46));
+}
+
+/* Thicker, visibly peeling & chipped sun-faded Falu-red barnwood frame */
+.dialogue-wood-frame {
+  position: relative;
+  padding: 14px;
+  border-radius: 9px 11px 8px 10px;
+  background-color: #b48176;
+  background-image:
+    radial-gradient(circle at 2% 4%, rgba(226, 214, 196, 0.72) 0%, transparent 11%),
+    radial-gradient(circle at 98% 95%, rgba(224, 212, 192, 0.70) 0%, transparent 13%),
+    var(--worn-wood-url);
+  background-size: 100% 100%, 100% 100%, 260px 260px;
+  box-shadow:
+    inset 0 1px 0 rgba(248, 238, 224, 0.45),
+    inset 0 -1.5px 0 rgba(74, 44, 34, 0.45),
+    0 0 0 1.5px rgba(84, 54, 44, 0.72);
+}
+
+.dialogue-frame-distress {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Light, readable antique rag paper with BOLD creases, coffee ring, thumb grime & dog-ear */
+.dialogue-card {
+  position: relative;
+  background-color: #ebe4d6;
+  background-image:
+    radial-gradient(ellipse at 96% 94%, rgba(92, 72, 48, 0.34) 0%, transparent 32%),
+    radial-gradient(ellipse at 4% 94%, rgba(98, 78, 54, 0.28) 0%, transparent 28%),
+    radial-gradient(ellipse at 98% 58%, rgba(102, 82, 58, 0.24) 0%, transparent 22%),
+    var(--storybook-paper-url);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  color: #2b221c;
+  border: 1.5px solid rgba(94, 70, 50, 0.62);
+  border-image: none;
+  box-shadow:
+    inset 0 0 20px rgba(96, 74, 48, 0.32),
+    inset 0 0 4px rgba(74, 52, 34, 0.30);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.dialogue-ink-border {
+  opacity: 0.78;
+  filter: none;
+  z-index: 2;
+}
+
+/* Oxidized corner nails with subtle rust/grime halos */
+.dialogue-corner {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  z-index: 4;
+  background: radial-gradient(circle at 35% 32%, #9a8b7d 0%, #5c4d42 52%, #352b23 88%);
+  box-shadow:
+    0 0 0 1px rgba(42, 28, 20, 0.68),
+    0 0 6px 2px rgba(132, 78, 46, 0.42),
+    inset 0 -1px 1px rgba(176, 118, 78, 0.55);
+}
+.dialogue-corner svg { display: none; }
+.dialogue-corner-tl { top: 4px; left: 4px; }
+.dialogue-corner-tr { top: 4px; right: 4px; }
+.dialogue-corner-bl { bottom: 4px; left: 4px; }
+.dialogue-corner-br { bottom: 4px; right: 4px; }
+
+/* Dog-eared, paint-scuffed bookmark tabs */
+.dialogue-npc-tab {
+  background-color: #aa7369;
+  background-image:
+    radial-gradient(circle at 12% 16%, rgba(230, 218, 198, 0.58) 0%, transparent 34%),
+    linear-gradient(180deg, rgba(168, 112, 102, 0.35) 0%, rgba(138, 86, 78, 0.52) 100%),
+    var(--worn-wood-url);
+  background-size: 100% 100%, 100% 100%, 180px 180px;
+  color: #faf4ea;
+  border: 1.5px solid rgba(90, 56, 48, 0.72);
+  border-bottom: none;
+  border-radius: 6px 9px 0 0;
+  clip-path: polygon(0 18%, 8% 0, 74% 0, 78% 12%, 82% 0, 93% 0, 100% 22%, 100% 100%, 0 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 232, 218, 0.42),
+    0 -2px 4px rgba(34, 22, 14, 0.26);
+  text-shadow: 0 1px 1px rgba(56, 28, 22, 0.48);
+}
+
+.dialogue-npc-tab:hover {
+  filter: brightness(1.06);
+  color: #fffaf0;
+}
+
+.dialogue-npc-tab-active {
+  background-color: #ebe4d6;
+  background-image:
+    radial-gradient(circle at 88% 18%, rgba(114, 92, 66, 0.30) 0%, transparent 42%),
+    var(--storybook-paper-url);
+  background-size: 100% 100%, 240px auto;
+  color: #2b221c;
+  border-color: rgba(102, 74, 56, 0.68);
+  text-shadow: none;
+  clip-path: polygon(0 12%, 6% 0, 91% 0, 100% 24%, 100% 100%, 0 100%);
+  box-shadow:
+    inset 0 2.5px 0 rgba(164, 105, 95, 0.85),
+    0 -2px 6px rgba(38, 24, 14, 0.22);
+  outline: 1px dashed rgba(132, 86, 74, 0.62);
+  outline-offset: -4.5px;
+}
+
+.dialogue-close-btn {
+  background-color: #a86f65;
+  background-image:
+    radial-gradient(circle at 38% 32%, rgba(190, 134, 124, 0.55) 0%, rgba(138, 84, 76, 0.75) 100%),
+    var(--worn-wood-url);
+  background-size: 100% 100%, 140px 140px;
+  color: #faf4ea;
+  border: 1.5px solid rgba(86, 52, 44, 0.72);
+  box-shadow: 0 2px 5px rgba(28, 16, 10, 0.32), inset 0 1px 0 rgba(255, 240, 230, 0.38);
+}
+.dialogue-close-btn:hover {
+  filter: brightness(1.08);
+  color: #ffffff;
+}
+
+/* Wrinkled, jagged-torn, slightly peeling masking tape */
+.dialogue-portrait-tape {
+  background:
+    repeating-linear-gradient(88deg, rgba(255, 252, 242, 0.22) 0 2px, rgba(146, 124, 90, 0.16) 2px 5px),
+    linear-gradient(180deg, rgba(226, 214, 184, 0.86) 0%, rgba(198, 182, 148, 0.82) 100%);
+  border: 1px solid rgba(118, 96, 68, 0.45);
+  clip-path: polygon(0 12%, 7% 0, 93% 6%, 100% 0, 96% 48%, 100% 92%, 90% 100%, 6% 94%, 0 100%, 4% 52%);
+  transform: translateX(-50%) rotate(-4.5deg);
+  box-shadow: 0 2px 3px rgba(60, 42, 24, 0.28);
+}
+
+/* Visibly scuffed, corner-creased portrait card */
+.dialogue-portrait-frame {
+  position: relative;
+  background: linear-gradient(160deg, #ede5d4 0%, #d4c8b2 100%);
+  border: 1.5px solid rgba(102, 80, 58, 0.72);
+  box-shadow:
+    0 4px 10px rgba(48, 34, 20, 0.28),
+    inset 0 0 8px rgba(108, 86, 60, 0.26);
+  overflow: hidden;
+}
+
+.dialogue-portrait-crease {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(132deg, transparent 67%, rgba(92, 70, 48, 0.34) 68.5%, rgba(255, 250, 240, 0.62) 70%, transparent 72%),
+    radial-gradient(circle at 96% 96%, rgba(102, 80, 56, 0.38) 0%, transparent 28%),
+    radial-gradient(circle at 4% 6%, rgba(102, 80, 56, 0.24) 0%, transparent 22%);
+}
+
+.dialogue-portrait-img {
+  filter: saturate(0.90) contrast(1.03);
+}
+
+.dialogue-name { color: #261d17; }
+.dialogue-dot { color: #a4695f; }
+.dialogue-role { color: #5f4c3c; }
+.dialogue-spoken { color: #2b221c; font-weight: 600; }
+.dialogue-clue {
+  color: #4f3f31;
+  border-left-color: rgba(164, 105, 95, 0.62);
+}
+
+.dialogue-ink-divider {
+  opacity: 0.68;
+}
+
+/* Pale, sun-faded, unmistakably thumbed & scuffed watercolor paper choice strips */
+.dialogue-choice-btn {
+  position: relative;
+  border: 1px solid rgba(94, 76, 58, 0.34);
+  border-left: 4.5px solid #7c9279;
+  border-radius: 4px 7px 5px 6px;
+  background-blend-mode: normal, multiply;
+  background-size: 100% 100%, 340px auto;
+  box-shadow:
+    0 1.5px 3px rgba(56, 40, 26, 0.16),
+    inset 0 0 16px rgba(104, 84, 60, 0.24),
+    inset -10px -6px 14px rgba(96, 76, 52, 0.18);
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+  overflow: hidden;
+}
+
+.dialogue-choice-wear-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dialogue-choice-btn:hover {
+  filter: brightness(1.03);
+  box-shadow:
+    0 2.5px 6px rgba(56, 40, 26, 0.20),
+    inset 0 0 14px rgba(104, 84, 60, 0.20);
+}
+
+.dialogue-tone-warmth {
+  background-color: #d6dfd2;
+  background-image:
+    radial-gradient(ellipse at 92% 84%, rgba(92, 82, 62, 0.34) 0%, transparent 40%),
+    var(--storybook-paper-url);
+  background-position: center, 10% 52%;
+  border-left-color: #7c9279;
+}
+
+.dialogue-tone-compromise {
+  background-color: #e6dcc7;
+  background-image:
+    radial-gradient(ellipse at 90% 82%, rgba(104, 84, 56, 0.34) 0%, transparent 42%),
+    var(--storybook-paper-url);
+  background-position: center, 82% 76%;
+  border-left-color: #a3895f;
+}
+
+.dialogue-tone-firm {
+  background-color: #e5d0ca;
+  background-image:
+    radial-gradient(ellipse at 93% 86%, rgba(108, 76, 64, 0.34) 0%, transparent 42%),
+    var(--storybook-paper-url);
+  background-position: center, 48% 92%;
+  border-left-color: #a86f65;
+}
+
+.dialogue-choice-btn .dialogue-choice-text {
+  position: relative;
+  z-index: 1;
+  color: #241c16;
+  text-shadow: none;
+  font-weight: 500;
+}
+
+.dialogue-tone-pill {
+  position: relative;
+  z-index: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 248, 0.45);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.tone-pill-warmth {
+  background: #dce4d8 !important;
+  color: #2f4534 !important;
+  border: 1px dashed rgba(76, 102, 80, 0.55) !important;
+}
+
+.tone-pill-compromise {
+  background: #ebe2cf !important;
+  color: #564123 !important;
+  border: 1px dashed rgba(122, 98, 60, 0.55) !important;
+}
+
+.tone-pill-firm {
+  background: #ebd9d4 !important;
+  color: #622c25 !important;
+  border: 1px dashed rgba(134, 78, 70, 0.55) !important;
+}
+
+.dialogue-action-secondary {
+  background-color: #e6ddcb;
+  background-image: var(--storybook-paper-url);
+  background-size: 260px auto;
+  background-blend-mode: multiply;
+  color: #2b221c;
+  border: 1.5px solid rgba(110, 88, 66, 0.60);
+  box-shadow: 0 1.5px 3px rgba(52, 38, 24, 0.16), inset 0 0 8px rgba(102, 80, 56, 0.18);
+}
+
+.dialogue-action-primary {
+  background-color: #a86f65;
+  background-image:
+    linear-gradient(180deg, rgba(176, 118, 108, 0.45) 0%, rgba(142, 88, 80, 0.62) 100%),
+    var(--worn-wood-url);
+  background-size: 100% 100%, 180px 180px;
+  border: 1.5px solid rgba(92, 58, 50, 0.72);
+  color: #faf4ea;
+  text-shadow: 0 1px 1px rgba(64, 34, 28, 0.40);
+}
+
+@media (max-width: 460px) {
+  .dialogue-wood-frame {
+    padding: 11px;
+    border-radius: 8px 10px 7px 9px;
+  }
+  .dialogue-corner {
+    width: 9px;
+    height: 9px;
+  }
+}
+
+
+/* =====================================================================
+   v8.7.0 — Compact 3-Base + Ute/Inomhus Switcher & Indoor Explorer
+   ===================================================================== */
+.base-switcher-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(18, 23, 18, 0.96);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  z-index: 9;
+}
+
+.base-switcher-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.seg-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(212, 174, 114, 0.18);
+}
+
+.seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(244, 234, 214, 0.78);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 5px 9px;
+  border-radius: 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.seg-btn:hover {
+  color: #fff8ea;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.seg-btn-active {
+  background: linear-gradient(180deg, #d79c47 0%, #b57a29 100%);
+  color: #1c130a;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.seg-btn-active-env {
+  background: rgba(116, 172, 198, 0.28);
+  color: #e6f5ff;
+  box-shadow: inset 0 0 0 1px rgba(136, 196, 224, 0.55);
+}
+
+.seg-camera-btn {
+  appearance: none;
+  border: 1px solid rgba(212, 174, 114, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3e8d2;
+  font-size: 13px;
+  line-height: 1;
+  padding: 5px 8px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.seg-camera-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 600px) {
+  .base-switcher-bar {
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 4px 8px;
+  }
+  .seg-btn {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  .seg-camera-btn {
+    padding: 4px 7px;
+    margin-left: auto;
+  }
+}
+
+
+/* =========================================================
+   v8.8.0: Bas 1 Lägenheten — Fixed Room Zones Dock
+   ========================================================= */
+.apt-zones-dock {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.apt-zones-row {
+  max-width: 100%;
+  box-sizing: border-box;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: rgba(20, 17, 14, 0.88);
+  border: 1px solid rgba(212, 174, 114, 0.34);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+  scrollbar-width: none;
+}
+
+.apt-zones-row::-webkit-scrollbar {
+  display: none;
+}
+
+.apt-preset-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+.apt-preset-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(244, 234, 214, 0.76);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.apt-preset-btn:hover {
+  color: #fff8ea;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.apt-preset-btn-active {
+  background: linear-gradient(180deg, #d79c47 0%, #b57a29 100%);
+  color: #1c130a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.apt-dock-sep {
+  width: 1px;
+  height: 22px;
+  background: rgba(212, 174, 114, 0.25);
+  flex-shrink: 0;
+}
+
+.apt-zone-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  border: 1px solid rgba(212, 174, 114, 0.26);
+  background: rgba(38, 32, 26, 0.92);
+  color: #f3e8d2;
+  border-radius: 10px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.apt-zone-pill:hover {
+  border-color: rgba(245, 205, 118, 0.65);
+  background: rgba(54, 44, 34, 0.96);
+}
+
+.apt-zone-pill-selected {
+  border-color: #f5cd76;
+  background: rgba(74, 58, 38, 0.96);
+  box-shadow: 0 0 0 1px rgba(245, 205, 118, 0.35);
+}
+
+.apt-zone-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.apt-zone-name {
+  white-space: nowrap;
+}
+
+.apt-tier-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1.5px 5px;
+  border-radius: 5px;
+  letter-spacing: 0.02em;
+}
+
+.apt-tier-0 {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(235, 224, 205, 0.72);
+}
+
+.apt-tier-1 {
+  background: rgba(226, 165, 68, 0.25);
+  color: #f6ca72;
+  border: 1px solid rgba(226, 165, 68, 0.45);
+}
+
+.apt-tier-2 {
+  background: rgba(98, 184, 118, 0.26);
+  color: #9ae4aa;
+  border: 1px solid rgba(98, 184, 118, 0.48);
+}
+
+.apt-tier-3 {
+  background: rgba(88, 178, 224, 0.28);
+  color: #9be2ff;
+  border: 1px solid rgba(108, 198, 240, 0.52);
+}
+
+@media (max-width: 520px) {
+  .apt-zones-dock {
+    left: 6px;
+    right: 6px;
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+
+  .apt-zones-row {
+    gap: 4px;
+    padding: 5px 6px;
+    border-radius: 12px;
+  }
+
+  .apt-preset-btn {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+
+  .apt-zone-pill {
+    padding: 4px 7px;
+    font-size: 11px;
+    gap: 4px;
+  }
+}
+
+
+/* v8.8.0: Ensure BaseExplorerCanvas fills full viewport height cleanly on mobile & tablet */
+.explorer-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.explorer-wrap .stage-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scale-badge {
+  position: absolute;
+  left: 12px;
+  bottom: 66px;
+  z-index: 20;
+  padding: 4px 10px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(244, 236, 220, 0.9);
+  background: rgba(18, 16, 13, 0.78);
+  border: 1px solid rgba(212, 174, 114, 0.28);
+  pointer-events: none;
+}
+
+@media (max-width: 520px) {
+  .scale-badge {
+    left: 8px;
+    bottom: 58px;
+    font-size: 10.5px;
+    padding: 3px 8px;
+  }
+}
+
+
+/* Keep status-pill cleanly above .apt-zones-dock so it never peeks behind the narrow balcony dock */
+.stage-area:has(.apt-zones-dock) .status-pill {
+  bottom: 66px;
+  left: auto;
+  right: 12px;
+  transform: none;
+  max-width: min(460px, calc(100vw - 260px));
+}
+
+@media (max-width: 640px) {
+  .stage-area:has(.apt-zones-dock) .status-pill {
+    display: none;
+  }
+}
+
+/* Bas 2 Villahuset — Flex Room Picker Strip */
+.house-flex-picker {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 540px;
+  box-sizing: border-box;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: rgba(24, 20, 16, 0.94);
+  border: 1px solid rgba(130, 212, 232, 0.45);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.house-flex-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.house-flex-picker-title {
+  font-size: 12px;
+  color: #e6f4f8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.house-flex-picker-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.house-flex-close {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3e8d2;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.house-flex-role-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.house-flex-role-row::-webkit-scrollbar {
+  display: none;
+}
+
+.house-flex-role-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  border: 1px solid rgba(130, 212, 232, 0.25);
+  background: rgba(34, 42, 46, 0.9);
+  color: #eaf6f9;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.14s ease;
+}
+
+.house-flex-role-btn:hover {
+  border-color: rgba(150, 224, 242, 0.65);
+  background: rgba(46, 58, 64, 0.95);
+}
+
+.house-flex-role-btn-active {
+  background: linear-gradient(180deg, #4ea3bd 0%, #357d94 100%);
+  border-color: #96e0f2;
+  color: #0b191e;
+  font-weight: 700;
+}
+
+.house-flex-pill {
+  border-color: rgba(130, 212, 232, 0.34);
+}

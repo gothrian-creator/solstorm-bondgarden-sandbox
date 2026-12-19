@@ -1,0 +1,791 @@
+{
+  "id": "house2-bungalow-25d",
+  "title": "Hus 2 — Bungalowen (2.5D)",
+  "subtitle": "Gul enplansvilla i L-form med 6 inomhusrum, utekök, odling & hönsgård",
+  "width": 1280,
+  "height": 720,
+  "doorwayPx": 106,
+  "playerVisiblePx": 90,
+  "charDrawSize": 102,
+  "walkSpeed": 150,
+  "defaultZoom": 1,
+  "mobileDefaultZoom": 1.48,
+  "defaultPan": {
+    "x": 0,
+    "y": 0
+  },
+  "playerStart": {
+    "x": 385,
+    "y": 323
+  },
+  "rooms": [
+    {
+      "id": "house2-bedroom",
+      "key": "bedroom",
+      "shortLabel": "Sovrum",
+      "label": "Sovrum",
+      "icon": "🛏️",
+      "tierNames": [
+        "Bröte (Bas)",
+        "Fältsängar & trasmatta",
+        "Träsängar & lapptäcken"
+      ],
+      "polygon": [
+        {
+          "x": 175,
+          "y": 30
+        },
+        {
+          "x": 499,
+          "y": 30
+        },
+        {
+          "x": 499,
+          "y": 204
+        },
+        {
+          "x": 175,
+          "y": 204
+        }
+      ],
+      "labelPos": {
+        "x": 345,
+        "y": 116
+      },
+      "t1Patch": {
+        "path": "patches/bedroom-t1.webp",
+        "x": 164,
+        "y": 20,
+        "w": 348,
+        "h": 194
+      },
+      "t2Patch": {
+        "path": "patches/bedroom-t2.webp",
+        "x": 164,
+        "y": 20,
+        "w": 348,
+        "h": 194
+      }
+    },
+    {
+      "id": "house2-kitchen",
+      "key": "kitchen",
+      "shortLabel": "Kök",
+      "label": "Kök",
+      "icon": "🍳",
+      "tierNames": [
+        "Bröte (Bas)",
+        "Beredningsbord & hylla",
+        "Riktigt kök & elspis"
+      ],
+      "polygon": [
+        {
+          "x": 488,
+          "y": 30
+        },
+        {
+          "x": 797,
+          "y": 30
+        },
+        {
+          "x": 797,
+          "y": 186
+        },
+        {
+          "x": 488,
+          "y": 186
+        }
+      ],
+      "labelPos": {
+        "x": 645,
+        "y": 110
+      },
+      "t1Patch": {
+        "path": "patches/kitchen-t1.webp",
+        "x": 476,
+        "y": 20,
+        "w": 332,
+        "h": 176
+      },
+      "t2Patch": {
+        "path": "patches/kitchen-t2.webp",
+        "x": 476,
+        "y": 20,
+        "w": 332,
+        "h": 176
+      }
+    },
+    {
+      "id": "house2-radio",
+      "key": "radio",
+      "shortLabel": "Radio",
+      "label": "Radio & sjukvrå",
+      "icon": "📻",
+      "tierNames": [
+        "Bröte (Bas)",
+        "Batteriradio & första hjälpen",
+        "Radiostation & sjukvrå"
+      ],
+      "polygon": [
+        {
+          "x": 796,
+          "y": 30
+        },
+        {
+          "x": 1118,
+          "y": 30
+        },
+        {
+          "x": 1118,
+          "y": 186
+        },
+        {
+          "x": 796,
+          "y": 186
+        }
+      ],
+      "labelPos": {
+        "x": 949,
+        "y": 110
+      },
+      "t1Patch": {
+        "path": "patches/radio-t1.webp",
+        "x": 784,
+        "y": 20,
+        "w": 346,
+        "h": 176
+      },
+      "t2Patch": {
+        "path": "patches/radio-t2.webp",
+        "x": 784,
+        "y": 20,
+        "w": 346,
+        "h": 176
+      }
+    },
+    {
+      "id": "house2-bathroom",
+      "key": "bathroom",
+      "shortLabel": "Badrum",
+      "label": "Badrum",
+      "icon": "🛁",
+      "tierNames": [
+        "Bröte (Bas)",
+        "Tvättfat & vattenhinkar",
+        "Tassbadkar & handfat"
+      ],
+      "polygon": [
+        {
+          "x": 122,
+          "y": 214
+        },
+        {
+          "x": 333,
+          "y": 214
+        },
+        {
+          "x": 333,
+          "y": 330
+        },
+        {
+          "x": 122,
+          "y": 330
+        }
+      ],
+      "labelPos": {
+        "x": 236,
+        "y": 275
+      },
+      "t1Patch": {
+        "path": "patches/bathroom-t1.webp",
+        "x": 108,
+        "y": 204,
+        "w": 236,
+        "h": 136
+      },
+      "t2Patch": {
+        "path": "patches/bathroom-t2.webp",
+        "x": 108,
+        "y": 204,
+        "w": 236,
+        "h": 136
+      }
+    },
+    {
+      "id": "house2-storage",
+      "key": "storage",
+      "shortLabel": "Förråd",
+      "label": "Förråd",
+      "icon": "📦",
+      "tierNames": [
+        "Bröte (Bas)",
+        "Trälådor & kartonger",
+        "Fyllt förråd & frysbox"
+      ],
+      "polygon": [
+        {
+          "x": 64,
+          "y": 348
+        },
+        {
+          "x": 320,
+          "y": 348
+        },
+        {
+          "x": 320,
+          "y": 450
+        },
+        {
+          "x": 64,
+          "y": 450
+        }
+      ],
+      "labelPos": {
+        "x": 201,
+        "y": 400
+      },
+      "t1Patch": {
+        "path": "patches/storage-t1.webp",
+        "x": 50,
+        "y": 338,
+        "w": 280,
+        "h": 122
+      },
+      "t2Patch": {
+        "path": "patches/storage-t2.webp",
+        "x": 50,
+        "y": 338,
+        "w": 280,
+        "h": 122
+      }
+    },
+    {
+      "id": "house2-crafting",
+      "key": "crafting",
+      "shortLabel": "Verkstad",
+      "label": "Verkstad",
+      "icon": "🔧",
+      "tierNames": [
+        "Bröte (Bas)",
+        "Enkel arbetsbänk",
+        "Snickarbänk & verktygstavla"
+      ],
+      "polygon": [
+        {
+          "x": 28,
+          "y": 472
+        },
+        {
+          "x": 266,
+          "y": 472
+        },
+        {
+          "x": 266,
+          "y": 572
+        },
+        {
+          "x": 28,
+          "y": 572
+        }
+      ],
+      "labelPos": {
+        "x": 150,
+        "y": 522
+      },
+      "t1Patch": {
+        "path": "patches/crafting-t1.webp",
+        "x": 16,
+        "y": 462,
+        "w": 260,
+        "h": 120
+      },
+      "t2Patch": {
+        "path": "patches/crafting-t2.webp",
+        "x": 16,
+        "y": 462,
+        "w": 260,
+        "h": 120
+      }
+    },
+    {
+      "id": "house2-outdoor-kitchen",
+      "key": "outdoor-kitchen",
+      "shortLabel": "Utekök",
+      "label": "Utekök",
+      "icon": "🔥",
+      "tierNames": [
+        "Stenläggning (Bas)",
+        "Vedspis & regntunna",
+        "Utekök, vedförråd & tunnor"
+      ],
+      "polygon": [
+        {
+          "x": 473,
+          "y": 182
+        },
+        {
+          "x": 920,
+          "y": 182
+        },
+        {
+          "x": 920,
+          "y": 353
+        },
+        {
+          "x": 473,
+          "y": 353
+        }
+      ],
+      "labelPos": {
+        "x": 719,
+        "y": 281
+      },
+      "t1Patch": {
+        "path": "patches/outdoor-kitchen-t1.webp",
+        "x": 462,
+        "y": 172,
+        "w": 468,
+        "h": 191
+      },
+      "t2Patch": {
+        "path": "patches/outdoor-kitchen-t2.webp",
+        "x": 462,
+        "y": 172,
+        "w": 468,
+        "h": 191
+      }
+    },
+    {
+      "id": "house2-garden",
+      "key": "garden",
+      "shortLabel": "Odling",
+      "label": "Odling & elverk",
+      "icon": "🌱",
+      "tierNames": [
+        "Ogräs & grus (Bas)",
+        "Två odlingsbäddar",
+        "Odlingslådor, solpanel & elverk"
+      ],
+      "polygon": [
+        {
+          "x": 488,
+          "y": 347
+        },
+        {
+          "x": 922,
+          "y": 347
+        },
+        {
+          "x": 922,
+          "y": 558
+        },
+        {
+          "x": 488,
+          "y": 558
+        }
+      ],
+      "labelPos": {
+        "x": 703,
+        "y": 453
+      },
+      "t1Patch": {
+        "path": "patches/garden-t1.webp",
+        "x": 477,
+        "y": 337,
+        "w": 456,
+        "h": 231
+      },
+      "t2Patch": {
+        "path": "patches/garden-t2.webp",
+        "x": 477,
+        "y": 337,
+        "w": 456,
+        "h": 231
+      }
+    },
+    {
+      "id": "house2-chicken-run",
+      "key": "chicken-run",
+      "shortLabel": "Hönsgård",
+      "label": "Hönsgård",
+      "icon": "🐔",
+      "tierNames": [
+        "Gräshörn (Bas)",
+        "Litet hönshus & nät",
+        "Hönshus & stor hönsgård"
+      ],
+      "polygon": [
+        {
+          "x": 916,
+          "y": 218
+        },
+        {
+          "x": 1243,
+          "y": 218
+        },
+        {
+          "x": 1243,
+          "y": 557
+        },
+        {
+          "x": 916,
+          "y": 557
+        }
+      ],
+      "labelPos": {
+        "x": 1077,
+        "y": 387
+      },
+      "t1Patch": {
+        "path": "patches/chicken-run-t1.webp",
+        "x": 906,
+        "y": 208,
+        "w": 347,
+        "h": 360
+      },
+      "t2Patch": {
+        "path": "patches/chicken-run-t2.webp",
+        "x": 906,
+        "y": 208,
+        "w": 347,
+        "h": 360
+      }
+    }
+  ],
+  "walkZones": [
+    {
+      "id": "corridor_main",
+      "label": "Hall",
+      "points": [
+        {
+          "x": 325,
+          "y": 195
+        },
+        {
+          "x": 455,
+          "y": 195
+        },
+        {
+          "x": 445,
+          "y": 385
+        },
+        {
+          "x": 395,
+          "y": 565
+        },
+        {
+          "x": 265,
+          "y": 565
+        },
+        {
+          "x": 310,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "bedroom_walk",
+      "label": "Sovrum",
+      "points": [
+        {
+          "x": 310,
+          "y": 125
+        },
+        {
+          "x": 420,
+          "y": 125
+        },
+        {
+          "x": 420,
+          "y": 215
+        },
+        {
+          "x": 310,
+          "y": 215
+        }
+      ]
+    },
+    {
+      "id": "kitchen_walk",
+      "label": "Kök",
+      "points": [
+        {
+          "x": 500,
+          "y": 140
+        },
+        {
+          "x": 790,
+          "y": 140
+        },
+        {
+          "x": 790,
+          "y": 260
+        },
+        {
+          "x": 500,
+          "y": 260
+        }
+      ]
+    },
+    {
+      "id": "radio_walk",
+      "label": "Radio",
+      "points": [
+        {
+          "x": 800,
+          "y": 135
+        },
+        {
+          "x": 1030,
+          "y": 135
+        },
+        {
+          "x": 1030,
+          "y": 220
+        },
+        {
+          "x": 800,
+          "y": 220
+        }
+      ]
+    },
+    {
+      "id": "bathroom_walk",
+      "label": "Badrum",
+      "points": [
+        {
+          "x": 235,
+          "y": 285
+        },
+        {
+          "x": 350,
+          "y": 285
+        },
+        {
+          "x": 350,
+          "y": 340
+        },
+        {
+          "x": 235,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "courtyard_walk",
+      "label": "Innergård",
+      "points": [
+        {
+          "x": 430,
+          "y": 270
+        },
+        {
+          "x": 910,
+          "y": 270
+        },
+        {
+          "x": 960,
+          "y": 565
+        },
+        {
+          "x": 415,
+          "y": 565
+        }
+      ]
+    },
+    {
+      "id": "chicken_walk",
+      "label": "Hönsgård",
+      "points": [
+        {
+          "x": 965,
+          "y": 390
+        },
+        {
+          "x": 1165,
+          "y": 390
+        },
+        {
+          "x": 1165,
+          "y": 500
+        },
+        {
+          "x": 965,
+          "y": 500
+        }
+      ]
+    }
+  ],
+  "waypoints": [
+    {
+      "id": "bedroom_mid",
+      "x": 365,
+      "y": 158,
+      "neighbors": [
+        "hall_top"
+      ]
+    },
+    {
+      "id": "hall_top",
+      "x": 395,
+      "y": 225,
+      "neighbors": [
+        "bedroom_mid",
+        "hall_upper"
+      ]
+    },
+    {
+      "id": "hall_upper",
+      "x": 385,
+      "y": 323,
+      "neighbors": [
+        "hall_top",
+        "bathroom_mid",
+        "hall_mid",
+        "side_door"
+      ]
+    },
+    {
+      "id": "bathroom_mid",
+      "x": 284,
+      "y": 323,
+      "neighbors": [
+        "hall_upper"
+      ]
+    },
+    {
+      "id": "hall_mid",
+      "x": 339,
+      "y": 438,
+      "neighbors": [
+        "hall_upper",
+        "hall_lower"
+      ]
+    },
+    {
+      "id": "hall_lower",
+      "x": 300,
+      "y": 543,
+      "neighbors": [
+        "hall_mid"
+      ]
+    },
+    {
+      "id": "side_door",
+      "x": 495,
+      "y": 453,
+      "neighbors": [
+        "hall_upper",
+        "kitchen_door",
+        "yard_south"
+      ]
+    },
+    {
+      "id": "kitchen_mid",
+      "x": 640,
+      "y": 208,
+      "neighbors": [
+        "kitchen_door",
+        "radio_mid"
+      ]
+    },
+    {
+      "id": "radio_mid",
+      "x": 920,
+      "y": 173,
+      "neighbors": [
+        "kitchen_mid"
+      ]
+    },
+    {
+      "id": "kitchen_door",
+      "x": 639,
+      "y": 296,
+      "neighbors": [
+        "kitchen_mid",
+        "side_door",
+        "utekok_path"
+      ]
+    },
+    {
+      "id": "utekok_path",
+      "x": 765,
+      "y": 330,
+      "neighbors": [
+        "kitchen_door",
+        "yard_east"
+      ]
+    },
+    {
+      "id": "yard_south",
+      "x": 695,
+      "y": 555,
+      "neighbors": [
+        "side_door",
+        "yard_east"
+      ]
+    },
+    {
+      "id": "yard_east",
+      "x": 910,
+      "y": 455,
+      "neighbors": [
+        "utekok_path",
+        "yard_south",
+        "chicken_mid"
+      ]
+    },
+    {
+      "id": "chicken_mid",
+      "x": 1025,
+      "y": 452,
+      "neighbors": [
+        "yard_east"
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "erik",
+      "name": "Erik",
+      "x": 339,
+      "y": 438,
+      "facingLeft": false,
+      "allowActivity": false,
+      "preferredNodes": [
+        "hall_upper",
+        "hall_mid",
+        "hall_lower",
+        "bedroom_mid"
+      ]
+    },
+    {
+      "id": "maja",
+      "name": "Maja",
+      "x": 640,
+      "y": 208,
+      "facingLeft": true,
+      "allowActivity": true,
+      "preferredNodes": [
+        "kitchen_mid",
+        "kitchen_door",
+        "utekok_path",
+        "side_door"
+      ]
+    },
+    {
+      "id": "jonas",
+      "name": "Jonas",
+      "x": 920,
+      "y": 173,
+      "facingLeft": true,
+      "allowActivity": true,
+      "preferredNodes": [
+        "radio_mid",
+        "yard_east",
+        "chicken_mid",
+        "yard_south"
+      ]
+    }
+  ]
+}

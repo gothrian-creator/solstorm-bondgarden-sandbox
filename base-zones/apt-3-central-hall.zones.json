@@ -1,0 +1,716 @@
+{
+  "id": "apt3-central-hall-25d-v2",
+  "title": "Lägenhet 3 — Central hall (2.5D)",
+  "subtitle": "Stadslägenhet i svensk innegård med central hall, 6 rum, balkong & bröte i basläge",
+  "width": 1280,
+  "height": 720,
+  "doorwayPx": 128,
+  "playerVisiblePx": 104,
+  "charDrawSize": 106,
+  "walkSpeed": 155,
+  "defaultZoom": 1.0,
+  "mobileDefaultZoom": 1.55,
+  "defaultPan": {
+    "x": 0,
+    "y": 0
+  },
+  "playerStart": {
+    "x": 385,
+    "y": 348
+  },
+  "rooms": [
+    {
+      "id": "apt-bathroom",
+      "key": "bathroom",
+      "shortLabel": "Badrum",
+      "label": "Badrum",
+      "icon": "🛁",
+      "allowBed": false,
+      "tierNames": [
+        "Bröte (Bas)",
+        "Tvättfat & vattenhinkar",
+        "Badkar, handfat & kakel"
+      ],
+      "polygon": [
+        {
+          "x": 288,
+          "y": 76
+        },
+        {
+          "x": 506,
+          "y": 76
+        },
+        {
+          "x": 488,
+          "y": 310
+        },
+        {
+          "x": 286,
+          "y": 310
+        },
+        {
+          "x": 266,
+          "y": 198
+        }
+      ],
+      "labelPos": {
+        "x": 388,
+        "y": 205
+      },
+      "t1Patch": {
+        "path": "patches/bathroom-t1.webp",
+        "x": 256,
+        "y": 66,
+        "w": 260,
+        "h": 254
+      },
+      "t2Patch": {
+        "path": "patches/bathroom-t2.webp",
+        "x": 256,
+        "y": 66,
+        "w": 260,
+        "h": 254
+      }
+    },
+    {
+      "id": "apt-storage",
+      "key": "storage",
+      "shortLabel": "Förråd",
+      "label": "Förråd",
+      "icon": "📦",
+      "allowBed": false,
+      "tierNames": [
+        "Bröte (Bas)",
+        "Trähyllor & lådor",
+        "Fyllt förråd & frysbox"
+      ],
+      "polygon": [
+        {
+          "x": 508,
+          "y": 76
+        },
+        {
+          "x": 716,
+          "y": 76
+        },
+        {
+          "x": 726,
+          "y": 310
+        },
+        {
+          "x": 490,
+          "y": 310
+        }
+      ],
+      "labelPos": {
+        "x": 610,
+        "y": 205
+      },
+      "t1Patch": {
+        "path": "patches/storage-t1.webp",
+        "x": 480,
+        "y": 66,
+        "w": 256,
+        "h": 254
+      },
+      "t2Patch": {
+        "path": "patches/storage-t2.webp",
+        "x": 480,
+        "y": 66,
+        "w": 256,
+        "h": 254
+      }
+    },
+    {
+      "id": "apt-radio",
+      "key": "radio",
+      "shortLabel": "Radio",
+      "label": "Radio",
+      "icon": "📻",
+      "allowBed": true,
+      "tierNames": [
+        "Bröte (Bas)",
+        "Batteriradio & fältsäng",
+        "Radiostation & säng"
+      ],
+      "polygon": [
+        {
+          "x": 718,
+          "y": 76
+        },
+        {
+          "x": 948,
+          "y": 76
+        },
+        {
+          "x": 970,
+          "y": 204
+        },
+        {
+          "x": 952,
+          "y": 310
+        },
+        {
+          "x": 728,
+          "y": 310
+        }
+      ],
+      "labelPos": {
+        "x": 842,
+        "y": 205
+      },
+      "t1Patch": {
+        "path": "patches/radio-t1.webp",
+        "x": 708,
+        "y": 66,
+        "w": 272,
+        "h": 254
+      },
+      "t2Patch": {
+        "path": "patches/radio-t2.webp",
+        "x": 708,
+        "y": 66,
+        "w": 272,
+        "h": 254
+      }
+    },
+    {
+      "id": "apt-medical",
+      "key": "medical",
+      "shortLabel": "Sjukvrå",
+      "label": "Sjukvrå",
+      "icon": "🩹",
+      "allowBed": true,
+      "tierNames": [
+        "Bröte (Bas)",
+        "Fältsäng & första hjälpen",
+        "Utrustad sjukvrå"
+      ],
+      "polygon": [
+        {
+          "x": 258,
+          "y": 346
+        },
+        {
+          "x": 405,
+          "y": 346
+        },
+        {
+          "x": 412,
+          "y": 318
+        },
+        {
+          "x": 484,
+          "y": 318
+        },
+        {
+          "x": 462,
+          "y": 576
+        },
+        {
+          "x": 198,
+          "y": 576
+        }
+      ],
+      "labelPos": {
+        "x": 340,
+        "y": 468
+      },
+      "t1Patch": {
+        "path": "patches/medical-t1.webp",
+        "x": 188,
+        "y": 308,
+        "w": 306,
+        "h": 278
+      },
+      "t2Patch": {
+        "path": "patches/medical-t2.webp",
+        "x": 188,
+        "y": 308,
+        "w": 306,
+        "h": 278
+      }
+    },
+    {
+      "id": "apt-crafting",
+      "key": "crafting",
+      "shortLabel": "Verkstad",
+      "label": "Verkstad",
+      "icon": "🔧",
+      "allowBed": true,
+      "tierNames": [
+        "Bröte (Bas)",
+        "Arbetsbänk & liggunderlag",
+        "Verkstad & bänksäng"
+      ],
+      "polygon": [
+        {
+          "x": 488,
+          "y": 322
+        },
+        {
+          "x": 584,
+          "y": 322
+        },
+        {
+          "x": 594,
+          "y": 350
+        },
+        {
+          "x": 722,
+          "y": 350
+        },
+        {
+          "x": 730,
+          "y": 576
+        },
+        {
+          "x": 468,
+          "y": 576
+        }
+      ],
+      "labelPos": {
+        "x": 600,
+        "y": 468
+      },
+      "t1Patch": {
+        "path": "patches/crafting-t1.webp",
+        "x": 458,
+        "y": 312,
+        "w": 282,
+        "h": 274
+      },
+      "t2Patch": {
+        "path": "patches/crafting-t2.webp",
+        "x": 458,
+        "y": 312,
+        "w": 282,
+        "h": 274
+      }
+    },
+    {
+      "id": "apt-kitchen",
+      "key": "kitchen",
+      "shortLabel": "Kök",
+      "label": "Kök",
+      "icon": "🍳",
+      "allowBed": false,
+      "tierNames": [
+        "Bröte (Bas)",
+        "Stormkök & hylla",
+        "Riktigt kök & skafferi"
+      ],
+      "polygon": [
+        {
+          "x": 726,
+          "y": 342
+        },
+        {
+          "x": 982,
+          "y": 342
+        },
+        {
+          "x": 1030,
+          "y": 576
+        },
+        {
+          "x": 736,
+          "y": 576
+        }
+      ],
+      "labelPos": {
+        "x": 872,
+        "y": 468
+      },
+      "t1Patch": {
+        "path": "patches/kitchen-t1.webp",
+        "x": 716,
+        "y": 332,
+        "w": 324,
+        "h": 254
+      },
+      "t2Patch": {
+        "path": "patches/kitchen-t2.webp",
+        "x": 716,
+        "y": 332,
+        "w": 324,
+        "h": 254
+      }
+    },
+    {
+      "id": "apt-balcony",
+      "key": "balcony",
+      "shortLabel": "Balkong",
+      "label": "Balkong",
+      "icon": "🌱",
+      "allowBed": false,
+      "tierNames": [
+        "Bröte (Bas)",
+        "Regntunna & odlingslåda",
+        "Odling, solpanel & elverk"
+      ],
+      "polygon": [
+        {
+          "x": 956,
+          "y": 54
+        },
+        {
+          "x": 1074,
+          "y": 54
+        },
+        {
+          "x": 1220,
+          "y": 530
+        },
+        {
+          "x": 1206,
+          "y": 602
+        },
+        {
+          "x": 1036,
+          "y": 602
+        },
+        {
+          "x": 996,
+          "y": 360
+        },
+        {
+          "x": 1018,
+          "y": 218
+        },
+        {
+          "x": 976,
+          "y": 196
+        }
+      ],
+      "labelPos": {
+        "x": 1095,
+        "y": 385
+      },
+      "t1Patch": {
+        "path": "patches/balcony-t1.webp",
+        "x": 946,
+        "y": 44,
+        "w": 284,
+        "h": 568
+      },
+      "t2Patch": {
+        "path": "patches/balcony-t2.webp",
+        "x": 946,
+        "y": 44,
+        "w": 284,
+        "h": 568
+      }
+    }
+  ],
+  "walkZones": [
+    {
+      "id": "wz-hall",
+      "polygon": [
+        {
+          "x": 265,
+          "y": 312
+        },
+        {
+          "x": 958,
+          "y": 312
+        },
+        {
+          "x": 958,
+          "y": 374
+        },
+        {
+          "x": 265,
+          "y": 374
+        }
+      ]
+    },
+    {
+      "id": "wz-badrum",
+      "polygon": [
+        {
+          "x": 350,
+          "y": 230
+        },
+        {
+          "x": 452,
+          "y": 230
+        },
+        {
+          "x": 452,
+          "y": 325
+        },
+        {
+          "x": 350,
+          "y": 325
+        }
+      ]
+    },
+    {
+      "id": "wz-forrad",
+      "polygon": [
+        {
+          "x": 540,
+          "y": 235
+        },
+        {
+          "x": 670,
+          "y": 235
+        },
+        {
+          "x": 670,
+          "y": 325
+        },
+        {
+          "x": 540,
+          "y": 325
+        }
+      ]
+    },
+    {
+      "id": "wz-radio",
+      "polygon": [
+        {
+          "x": 815,
+          "y": 235
+        },
+        {
+          "x": 918,
+          "y": 235
+        },
+        {
+          "x": 918,
+          "y": 325
+        },
+        {
+          "x": 815,
+          "y": 325
+        }
+      ]
+    },
+    {
+      "id": "wz-sjukvra",
+      "polygon": [
+        {
+          "x": 315,
+          "y": 360
+        },
+        {
+          "x": 405,
+          "y": 360
+        },
+        {
+          "x": 405,
+          "y": 545
+        },
+        {
+          "x": 315,
+          "y": 545
+        }
+      ]
+    },
+    {
+      "id": "wz-verkstad",
+      "polygon": [
+        {
+          "x": 565,
+          "y": 360
+        },
+        {
+          "x": 642,
+          "y": 360
+        },
+        {
+          "x": 642,
+          "y": 545
+        },
+        {
+          "x": 565,
+          "y": 545
+        }
+      ]
+    },
+    {
+      "id": "wz-kok",
+      "polygon": [
+        {
+          "x": 826,
+          "y": 360
+        },
+        {
+          "x": 914,
+          "y": 360
+        },
+        {
+          "x": 914,
+          "y": 545
+        },
+        {
+          "x": 826,
+          "y": 545
+        }
+      ]
+    },
+    {
+      "id": "wz-balkong",
+      "polygon": [
+        {
+          "x": 1005,
+          "y": 240
+        },
+        {
+          "x": 1070,
+          "y": 240
+        },
+        {
+          "x": 1110,
+          "y": 510
+        },
+        {
+          "x": 1035,
+          "y": 510
+        }
+      ]
+    }
+  ],
+  "waypoints": [
+    {
+      "id": "hall_west",
+      "x": 355,
+      "y": 345,
+      "neighbors": [
+        "hall_mid",
+        "badrum_mid",
+        "sjukvra_mid"
+      ]
+    },
+    {
+      "id": "hall_mid",
+      "x": 605,
+      "y": 345,
+      "neighbors": [
+        "hall_west",
+        "hall_east",
+        "forrad_mid",
+        "verkstad_mid"
+      ]
+    },
+    {
+      "id": "hall_east",
+      "x": 865,
+      "y": 345,
+      "neighbors": [
+        "hall_mid",
+        "radio_mid",
+        "kok_mid",
+        "balcony_door"
+      ]
+    },
+    {
+      "id": "badrum_mid",
+      "x": 398,
+      "y": 275,
+      "neighbors": [
+        "hall_west"
+      ]
+    },
+    {
+      "id": "forrad_mid",
+      "x": 605,
+      "y": 275,
+      "neighbors": [
+        "hall_mid"
+      ]
+    },
+    {
+      "id": "radio_mid",
+      "x": 865,
+      "y": 275,
+      "neighbors": [
+        "hall_east"
+      ]
+    },
+    {
+      "id": "sjukvra_mid",
+      "x": 355,
+      "y": 485,
+      "neighbors": [
+        "hall_west"
+      ]
+    },
+    {
+      "id": "verkstad_mid",
+      "x": 605,
+      "y": 485,
+      "neighbors": [
+        "hall_mid"
+      ]
+    },
+    {
+      "id": "kok_mid",
+      "x": 875,
+      "y": 495,
+      "neighbors": [
+        "hall_east"
+      ]
+    },
+    {
+      "id": "balcony_door",
+      "x": 965,
+      "y": 345,
+      "neighbors": [
+        "hall_east",
+        "balcony_mid"
+      ]
+    },
+    {
+      "id": "balcony_mid",
+      "x": 1060,
+      "y": 415,
+      "neighbors": [
+        "balcony_door"
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "erik",
+      "name": "Erik",
+      "x": 360,
+      "y": 485,
+      "facingLeft": false,
+      "allowActivity": true,
+      "preferredNodes": [
+        "sjukvra_mid",
+        "hall_west",
+        "hall_mid"
+      ]
+    },
+    {
+      "id": "maja",
+      "name": "Maja",
+      "x": 865,
+      "y": 275,
+      "facingLeft": true,
+      "allowActivity": true,
+      "preferredNodes": [
+        "radio_mid",
+        "hall_east",
+        "kok_mid"
+      ]
+    },
+    {
+      "id": "jonas",
+      "name": "Jonas",
+      "x": 605,
+      "y": 485,
+      "facingLeft": true,
+      "allowActivity": true,
+      "preferredNodes": [
+        "verkstad_mid",
+        "hall_mid",
+        "forrad_mid"
+      ]
+    }
+  ]
+}

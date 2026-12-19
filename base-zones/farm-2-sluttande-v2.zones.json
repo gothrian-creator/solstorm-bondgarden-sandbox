@@ -1,0 +1,1064 @@
+{
+  "id": "farm2-hillside-homestead-25d",
+  "title": "Gård 2 — Sluttande småbruk (2.5D)",
+  "subtitle": "Svenskt sluttande småbruk med öppen genomskärning, stenterrass, bastuhus, vattentorn, terrassodling, hagar & elverksplats (T1–T3)",
+  "width": 1280,
+  "height": 720,
+  "doorwayPx": 108,
+  "playerVisiblePx": 90,
+  "charDrawSize": 92,
+  "walkSpeed": 150,
+  "defaultZoom": 1.0,
+  "mobileDefaultZoom": 1.55,
+  "defaultPan": {
+    "x": 0,
+    "y": 0
+  },
+  "playerStart": {
+    "x": 465,
+    "y": 335
+  },
+  "rooms": [
+    {
+      "id": "farm2-bedroom",
+      "key": "bedroom",
+      "shortLabel": "Sovrum",
+      "label": "Sovrum",
+      "icon": "🛏️",
+      "maxTier": 3,
+      "tierNames": [
+        "Bröte (Bas)",
+        "Fältsängar & trasmatta",
+        "Träsängar & lapptäcken",
+        "Varmt sovrum med lykta"
+      ],
+      "polygon": [
+        {
+          "x": 218,
+          "y": 32
+        },
+        {
+          "x": 402,
+          "y": 32
+        },
+        {
+          "x": 384,
+          "y": 206
+        },
+        {
+          "x": 176,
+          "y": 206
+        }
+      ],
+      "labelPos": {
+        "x": 295,
+        "y": 120
+      },
+      "t1Patch": {
+        "path": "patches/bedroom-t1.webp",
+        "x": 166,
+        "y": 22,
+        "w": 246,
+        "h": 194
+      },
+      "t2Patch": {
+        "path": "patches/bedroom-t2.webp",
+        "x": 166,
+        "y": 22,
+        "w": 246,
+        "h": 194
+      },
+      "t3Patch": {
+        "path": "patches/bedroom-t3.webp",
+        "x": 166,
+        "y": 22,
+        "w": 246,
+        "h": 194
+      }
+    },
+    {
+      "id": "farm2-radio",
+      "key": "radio",
+      "shortLabel": "Radio",
+      "label": "Radio & Sjukvrå",
+      "icon": "📻",
+      "maxTier": 3,
+      "tierNames": [
+        "Bröte (Bas)",
+        "Batteriradio & första hjälpen",
+        "Radiostation & sjukvrå",
+        "Komplett samband & sjukstuga"
+      ],
+      "polygon": [
+        {
+          "x": 422,
+          "y": 32
+        },
+        {
+          "x": 598,
+          "y": 32
+        },
+        {
+          "x": 598,
+          "y": 268
+        },
+        {
+          "x": 406,
+          "y": 268
+        }
+      ],
+      "labelPos": {
+        "x": 505,
+        "y": 128
+      },
+      "t1Patch": {
+        "path": "patches/radio-t1.webp",
+        "x": 396,
+        "y": 22,
+        "w": 212,
+        "h": 256
+      },
+      "t2Patch": {
+        "path": "patches/radio-t2.webp",
+        "x": 396,
+        "y": 22,
+        "w": 212,
+        "h": 256
+      },
+      "t3Patch": {
+        "path": "patches/radio-t3.webp",
+        "x": 396,
+        "y": 22,
+        "w": 212,
+        "h": 256
+      }
+    },
+    {
+      "id": "farm2-kitchen",
+      "key": "kitchen",
+      "shortLabel": "Kök",
+      "label": "Kök",
+      "icon": "🍳",
+      "maxTier": 3,
+      "tierNames": [
+        "Bröte (Bas)",
+        "Beredningsbord & hylla",
+        "Lantkök & spis",
+        "Fullt gårdskök & kopparkärl"
+      ],
+      "polygon": [
+        {
+          "x": 614,
+          "y": 32
+        },
+        {
+          "x": 812,
+          "y": 32
+        },
+        {
+          "x": 828,
+          "y": 194
+        },
+        {
+          "x": 614,
+          "y": 194
+        }
+      ],
+      "labelPos": {
+        "x": 718,
+        "y": 115
+      },
+      "t1Patch": {
+        "path": "patches/kitchen-t1.webp",
+        "x": 604,
+        "y": 22,
+        "w": 234,
+        "h": 182
+      },
+      "t2Patch": {
+        "path": "patches/kitchen-t2.webp",
+        "x": 604,
+        "y": 22,
+        "w": 234,
+        "h": 182
+      },
+      "t3Patch": {
+        "path": "patches/kitchen-t3.webp",
+        "x": 604,
+        "y": 22,
+        "w": 234,
+        "h": 182
+      }
+    },
+    {
+      "id": "farm2-workshop",
+      "key": "workshop",
+      "shortLabel": "Verkstad",
+      "label": "Verkstad",
+      "icon": "🔧",
+      "maxTier": 3,
+      "tierNames": [
+        "Bröte (Bas)",
+        "Enkel arbetsbänk",
+        "Snickarbänk & verktygstavla",
+        "Gårdsverkstad med virkesförråd"
+      ],
+      "polygon": [
+        {
+          "x": 166,
+          "y": 210
+        },
+        {
+          "x": 356,
+          "y": 210
+        },
+        {
+          "x": 338,
+          "y": 338
+        },
+        {
+          "x": 132,
+          "y": 338
+        }
+      ],
+      "labelPos": {
+        "x": 248,
+        "y": 276
+      },
+      "t1Patch": {
+        "path": "patches/workshop-t1.webp",
+        "x": 122,
+        "y": 192,
+        "w": 244,
+        "h": 156
+      },
+      "t2Patch": {
+        "path": "patches/workshop-t2.webp",
+        "x": 122,
+        "y": 192,
+        "w": 244,
+        "h": 156
+      },
+      "t3Patch": {
+        "path": "patches/workshop-t3.webp",
+        "x": 122,
+        "y": 192,
+        "w": 244,
+        "h": 156
+      }
+    },
+    {
+      "id": "farm2-storage",
+      "key": "storage",
+      "shortLabel": "Förråd",
+      "label": "Förråd & Frysbox",
+      "icon": "📦",
+      "maxTier": 3,
+      "tierNames": [
+        "Bröte (Bas)",
+        "Trähylla & matlådor",
+        "Skafferi & frysbox",
+        "Fullpackat gårdsskafferi & frysbox"
+      ],
+      "polygon": [
+        {
+          "x": 648,
+          "y": 198
+        },
+        {
+          "x": 836,
+          "y": 198
+        },
+        {
+          "x": 846,
+          "y": 338
+        },
+        {
+          "x": 648,
+          "y": 338
+        }
+      ],
+      "labelPos": {
+        "x": 748,
+        "y": 270
+      },
+      "t1Patch": {
+        "path": "patches/storage-t1.webp",
+        "x": 638,
+        "y": 188,
+        "w": 218,
+        "h": 160
+      },
+      "t2Patch": {
+        "path": "patches/storage-t2.webp",
+        "x": 638,
+        "y": 188,
+        "w": 218,
+        "h": 160
+      },
+      "t3Patch": {
+        "path": "patches/storage-t3.webp",
+        "x": 638,
+        "y": 188,
+        "w": 218,
+        "h": 160
+      }
+    },
+    {
+      "id": "farm2-well-tower",
+      "key": "well-tower",
+      "shortLabel": "Vattentorn",
+      "label": "Vattentornet vid brunnen",
+      "icon": "💧",
+      "maxTier": 3,
+      "tierNames": [
+        "Stenbrunn (Bas)",
+        "Handpump & hink",
+        "Vattentorn i timmer",
+        "Vattentorn med falurött pumphus"
+      ],
+      "polygon": [
+        {
+          "x": 856,
+          "y": 8
+        },
+        {
+          "x": 998,
+          "y": 8
+        },
+        {
+          "x": 998,
+          "y": 212
+        },
+        {
+          "x": 856,
+          "y": 212
+        }
+      ],
+      "labelPos": {
+        "x": 926,
+        "y": 115
+      },
+      "t1Patch": {
+        "path": "patches/well-tower-t1.webp",
+        "x": 844,
+        "y": 0,
+        "w": 166,
+        "h": 224
+      },
+      "t2Patch": {
+        "path": "patches/well-tower-t2.webp",
+        "x": 844,
+        "y": 0,
+        "w": 166,
+        "h": 224
+      },
+      "t3Patch": {
+        "path": "patches/well-tower-t3.webp",
+        "x": 844,
+        "y": 0,
+        "w": 166,
+        "h": 224
+      }
+    },
+    {
+      "id": "farm2-sauna",
+      "key": "sauna",
+      "shortLabel": "Bastu",
+      "label": "Bastuhuset",
+      "icon": "🪵",
+      "maxTier": 3,
+      "tierNames": [
+        "Stengrund & virke (Bas)",
+        "Enkel timmerbastu",
+        "Falurött bastuhus & vedstapel",
+        "Gårdsbastu med badtunna"
+      ],
+      "polygon": [
+        {
+          "x": 1002,
+          "y": 10
+        },
+        {
+          "x": 1274,
+          "y": 10
+        },
+        {
+          "x": 1274,
+          "y": 228
+        },
+        {
+          "x": 1195,
+          "y": 228
+        },
+        {
+          "x": 1195,
+          "y": 204
+        },
+        {
+          "x": 1002,
+          "y": 204
+        }
+      ],
+      "labelPos": {
+        "x": 1135,
+        "y": 118
+      },
+      "t1Patch": {
+        "path": "patches/sauna-t1.webp",
+        "x": 968,
+        "y": 0,
+        "w": 312,
+        "h": 238
+      },
+      "t2Patch": {
+        "path": "patches/sauna-t2.webp",
+        "x": 968,
+        "y": 0,
+        "w": 312,
+        "h": 238
+      },
+      "t3Patch": {
+        "path": "patches/sauna-t3.webp",
+        "x": 968,
+        "y": 0,
+        "w": 312,
+        "h": 238
+      }
+    },
+    {
+      "id": "farm2-garden",
+      "key": "garden",
+      "shortLabel": "Odling",
+      "label": "Terrasserad odling",
+      "icon": "🌱",
+      "maxTier": 3,
+      "tierNames": [
+        "Igänväxt terrass (Bas)",
+        "Enkla grönsaksrader",
+        "Odlingslådor & drivbänk",
+        "Terrassodling & växthus"
+      ],
+      "polygon": [
+        {
+          "x": 4,
+          "y": 412
+        },
+        {
+          "x": 350,
+          "y": 412
+        },
+        {
+          "x": 350,
+          "y": 690
+        },
+        {
+          "x": 4,
+          "y": 690
+        }
+      ],
+      "labelPos": {
+        "x": 175,
+        "y": 565
+      },
+      "t1Patch": {
+        "path": "patches/garden-t1.webp",
+        "x": 0,
+        "y": 400,
+        "w": 362,
+        "h": 302
+      },
+      "t2Patch": {
+        "path": "patches/garden-t2.webp",
+        "x": 0,
+        "y": 400,
+        "w": 362,
+        "h": 302
+      },
+      "t3Patch": {
+        "path": "patches/garden-t3.webp",
+        "x": 0,
+        "y": 400,
+        "w": 362,
+        "h": 302
+      }
+    },
+    {
+      "id": "farm2-generator",
+      "key": "generator",
+      "shortLabel": "Elverk",
+      "label": "Elverksplats",
+      "icon": "⚡",
+      "maxTier": 3,
+      "tierNames": [
+        "Stenplatta (Bas)",
+        "Portabelt elverk",
+        "Elverk & solpanel",
+        "Takat elverk & solpanel"
+      ],
+      "polygon": [
+        {
+          "x": 584,
+          "y": 472
+        },
+        {
+          "x": 850,
+          "y": 472
+        },
+        {
+          "x": 850,
+          "y": 684
+        },
+        {
+          "x": 584,
+          "y": 684
+        }
+      ],
+      "labelPos": {
+        "x": 715,
+        "y": 585
+      },
+      "t1Patch": {
+        "path": "patches/generator-t1.webp",
+        "x": 572,
+        "y": 460,
+        "w": 290,
+        "h": 236
+      },
+      "t2Patch": {
+        "path": "patches/generator-t2.webp",
+        "x": 572,
+        "y": 460,
+        "w": 290,
+        "h": 236
+      },
+      "t3Patch": {
+        "path": "patches/generator-t3.webp",
+        "x": 572,
+        "y": 460,
+        "w": 290,
+        "h": 236
+      }
+    },
+    {
+      "id": "farm2-cow-paddock",
+      "key": "cow-paddock",
+      "shortLabel": "Kohage",
+      "label": "Kohage",
+      "icon": "🐄",
+      "maxTier": 3,
+      "tierNames": [
+        "Tom hage (Bas)",
+        "Mjölkko & vattenho",
+        "Beteshage med mjölkko",
+        "Uppgraderad kohage & ho"
+      ],
+      "polygon": [
+        {
+          "x": 958,
+          "y": 210
+        },
+        {
+          "x": 1228,
+          "y": 210
+        },
+        {
+          "x": 1234,
+          "y": 340
+        },
+        {
+          "x": 958,
+          "y": 340
+        }
+      ],
+      "labelPos": {
+        "x": 1095,
+        "y": 278
+      },
+      "t1Patch": {
+        "path": "patches/cow-paddock-t1.webp",
+        "x": 948,
+        "y": 200,
+        "w": 296,
+        "h": 150
+      },
+      "t2Patch": {
+        "path": "patches/cow-paddock-t2.webp",
+        "x": 948,
+        "y": 200,
+        "w": 296,
+        "h": 150
+      },
+      "t3Patch": {
+        "path": "patches/cow-paddock-t3.webp",
+        "x": 948,
+        "y": 200,
+        "w": 296,
+        "h": 150
+      }
+    },
+    {
+      "id": "farm2-horse-paddock",
+      "key": "horse-paddock",
+      "shortLabel": "Hästhage",
+      "label": "Hästhage",
+      "icon": "🐴",
+      "maxTier": 1,
+      "tierNames": [
+        "Tom hage (Bas)",
+        "Nordsvensk arbetshäst & vattenho"
+      ],
+      "polygon": [
+        {
+          "x": 956,
+          "y": 330
+        },
+        {
+          "x": 1240,
+          "y": 330
+        },
+        {
+          "x": 1252,
+          "y": 492
+        },
+        {
+          "x": 956,
+          "y": 492
+        }
+      ],
+      "labelPos": {
+        "x": 1100,
+        "y": 415
+      },
+      "t1Patch": {
+        "path": "patches/horse-paddock-t1.webp",
+        "x": 946,
+        "y": 310,
+        "w": 316,
+        "h": 192
+      }
+    },
+    {
+      "id": "farm2-chicken-run",
+      "key": "chicken-run",
+      "shortLabel": "Hönsgård",
+      "label": "Hönsgård",
+      "icon": "🐔",
+      "maxTier": 3,
+      "tierNames": [
+        "Ogräs (Bas)",
+        "Litet hönshus & 3 höns",
+        "Falurött hönshus & 5 höns",
+        "Stor hönsgård & 5 höns"
+      ],
+      "polygon": [
+        {
+          "x": 934,
+          "y": 490
+        },
+        {
+          "x": 1105,
+          "y": 490
+        },
+        {
+          "x": 1105,
+          "y": 464
+        },
+        {
+          "x": 1255,
+          "y": 464
+        },
+        {
+          "x": 1274,
+          "y": 686
+        },
+        {
+          "x": 934,
+          "y": 686
+        }
+      ],
+      "labelPos": {
+        "x": 1105,
+        "y": 588
+      },
+      "t1Patch": {
+        "path": "patches/chicken-run-t1.webp",
+        "x": 924,
+        "y": 454,
+        "w": 356,
+        "h": 242
+      },
+      "t2Patch": {
+        "path": "patches/chicken-run-t2.webp",
+        "x": 924,
+        "y": 454,
+        "w": 356,
+        "h": 242
+      },
+      "t3Patch": {
+        "path": "patches/chicken-run-t3.webp",
+        "x": 924,
+        "y": 454,
+        "w": 356,
+        "h": 242
+      }
+    }
+  ],
+  "walkZones": [
+    {
+      "id": "wz-hall",
+      "polygon": [
+        {
+          "x": 385,
+          "y": 195
+        },
+        {
+          "x": 675,
+          "y": 195
+        },
+        {
+          "x": 675,
+          "y": 345
+        },
+        {
+          "x": 385,
+          "y": 345
+        }
+      ]
+    },
+    {
+      "id": "wz-left-rooms",
+      "polygon": [
+        {
+          "x": 280,
+          "y": 175
+        },
+        {
+          "x": 395,
+          "y": 175
+        },
+        {
+          "x": 395,
+          "y": 320
+        },
+        {
+          "x": 280,
+          "y": 320
+        }
+      ]
+    },
+    {
+      "id": "wz-front-steps",
+      "polygon": [
+        {
+          "x": 405,
+          "y": 340
+        },
+        {
+          "x": 530,
+          "y": 340
+        },
+        {
+          "x": 530,
+          "y": 510
+        },
+        {
+          "x": 405,
+          "y": 510
+        }
+      ]
+    },
+    {
+      "id": "wz-yard-front",
+      "polygon": [
+        {
+          "x": 355,
+          "y": 505
+        },
+        {
+          "x": 595,
+          "y": 505
+        },
+        {
+          "x": 595,
+          "y": 670
+        },
+        {
+          "x": 355,
+          "y": 670
+        }
+      ]
+    },
+    {
+      "id": "wz-yard-south",
+      "polygon": [
+        {
+          "x": 560,
+          "y": 635
+        },
+        {
+          "x": 925,
+          "y": 635
+        },
+        {
+          "x": 925,
+          "y": 700
+        },
+        {
+          "x": 560,
+          "y": 700
+        }
+      ]
+    },
+    {
+      "id": "wz-side-path",
+      "polygon": [
+        {
+          "x": 855,
+          "y": 195
+        },
+        {
+          "x": 945,
+          "y": 195
+        },
+        {
+          "x": 945,
+          "y": 665
+        },
+        {
+          "x": 855,
+          "y": 665
+        }
+      ]
+    }
+  ],
+  "waypoints": [
+    {
+      "id": "hall_entry",
+      "x": 465,
+      "y": 335,
+      "neighbors": [
+        "hall_center",
+        "front_steps",
+        "storage_front"
+      ]
+    },
+    {
+      "id": "hall_center",
+      "x": 475,
+      "y": 245,
+      "neighbors": [
+        "hall_entry",
+        "radio_mid",
+        "bedroom_passage",
+        "kitchen_mid"
+      ]
+    },
+    {
+      "id": "radio_mid",
+      "x": 495,
+      "y": 195,
+      "neighbors": [
+        "hall_center"
+      ]
+    },
+    {
+      "id": "bedroom_passage",
+      "x": 355,
+      "y": 230,
+      "neighbors": [
+        "hall_center",
+        "bedroom_mid",
+        "workshop_mid"
+      ]
+    },
+    {
+      "id": "bedroom_mid",
+      "x": 310,
+      "y": 190,
+      "neighbors": [
+        "bedroom_passage"
+      ]
+    },
+    {
+      "id": "workshop_mid",
+      "x": 315,
+      "y": 295,
+      "neighbors": [
+        "bedroom_passage"
+      ]
+    },
+    {
+      "id": "kitchen_mid",
+      "x": 655,
+      "y": 205,
+      "neighbors": [
+        "hall_center",
+        "storage_front"
+      ]
+    },
+    {
+      "id": "storage_front",
+      "x": 615,
+      "y": 295,
+      "neighbors": [
+        "hall_entry",
+        "kitchen_mid"
+      ]
+    },
+    {
+      "id": "front_steps",
+      "x": 465,
+      "y": 465,
+      "neighbors": [
+        "hall_entry",
+        "yard_front"
+      ]
+    },
+    {
+      "id": "yard_front",
+      "x": 475,
+      "y": 575,
+      "neighbors": [
+        "front_steps",
+        "garden_edge",
+        "generator_front",
+        "yard_south_cross"
+      ]
+    },
+    {
+      "id": "garden_edge",
+      "x": 370,
+      "y": 575,
+      "neighbors": [
+        "yard_front"
+      ]
+    },
+    {
+      "id": "generator_front",
+      "x": 575,
+      "y": 595,
+      "neighbors": [
+        "yard_front",
+        "yard_south_cross"
+      ]
+    },
+    {
+      "id": "yard_south_cross",
+      "x": 885,
+      "y": 605,
+      "neighbors": [
+        "generator_front",
+        "yard_front",
+        "chicken_front",
+        "side_path_mid"
+      ]
+    },
+    {
+      "id": "chicken_front",
+      "x": 910,
+      "y": 565,
+      "neighbors": [
+        "yard_south_cross"
+      ]
+    },
+    {
+      "id": "side_path_mid",
+      "x": 895,
+      "y": 430,
+      "neighbors": [
+        "yard_south_cross",
+        "horse_front",
+        "side_path_upper"
+      ]
+    },
+    {
+      "id": "horse_front",
+      "x": 925,
+      "y": 415,
+      "neighbors": [
+        "side_path_mid"
+      ]
+    },
+    {
+      "id": "side_path_upper",
+      "x": 900,
+      "y": 275,
+      "neighbors": [
+        "side_path_mid",
+        "cow_front",
+        "well_front"
+      ]
+    },
+    {
+      "id": "cow_front",
+      "x": 930,
+      "y": 275,
+      "neighbors": [
+        "side_path_upper"
+      ]
+    },
+    {
+      "id": "well_front",
+      "x": 915,
+      "y": 215,
+      "neighbors": [
+        "side_path_upper",
+        "sauna_front"
+      ]
+    },
+    {
+      "id": "sauna_front",
+      "x": 1005,
+      "y": 225,
+      "neighbors": [
+        "well_front"
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "erik",
+      "name": "Erik",
+      "x": 465,
+      "y": 335,
+      "facingLeft": false,
+      "allowActivity": true,
+      "preferredNodes": [
+        "hall_entry",
+        "hall_center",
+        "front_steps",
+        "yard_front"
+      ]
+    },
+    {
+      "id": "maja",
+      "name": "Maja",
+      "x": 655,
+      "y": 205,
+      "facingLeft": true,
+      "allowActivity": true,
+      "preferredNodes": [
+        "kitchen_mid",
+        "storage_front",
+        "radio_mid",
+        "garden_edge"
+      ]
+    },
+    {
+      "id": "jonas",
+      "name": "Jonas",
+      "x": 895,
+      "y": 430,
+      "facingLeft": false,
+      "allowActivity": true,
+      "preferredNodes": [
+        "side_path_mid",
+        "side_path_upper",
+        "well_front",
+        "sauna_front",
+        "workshop_mid"
+      ]
+    }
+  ]
+}
