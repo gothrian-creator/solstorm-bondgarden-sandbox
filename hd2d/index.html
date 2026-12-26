@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <title>Solstorm — HD-2D Base &amp; Tactical Prototype</title>
+    <script type="module" crossorigin src="./assets/index-CVsk-x5b.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DIsRnnJk.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene"></canvas>
+
+      <!-- Top compact environment bar -->
+      <header class="top-bar" aria-label="Environment controls">
+        <div class="brand-pill">
+          <span class="brand-dot"></span>
+          <span class="brand-title">SOLSTORM</span>
+          <span class="brand-sub">HD-2D</span>
+        </div>
+        <div class="env-pills">
+          <button id="btn-night" class="pill-btn" type="button" aria-pressed="false">
+            <span class="ico">☀</span><span class="lbl">Day</span>
+          </button>
+          <button id="btn-snow" class="pill-btn" type="button" aria-pressed="false">
+            <span class="ico">❄</span><span class="lbl">Summer</span>
+          </button>
+          <button id="btn-cam" class="pill-btn" type="button" aria-pressed="false">
+            <span class="ico">⌂</span><span class="lbl">Base Cam</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Contextual action / toast -->
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="hint" class="hint-pill">Tap floor to walk · Tap stove or bench to work · Drag to pan</div>
+      <button id="btn-action" class="action-fab hidden" type="button"></button>
+
+      <!-- Bottom compact room-upgrade bar -->
+      <footer class="bottom-bar" aria-label="Room upgrades">
+        <button class="upg-btn" data-zone="kitchen" type="button">
+          <span class="upg-name">Kitchen</span>
+          <span class="upg-tier" data-tier-label="kitchen">Base</span>
+        </button>
+        <button class="upg-btn" data-zone="workshop" type="button">
+          <span class="upg-name">Workshop</span>
+          <span class="upg-tier" data-tier-label="workshop">Base</span>
+        </button>
+        <button class="upg-btn" data-zone="bedroom" type="button">
+          <span class="upg-name">Bedroom</span>
+          <span class="upg-tier" data-tier-label="bedroom">Base</span>
+        </button>
+        <button class="upg-btn" data-zone="yard" type="button">
+          <span class="upg-name">Yard</span>
+          <span class="upg-tier" data-tier-label="yard">Base</span>
+        </button>
+      </footer>
+    </div>
+  </body>
+</html>
