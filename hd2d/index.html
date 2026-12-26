@@ -1,23 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-    <title>Solstorm — HD-2D Base &amp; Tactical Prototype</title>
-    <script type="module" crossorigin src="./assets/index-BcD9bXDn.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-dpK_BkO_.css">
+    <title>Solstorm — HD-2D Base &amp; Survival Prototype</title>
+    <script type="module" crossorigin src="./assets/index-DfOOeFBE.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DQGOfHxI.css">
   </head>
   <body>
     <div id="app">
       <canvas id="scene"></canvas>
 
-      <!-- Top compact environment bar -->
-      <header class="top-bar" aria-label="Environment controls">
-        <div class="brand-pill">
-          <span class="brand-dot"></span>
-          <span class="brand-title">SOLSTORM</span>
-          <span class="brand-sub">HD-2D</span>
+      <!-- Top compact bar: Brand + Day + Karaktärer + Env toggles -->
+      <header class="top-bar" aria-label="Environment & sheet controls">
+        <div class="top-left">
+          <div class="brand-pill">
+            <span class="brand-dot"></span>
+            <span class="brand-title">SOLSTORM</span>
+            <span id="day-badge" class="brand-sub">Dag 1</span>
+          </div>
+          <button id="btn-sheet" class="pill-btn sheet-trigger" type="button">
+            <span class="ico">📋</span><span class="lbl">Karaktärer</span>
+          </button>
         </div>
         <div class="env-pills">
           <button id="btn-night" class="pill-btn" type="button" aria-pressed="false">
@@ -32,12 +37,30 @@
         </div>
       </header>
 
+      <!-- Compact Resource & Economy HUD bar -->
+      <div id="res-bar" class="res-bar" aria-label="Resources"></div>
+
       <!-- Contextual action / toast -->
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
-      <div id="hint" class="hint-pill">Tap floor to walk · Tap stove or bench to work · Drag to pan</div>
+      <div id="hint" class="hint-pill">Tap floor to walk · Tap counter/stove to prepare meal · Drag to pan</div>
       <button id="btn-action" class="action-fab hidden" type="button"></button>
 
-      <!-- Bottom compact room-upgrade bar -->
+      <!-- Mobile-friendly Character Sheet & Base Progression Drawer -->
+      <div id="sheet-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Karaktärer & Bas">
+        <div class="sheet-card">
+          <div class="sheet-header">
+            <div class="sheet-tabs" role="tablist">
+              <button class="sheet-tab active" data-tab="player" type="button" role="tab">Spelaren</button>
+              <button class="sheet-tab" data-tab="erik" type="button" role="tab">Erik</button>
+              <button class="sheet-tab" data-tab="base" type="button" role="tab">Bas &amp; Prog</button>
+            </div>
+            <button id="sheet-close" class="sheet-close" type="button" aria-label="Stäng">✕</button>
+          </div>
+          <div id="sheet-body" class="sheet-body"></div>
+        </div>
+      </div>
+
+      <!-- Bottom compact room-upgrade bar (FREE in test mode!) -->
       <footer class="bottom-bar" aria-label="Room upgrades">
         <button class="upg-btn" data-zone="kitchen" type="button">
           <span class="upg-name">Kitchen</span>
