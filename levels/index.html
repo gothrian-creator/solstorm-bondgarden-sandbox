@@ -7,11 +7,11 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-    <title>Solstorm — Lindqvists Matmarknad (3D Tactical)</title>
+    <title>Solstorm — Lindqvists Matmarknad</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Vollkorn:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./style.css?v=4" />
+    <link rel="stylesheet" href="./style.css?v=5" />
     <script type="importmap">
       { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
     </script>
@@ -33,6 +33,7 @@
             <button class="seg-btn" data-party="3" type="button">3</button>
             <button class="seg-btn" data-party="4" type="button">4</button>
           </div>
+          <button id="btn-pause" class="pill-btn" type="button" aria-pressed="false">❚❚ Pause</button>
           <button id="btn-tactical" class="pill-btn" type="button" aria-pressed="false">Tactical</button>
           <button id="btn-reset" class="pill-btn" type="button" title="Restart run">Reset</button>
         </div>
@@ -40,7 +41,18 @@
 
       <main id="viewport" class="map-viewport">
         <canvas id="scene"></canvas>
-        <div id="turn-banner" class="turn-banner hidden"></div>
+        <div id="zone-banner" class="turn-banner hidden"></div>
+        <div id="pause-overlay" class="pause-overlay hidden">Paused · tap ▶ to continue</div>
+
+        <div class="minimap-wrap" aria-label="Minimap">
+          <canvas id="minimap" width="300" height="150"></canvas>
+        </div>
+        <div class="zoom-controls" aria-label="Zoom">
+          <button id="btn-zoom-in" class="zoom-btn" type="button" aria-label="Zoom in">+</button>
+          <button id="btn-zoom-out" class="zoom-btn" type="button" aria-label="Zoom out">−</button>
+          <button id="btn-zoom-fit" class="zoom-btn small" type="button" aria-label="Show whole map">⤢</button>
+        </div>
+
         <div id="bark-box" class="bark-box hidden" role="status" aria-live="polite">
           <img id="bark-icon" class="bark-icon" src="./sprites/npc-sprites/icons/bybo-smabyn_icon.webp" alt="Märta" />
           <div class="bark-text-wrap">
@@ -50,10 +62,10 @@
           <button id="bark-close" class="bark-close" type="button" aria-label="Close">✕</button>
         </div>
 
-        <div id="reward-modal" class="end-modal hidden" role="dialog" aria-modal="true" aria-label="Run Complete Upgrade">
+        <div id="reward-modal" class="end-modal hidden" role="dialog" aria-modal="true" aria-label="Run Complete Reward">
           <div class="end-card reward-card">
             <h2 id="reward-title">Run 1 Cleared — Loading Dock!</h2>
-            <p id="reward-sub">Choose 1 permanent upgrade or new action card for your fixed hand:</p>
+            <p id="reward-sub">Pick 1 of 3 new cards to add to your cycling deck:</p>
             <div id="reward-choices" class="reward-choices"></div>
             <div class="end-actions">
               <button id="btn-skip-reward" class="pill-btn" type="button">Skip &amp; Next Run</button>
@@ -65,38 +77,31 @@
         <div id="defeat-modal" class="end-modal hidden" role="dialog" aria-modal="true">
           <div class="end-card">
             <h2>Party Overrun!</h2>
-            <p id="defeat-desc">The militia guards caught Astrid. Hide behind 3D cover, manage Stamina, and use Distract cans.</p>
+            <p id="defeat-desc">The militia guards caught Astrid. Stay out of the cones, use cover, and time your cards while stamina refills.</p>
             <div class="end-actions">
               <button id="btn-retry" class="pill-btn primary" type="button">Retry Run</button>
               <a href="../hd2d/" class="pill-btn">← Base</a>
             </div>
           </div>
         </div>
-      </main>
 
-      <div class="turn-strip" aria-label="Stamina and turn controls">
-        <div class="stamina-wrap" title="Stamina — spent by cards, recharges each turn or by Resting">
-          <span class="stamina-lbl">⚡ STAMINA</span>
-          <div class="stamina-track">
-            <div id="stamina-fill" class="stamina-fill" style="width: 100%"></div>
+        <div id="hand-dock" class="hand-dock" aria-label="Card hand">
+          <div class="stamina-chip" title="Stamina refills in real time">
+            <span class="stamina-lbl">⚡</span>
+            <div class="stamina-track"><div id="stamina-fill" class="stamina-fill"></div></div>
+            <span id="stamina-num" class="stamina-num">7/7</span>
           </div>
-          <span id="stamina-num" class="stamina-num">6/6</span>
+          <div id="next-card" class="next-card" title="Next card"></div>
+          <div id="hand" class="hand"></div>
+          <div id="queue-chip" class="queue-chip hidden"></div>
+          <div id="hint-strip" class="hint-text" role="status" aria-live="polite">Drag a card onto a gold node</div>
         </div>
-        <div id="hint-strip" class="hint-text" role="status" aria-live="polite">
-          Turn 1 · Drag a card onto a gold node · Rest to recharge
-        </div>
-        <button id="btn-end-turn" class="end-turn-btn" type="button">End Turn (+3⚡) →</button>
-      </div>
-
-      <footer id="card-bar" class="card-bar" aria-label="Action cards"></footer>
+      </main>
     </div>
 
-    <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true">
-      <span id="ghost-cost" class="card-cost">1</span>
-      <span id="ghost-name" class="card-name"></span>
-      <span id="ghost-meta" class="card-meta"></span>
-    </div>
+    <div id="drag-ghost" class="pcard ghost hidden" aria-hidden="true"></div>
+    <div id="fly-layer" class="fly-layer" aria-hidden="true"></div>
 
-    <script type="module" src="./game.js?v=4"></script>
+    <script type="module" src="./game.js?v=5"></script>
   </body>
 </html>

@@ -13,11 +13,11 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener("scroll", syncViewportHeight);
 }
 
-// Persistent Progress State (Fixed Hand Unlocks & Upgrades — NO deck drawing)
-const STORAGE_KEY = "solstorm_levels_v4";
-const BASE_HAND_IDS = [
-  "adv", "sneak", "retreat", "hunker", "melee", "ranged", "distract", "bandage", "rest",
-];
+// ---------------------------------------------------------------------------
+// Persistent progress: cycling deck (cards added by rewards)
+// ---------------------------------------------------------------------------
+const STORAGE_KEY = "solstorm_levels_v5";
+const STARTER_DECK = ["adv", "sneak", "adv", "sneak", "retreat", "hunker", "melee", "ranged", "distract", "bandage", "rest", "sneak"];
 
 function loadSave() {
   try {
@@ -27,138 +27,288 @@ function loadSave() {
       if (p && typeof p.run === "number") {
         return {
           run: p.run || 1,
-          unlocked: Array.isArray(p.unlocked) ? p.unlocked : [],
+          deck: Array.isArray(p.deck) && p.deck.length >= 6 ? p.deck : STARTER_DECK.slice(),
           maxStaminaBonus: p.maxStaminaBonus || 0,
-          regenBonus: p.regenBonus || 0,
           maxHpBonus: p.maxHpBonus || 0,
         };
       }
     }
   } catch {}
-  return { run: 1, unlocked: [], maxStaminaBonus: 0, regenBonus: 0, maxHpBonus: 0 };
+  return { run: 1, deck: STARTER_DECK.slice(), maxStaminaBonus: 0, maxHpBonus: 0 };
 }
-
-function saveProgress() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveState)); } catch {}
-}
-
 let saveState = loadSave();
+function saveProgress() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveState)); } catch {} }
 
-// Action Card Catalog (Stamina-based, always available & auto-refreshes every turn)
+// Card catalog. target: "move" | "self" | "guard" | "node"
 const CARD_DEFS = {
-  adv:       { id: "adv",       cost: 2, name: "Advance",    meta: "1-2 → · Fast",     kind: "move",     speed: 8.8, noise: 9,  vis: 1.35, anim: "walk",   cls: "" },
-  sneak:     { id: "sneak",     cost: 1, name: "Sneak",      meta: "1 step · Quiet",   kind: "move",     speed: 5.0, noise: 0,  vis: 0.48, anim: "sneak",  cls: "" },
-  retreat:   { id: "retreat",   cost: 1, name: "Retreat",    meta: "Back/Row · Safe",  kind: "move",     speed: 6.6, noise: 3,  vis: 0.72, anim: "walk",   cls: "" },
-  hunker:    { id: "hunker",    cost: 0, name: "Hunker",     meta: "Cover · +1 ⚡",     kind: "hunker",   speed: 5.5, noise: 0,  vis: 0.2,  anim: "crouch", cls: "util", oncePerTurn: true },
-  melee:     { id: "melee",     cost: 2, name: "Melee",      meta: "1 node · 2 dmg",   kind: "combat",   range: 1, dmg: 2, noise: 6, anim: "melee", cls: "combat" },
-  ranged:    { id: "ranged",    cost: 1, name: "Ranged",     meta: "2 nodes · 1 dmg",  kind: "combat",   range: 2, dmg: 1, noise: 8, anim: "melee", cls: "combat" },
-  distract:  { id: "distract",  cost: 1, name: "Distract",   meta: "Throw can · Lure", kind: "distract", range: 3, cls: "util" },
-  bandage:   { id: "bandage",   cost: 1, name: "Bandage",    meta: "Heal +1 ♥",        kind: "heal",     heal: 1, cls: "util" },
-  rest:      { id: "rest",      cost: 0, name: "Rest",       meta: "+3 ⚡ Stamina",     kind: "rest",     restore: 3, cls: "rest", oncePerTurn: true },
-  // Unlockable action cards
-  quietstep: { id: "quietstep", cost: 1, name: "Quiet Step", meta: "1-2 → · Silent",   kind: "move",     speed: 6.2, noise: 0,  vis: 0.35, anim: "sneak",  cls: "" },
-  sprint:    { id: "sprint",    cost: 2, name: "Sprint",     meta: "Up to 3 → Burst",  kind: "move",     speed: 10.5, noise: 11, vis: 1.5, anim: "walk",   cls: "" },
+  adv:       { id: "adv",       cost: 2, name: "Advance",    meta: "1–2 paths",      target: "move", hops: 2, speed: 5.6, noise: 7,  sneak: false, art: "boot",    tint: "#e9d7b0" },
+  sneak:     { id: "sneak",     cost: 1, name: "Sneak",      meta: "1 path · quiet", target: "move", hops: 1, speed: 3.2, noise: 0,  sneak: true,  art: "sneak",   tint: "#d9e2cf" },
+  retreat:   { id: "retreat",   cost: 1, name: "Retreat",    meta: "1 path back",    target: "move", hops: 1, speed: 5.0, noise: 2,  sneak: false, art: "retreat", tint: "#e6dcc4" },
+  sprint:    { id: "sprint",    cost: 3, name: "Sprint",     meta: "up to 3 paths",  target: "move", hops: 3, speed: 8.0, noise: 10, sneak: false, art: "sprint",  tint: "#f0d3a8" },
+  quietstep: { id: "quietstep", cost: 1, name: "Quiet Step", meta: "1–2 · silent",   target: "move", hops: 2, speed: 3.8, noise: 0,  sneak: true,  art: "quiet",   tint: "#d6e0d8" },
+  hunker:    { id: "hunker",    cost: 0, name: "Hunker",     meta: "hide 4 s",       target: "self", art: "shield",  tint: "#e8d9b4" },
+  melee:     { id: "melee",     cost: 2, name: "Melee",      meta: "guard · 2 dmg",  target: "guard", range: 1, dmg: 2, art: "crowbar", tint: "#ecd0c4" },
+  ranged:    { id: "ranged",    cost: 1, name: "Ranged",     meta: "2 paths · 1 dmg",target: "guard", range: 2, dmg: 1, art: "bottle",  tint: "#e4d2c8" },
+  distract:  { id: "distract",  cost: 1, name: "Distract",   meta: "throw can · lure", target: "node", range: 3, art: "can", tint: "#eadcb8" },
+  bandage:   { id: "bandage",   cost: 1, name: "Bandage",    meta: "heal +1 ♥",      target: "self", art: "bandage", tint: "#f0e4dc" },
+  rest:      { id: "rest",      cost: 0, name: "Rest",       meta: "+3 ⚡ stamina",   target: "self", art: "thermos", tint: "#dfe6cc" },
+  secondwind:{ id: "secondwind",cost: 0, name: "Second Wind",meta: "+5 ⚡ stamina",   target: "self", art: "wind",    tint: "#d8e4d0" },
 };
-
-function getFixedHandIds() {
-  return [...BASE_HAND_IDS, ...saveState.unlocked.filter(id => CARD_DEFS[id])];
-}
-function getMaxStamina() { return 6 + (saveState.maxStaminaBonus || 0); }
-function getCompanionMaxStamina() { return 5 + (saveState.maxStaminaBonus || 0); }
-function getMaxHp() { return 3 + (saveState.maxHpBonus || 0); }
-function getBaseRegen() { return 2 + (saveState.regenBonus || 0); }
-
-// Level Grid (9 cols x 3 rows, left -> right)
-const COLS = 9;
-const ROWS = 3;
-const COL_X = [-24.0, -18.0, -12.0, -6.0, 0.0, 6.0, 12.0, 18.0, 24.0];
-const ROW_Z = [-2.2, 1.4, 5.0];
-const BLOCKED_NODES = new Set(["1,2", "4,1"]); // 3D Car blocks (1,2), 3D Overturned Shelf blocks (4,1)
-
-const NODES = [];
-const NODE_MAP = new Map();
-for (let c = 0; c < COLS; c++) {
-  for (let r = 0; r < ROWS; r++) {
-    const key = c + "," + r;
-    const node = {
-      col: c, row: r, key, x: COL_X[c], z: ROW_Z[r],
-      blocked: BLOCKED_NODES.has(key),
-      isExit: c === COLS - 1 && r === 1,
-      cover: 0, // 0 none, 1 half cover, 2 full cover
-      zone: c <= 1 ? "Car Park" : c <= 6 ? "Lindqvists Matmarknad" : "Loading Dock",
-    };
-    NODES.push(node);
-    NODE_MAP.set(key, node);
-  }
-}
-const getNode = (c, r) => NODE_MAP.get(c + "," + r) || null;
-const isPassable = (c, r) => { const n = getNode(c, r); return Boolean(n && !n.blocked); };
-
-// 3D Props (real 3D meshes with P&F watercolor textures + dark sepia ink edges)
-// cover: 1 = half cover (low), 2 = full cover (tall)
-const PROPS = [
-  { id: "car",        kind: "car",        x: -18.0, z:  5.0, w: 3.3, d: 1.8, h: 1.55, cover: 2, blocksLos: true },
-  { id: "trolley",    kind: "trolley",    x: -10.2, z:  1.4, w: 1.4, d: 0.95, h: 1.15, cover: 1, blocksLos: false },
-  { id: "shelf-nw",   kind: "shelf",      x:  -9.2, z: -2.2, w: 2.1, d: 0.95, h: 2.15, cover: 2, blocksLos: true },
-  { id: "shelf-mid",  kind: "shelf",      x:  -3.2, z:  1.6, w: 2.1, d: 0.95, h: 2.15, cover: 2, blocksLos: true },
-  { id: "overturned", kind: "overturned", x:   0.0, z:  1.4, w: 2.4, d: 1.5, h: 1.15, cover: 2, blocksLos: true },
-  { id: "shelf-ne",   kind: "shelf",      x:   3.0, z: -2.2, w: 2.1, d: 0.95, h: 2.15, cover: 2, blocksLos: true },
-  { id: "freezer",    kind: "freezer",    x:   3.0, z:  5.0, w: 2.4, d: 1.2, h: 1.08, cover: 1, blocksLos: false },
-  { id: "checkout",   kind: "checkout",   x:   8.8, z:  1.6, w: 2.4, d: 1.25, h: 1.22, cover: 1, blocksLos: true },
-  { id: "crates-ne",  kind: "crates",     x:  16.6, z: -2.0, w: 1.9, d: 1.4, h: 1.55, cover: 2, blocksLos: true },
-  { id: "crates-se",  kind: "crates",     x:  17.8, z:  5.0, w: 1.9, d: 1.4, h: 1.55, cover: 2, blocksLos: true },
+const REWARD_POOL = [
+  { id: "quietstep", desc: "Move 1–2 paths silently and squeeze between shelves." },
+  { id: "sprint",    desc: "Burst up to 3 paths. Loud, but fast." },
+  { id: "secondwind",desc: "Free card: instantly regain 5 stamina." },
+  { id: "adv",       desc: "One more Advance in the cycle." },
+  { id: "sneak",     desc: "One more Sneak in the cycle." },
+  { id: "distract",  desc: "One more Distract can in the cycle." },
 ];
 
-for (const n of NODES) {
-  if (n.blocked) continue;
-  let best = 0;
-  for (const p of PROPS) {
-    const dist = Math.hypot(n.x - p.x, n.z - p.z);
-    if (dist <= 3.65) best = Math.max(best, p.cover);
-  }
-  n.cover = best;
+function getMaxStamina() { return 7 + (saveState.maxStaminaBonus || 0); }
+function getMaxHp() { return 3 + (saveState.maxHpBonus || 0); }
+const STAMINA_REGEN_SEC = 1.5;
+
+// ---------------------------------------------------------------------------
+// Level graph (hand-authored, irregular) — 61 nodes
+// ---------------------------------------------------------------------------
+const NODES = {
+  // Car park
+  start: [-36, 3, "Car Park"], cpNW: [-36, -6, "Car Park"], cpSW: [-36, 11, "Car Park"],
+  cpN: [-30.5, -6, "Car Park"], cpC: [-30.5, 3, "Car Park"], cpS: [-30.5, 11, "Car Park"],
+  back1: [-32, -13.5, "Car Park · Back"], back2: [-26, -14.5, "Car Park · Back"], back3: [-20.5, -13.5, "Car Park · Back"],
+  cpNE: [-24.5, -6, "Car Park"], cpE: [-24.5, 3, "Car Park"], cpSE: [-24.5, 11, "Car Park"],
+  corral: [-30, 16.2, "Trolley Corral"], gate: [-20.6, 3, "Entrance"],
+  // Entrance / vestibule
+  ent: [-17.0, 3, "Entrance"], vest: [-14, 3, "Vestibule"], vestN: [-14, -3, "Vestibule"],
+  // Produce
+  prW: [-10.5, 3, "Produce"], prN: [-10.5, -3.2, "Produce"], prS: [-10.5, 8.6, "Produce"],
+  prC: [-6.8, 3, "Produce"], prN2: [-6.8, -3.2, "Produce"], prS2: [-6.8, 8.6, "Produce"], prE: [-3.4, 3, "Produce"],
+  // Aisles
+  n0: [-0.5, -6, "Aisle 1"], n1: [4.5, -6, "Aisle 1"], n2: [9.5, -6, "Aisle 1"], n3: [14.5, -6, "Aisle 1"], n4: [19.5, -6, "Aisle 1"],
+  m0: [-0.5, 1.2, "Aisle 2"], m1: [4.5, 1.2, "Aisle 2"], m2: [9.5, 1.2, "Aisle 2"], m3: [14.5, 1.2, "Aisle 2"], m4: [19.5, 1.2, "Aisle 2"],
+  s0: [-0.5, 8.6, "Aisle 3"], s1: [4.5, 8.6, "Aisle 3"], s2: [9.5, 8.6, "Aisle 3"], s3: [14.5, 8.6, "Aisle 3"], s4: [19.5, 8.6, "Aisle 3"],
+  // Back corridor
+  b0: [-3.5, -14, "Back Corridor"], b1: [4.5, -14, "Back Corridor"], b2: [9.5, -14, "Back Corridor"], b3: [14.5, -14, "Back Corridor"], b4: [19.5, -14, "Back Corridor"], b5: [26.5, -14, "Back Corridor"],
+  // Checkouts
+  ckN: [23.6, -5.2, "Checkouts"], ckM: [23.6, 1.4, "Checkouts"], ckS: [23.6, 8.2, "Checkouts"], ckE: [27.8, 1.4, "Checkouts"],
+  // Staff room
+  stHall: [19.5, 13.6, "Staff Room"], st1: [23.8, 15.6, "Staff Room"], st2: [28.2, 15.6, "Staff Room"], stDead: [28.2, 18.8, "Staff Room"],
+  // Stockroom
+  skW: [31.6, 1.4, "Stockroom"], skN: [31.6, -6.5, "Stockroom"], skC: [36.2, 0.4, "Stockroom"], skN2: [36.6, -7.2, "Stockroom"], skS: [36.2, 7.6, "Stockroom"],
+  // Dock
+  dk1: [41.8, 1.0, "Loading Dock"], dk2: [46.6, 1.0, "Loading Dock"], exit: [51.6, 1.0, "Loading Dock · Exit"],
+};
+
+// type: normal | vault | squeeze | door
+const EDGES = [
+  ["start","cpNW"],["start","cpSW"],["start","cpC"],
+  ["cpNW","cpN"],["cpSW","cpS"],["cpN","cpC"],["cpC","cpS"],
+  ["cpNW","back1"],["back1","back2"],["back2","back3"],["back3","cpNE"],
+  ["cpN","cpNE"],["cpC","cpE"],["cpS","cpSE"],["cpNE","cpE"],["cpE","cpSE"],
+  ["cpS","corral"],["cpSE","corral"],
+  ["cpE","gate"],["cpNE","gate"],["gate","ent"],
+  ["ent","vest","door"],["vest","vestN"],["vest","prW"],["vestN","prN"],
+  ["prW","prN"],["prW","prS"],["prW","prC"],["prN","prN2"],["prC","prN2"],["prC","prS2"],["prS","prS2"],["prC","prE"],
+  ["prN2","n0"],["prE","m0"],["prS2","s0"],
+  ["vestN","b0"],
+  ["n0","n1"],["n1","n2"],["n2","n3"],["n3","n4"],
+  ["m0","m1"],["m1","m2"],["m2","m3"],["m3","m4"],
+  ["s0","s1"],["s1","s2"],["s2","s3"],["s3","s4"],
+  ["b0","b1"],["b1","b2"],["b2","b3"],["b3","b4"],["b4","b5"],
+  ["b1","n1"],["b3","n3"],
+  ["n0","m0"],["n2","m2"],["n4","m4"],
+  ["n1","m1","squeeze"],
+  ["m0","s0"],["m1","s1"],["m3","s3"],["m4","s4"],
+  ["n4","ckN"],["m4","ckM"],["s4","ckS"],
+  ["ckN","ckM","vault"],["ckM","ckS"],["ckM","ckE"],
+  ["s4","stHall","door"],["stHall","st1"],["st1","st2"],["st2","stDead"],["st2","skS"],
+  ["ckE","skW"],["b5","skN"],
+  ["skW","skN"],["skW","skC"],["skN","skN2"],["skC","skN2"],["skC","skS"],["skW","skS"],
+  ["skC","dk1"],["dk1","dk2"],["dk2","exit"],
+];
+
+// Blockers: axis-aligned boxes [id, x0, x1, z0, z1, kind]
+const BLOCKERS = [
+  // parked cars
+  ["car1", -34.2, -32.4, -3.4, 0.4, "car"],
+  ["car2", -28.2, -26.6, 5.6, 9.0, "car"],
+  ["car3", -34.8, -33.2, 6.0, 9.2, "car"],
+  ["car4", -28.6, -26.8, -10.6, -8.6, "car"],
+  // trolley corral rails (low, but edges shouldn't cross)
+  ["corralW", -33.4, -33.0, 13.8, 17.6, "rail"],
+  ["corralE", -27.0, -26.6, 13.8, 17.6, "rail"],
+  ["corralS", -33.4, -26.6, 17.6, 18.0, "rail"],
+  // west store wall with entrance door gap z 1.2..4.8
+  ["wallW1", -18.6, -18.0, -17.4, 1.2, "wall"],
+  ["wallW2", -18.6, -18.0, 4.8, 20.2, "wall"],
+  // north wall
+  ["wallN", -18.6, 40.0, -17.6, -17.0, "wall"],
+  // south wall
+  ["wallS", -18.6, 40.0, 20.2, 20.8, "wall"],
+  // shelf row between back corridor and aisle 1 (gaps at x 4.5 and 14.5)
+  ["shA1", -5.0, 2.7, -10.8, -9.2, "shelf"],
+  ["shA2", 6.3, 12.7, -10.8, -9.2, "shelf"],
+  ["shA3", 16.3, 22.0, -10.8, -9.2, "shelf"],
+  // shelf row between aisle 1 and aisle 2 (cross at -0.5, 9.5, 19.5; squeeze gap at 4.5)
+  ["shB1", 1.0, 3.9, -3.2, -1.6, "shelf"],
+  ["shB2", 5.1, 7.7, -3.2, -1.6, "shelf"],
+  ["shB3", 11.3, 17.7, -3.2, -1.6, "shelf"],
+  // shelf row between aisle 2 and aisle 3 (cross at -0.5, 4.5, 14.5, 19.5)
+  ["shC1", 0.9, 3.1, 4.1, 5.7, "shelf"],
+  ["shC2", 5.9, 12.9, 4.1, 5.7, "shelf"],
+  ["shC3", 16.1, 18.1, 4.1, 5.7, "shelf"],
+  // checkout counters between ckN/ckM and ckM/ckS? vault goes over ck counter
+  ["chk1", 22.6, 24.6, -2.6, -1.2, "checkout"],
+  ["chk2", 25.0, 26.6, 4.4, 6.6, "checkout"],
+  // wall between checkouts/aisles and stockroom at x=29.6, gaps
+  ["wallK1", 29.3, 29.9, -17.0, -12.2, "wall"],
+  ["wallK1b", 29.3, 29.9, -8.8, -9.0, "wall"],
+  ["wallK2", 29.3, 29.9, -4.6, -0.2, "wall"],
+  ["wallK2b", 29.3, 29.9, 3.0, 5.4, "wall"],
+  ["wallK3", 29.3, 29.9, 9.4, 13.6, "wall"],
+  // staff room north wall z=11.4, door gap at x 19.5
+  ["wallSt1", 15.5, 18.2, 11.1, 11.7, "wall"],
+  ["wallSt2", 20.8, 29.9, 11.1, 11.7, "wall"],
+  ["wallStE1", 29.3, 29.9, 11.1, 11.3, "wall"],
+  ["wallStE2", 29.3, 29.9, 14.6, 20.2, "wall"],
+  // stockroom east wall x=39.4, dock door gap z -0.6..2.6
+  ["wallD1", 39.1, 39.7, -17.0, -0.6, "wall"],
+  ["wallD2", 39.1, 39.7, 2.6, 20.2, "wall"],
+];
+
+
+
+const NODE_LIST = Object.entries(NODES).map(([id, v]) => ({
+  id, x: v[0], z: v[1], zone: v[2], cover: 0, isExit: id === "exit", neighbors: [],
+}));
+const NODE_BY_ID = new Map(NODE_LIST.map(n => [n.id, n]));
+const EDGE_LIST = EDGES.map(([a, b, type], i) => {
+  const na = NODE_BY_ID.get(a), nb = NODE_BY_ID.get(b);
+  const e = { i, a, b, type: type || "normal", na, nb, len: Math.hypot(nb.x - na.x, nb.z - na.z) };
+  na.neighbors.push({ node: nb, edge: e });
+  nb.neighbors.push({ node: na, edge: e });
+  return e;
+});
+function edgeBetween(a, b) {
+  const n = NODE_BY_ID.get(a);
+  const hit = n && n.neighbors.find(nb => nb.node.id === b);
+  return hit ? hit.edge : null;
 }
 
-// Pickups
-const INITIAL_PICKUPS = [
-  { id: "food",     col: 1, row: 0, emoji: "🥫", name: "Canned Food",  effect: "food" },
-  { id: "bandage",  col: 2, row: 2, emoji: "🩹", name: "Bandage",      effect: "heal" },
-  { id: "scrap",    col: 3, row: 0, emoji: "⚙",  name: "Scrap",        effect: "scrap" },
-  { id: "battery",  col: 5, row: 2, emoji: "🔋", name: "Batteries",    effect: "stamina" },
-  { id: "coffee",   col: 6, row: 0, emoji: "☕", name: "Thermos",      effect: "stamina" },
+function segHitsBox(ax, az, bx, bz, box, pad = 0) {
+  const x0 = box[1] - pad, x1 = box[2] + pad, z0 = box[3] - pad, z1 = box[4] + pad;
+  let t0 = 0, t1 = 1;
+  const dx = bx - ax, dz = bz - az;
+  for (const [p, q] of [[-dx, ax - x0], [dx, x1 - ax], [-dz, az - z0], [dz, z1 - az]]) {
+    if (Math.abs(p) < 1e-9) { if (q < 0) return false; }
+    else {
+      const r = q / p;
+      if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+      else { if (r < t0) return false; if (r < t1) t1 = r; }
+    }
+  }
+  return t0 <= t1;
+}
+function hasLineOfSight(ax, az, bx, bz) {
+  for (const b of BLOCKERS) {
+    if (b[5] === "rail") continue;
+    if (segHitsBox(ax, az, bx, bz, b)) return false;
+  }
+  return true;
+}
+
+// Cover: nodes close to tall blockers
+const COVER_PROPS = []; // filled after props built: {x, z, r, cover}
+function computeCover() {
+  for (const n of NODE_LIST) {
+    let best = 0;
+    for (const p of COVER_PROPS) {
+      if (Math.hypot(n.x - p.x, n.z - p.z) <= p.r) best = Math.max(best, p.cover);
+    }
+    n.cover = best;
+  }
+}
+
+// Graph search with card rules
+function edgeAllowed(edge, card) {
+  if (edge.type === "squeeze" && !(card && card.sneak)) return false;
+  return true;
+}
+function reachableWithin(startId, maxHops, card, filterFn) {
+  const dist = new Map([[startId, 0]]);
+  const prev = new Map();
+  const q = [startId];
+  while (q.length) {
+    const cur = q.shift();
+    const d = dist.get(cur);
+    if (d >= maxHops) continue;
+    for (const { node, edge } of NODE_BY_ID.get(cur).neighbors) {
+      if (!edgeAllowed(edge, card)) continue;
+      if (dist.has(node.id)) continue;
+      dist.set(node.id, d + 1);
+      prev.set(node.id, { from: cur, edge });
+      q.push(node.id);
+    }
+  }
+  dist.delete(startId);
+  return { dist, prev };
+}
+function pathTo(prev, startId, targetId) {
+  const path = [];
+  let cur = targetId;
+  while (cur !== startId) {
+    const p = prev.get(cur);
+    if (!p) return null;
+    path.unshift({ from: p.from, to: cur, edge: p.edge });
+    cur = p.from;
+  }
+  return path;
+}
+function graphDistance(a, b, maxHops = 99) {
+  if (a === b) return 0;
+  const { dist } = reachableWithin(a, maxHops, { sneak: true });
+  return dist.has(b) ? dist.get(b) : Infinity;
+}
+function shortestPath(a, b) {
+  const { prev } = reachableWithin(a, 99, { sneak: true });
+  return pathTo(prev, a, b) || [];
+}
+
+const PICKUPS = [
+  { id: "food",    node: "corral", kind: "food",    name: "Canned Food" },
+  { id: "scrap",   node: "back2",  kind: "scrap",   name: "Scrap" },
+  { id: "coffee",  node: "b2",     kind: "stamina", name: "Thermos" },
+  { id: "battery", node: "skN2",   kind: "stamina", name: "Batteries" },
+  { id: "bandage", node: "stDead", kind: "heal",    name: "Bandage" },
+  { id: "apple",   node: "prS",    kind: "heal",    name: "Fruit" },
 ];
 
 const MARTA_BARKS = [
-  "Keep low behind the shelves and checkouts — the patrol sweeps the middle aisle!",
-  "Toss a Distract can to pull the militia guard off the aisle.",
-  "Watch your Stamina! Use Rest or hold still a turn to catch your breath.",
-  "Lindqvist left a thermos and batteries near the chest freezer.",
+  "The aisles run between the shelves — mind the gaps, some are only wide enough to sneak through.",
+  "You can vault the checkout counter, but it costs extra stamina.",
+  "Staff room door squeaks! Go through the back corridor if you want to stay quiet.",
+  "Stamina comes back on its own. Wait a breath before the next card.",
 ];
 
 const COMPANION_SPECS = [
-  { startRow: 2, name: "Torsten", role: "Scout",  tint: 0xf0e4ce },
-  { startRow: 0, name: "Signe",   role: "Medic",  tint: 0xd9ecdf },
-  { startRow: 0, name: "Birk",    role: "Guard",  tint: 0xdde5f2 },
-  { startRow: 2, name: "Runa",    role: "Ranged", tint: 0xf2d8d8 },
+  { name: "Torsten", tint: 0xf0e4ce },
+  { name: "Signe",   tint: 0xd9ecdf },
+  { name: "Birk",    tint: 0xdde5f2 },
+  { name: "Runa",    tint: 0xf2d8d8 },
 ];
 
+// ---------------------------------------------------------------------------
+// Assets
+// ---------------------------------------------------------------------------
 const SPRITE_BASE = "./sprites/npc-sprites/";
 const ENV_BASE = "./assets/env/";
 const texLoader = new THREE.TextureLoader();
 const texCache = new Map();
-
 const stripWaiters = new Map();
 function loadStrip(relPath) {
   if (texCache.has(relPath)) return texCache.get(relPath);
-  const t = texLoader.load(SPRITE_BASE + relPath + "?v=4", (loaded) => {
+  const t = texLoader.load(SPRITE_BASE + relPath + "?v=5", (loaded) => {
     const waiters = stripWaiters.get(relPath);
-    if (waiters) {
-      for (const c of waiters) {
-        c.image = loaded.image;
-        c.needsUpdate = true;
-      }
-      stripWaiters.delete(relPath);
-    }
+    if (waiters) { for (const c of waiters) { c.image = loaded.image; c.needsUpdate = true; } stripWaiters.delete(relPath); }
   });
   t.colorSpace = THREE.SRGBColorSpace;
   t.magFilter = THREE.LinearFilter;
@@ -174,66 +324,46 @@ function cloneStrip(relPath) {
   const c = base.clone();
   c.repeat.set(0.25, 1);
   c.offset.set(0, 0);
-  if (base.image && base.image.width > 0) {
-    c.image = base.image;
-    c.needsUpdate = true;
-  } else {
-    if (!stripWaiters.has(relPath)) stripWaiters.set(relPath, []);
-    stripWaiters.get(relPath).push(c);
-  }
+  if (base.image && base.image.width > 0) { c.image = base.image; c.needsUpdate = true; }
+  else { if (!stripWaiters.has(relPath)) stripWaiters.set(relPath, []); stripWaiters.get(relPath).push(c); }
   return c;
 }
-
 function loadTex(url, rx = 1, ry = 1) {
   const key = url + ":" + rx + ":" + ry;
   if (texCache.has(key)) return texCache.get(key);
-  const t = texLoader.load(url + "?v=4");
+  const t = texLoader.load(url + "?v=5");
   t.colorSpace = THREE.SRGBColorSpace;
-  if (rx !== 1 || ry !== 1) {
-    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
-  }
+  if (rx !== 1 || ry !== 1) { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); }
   texCache.set(key, t);
   return t;
 }
-
 const STRIPS = {
   guard: {
     idle_e: "enemies/hog/vakt-milis/vakt-milis_idle_e.webp",
     walk_e: "enemies/hog/vakt-milis/vakt-milis_walk_e.webp",
-    walk_s: "enemies/hog/vakt-milis/vakt-milis_walk_s.webp",
-    walk_n: "enemies/hog/vakt-milis/vakt-milis_walk_n.webp",
     suspicious_e: "enemies/hog/vakt-milis/vakt-milis_suspicious_e.webp",
     alarmed_e: "enemies/hog/vakt-milis/vakt-milis_alarmed_e.webp",
     icon: "icons/vakt-milis_icon.webp",
   },
   villager: {
     idle_e: "neutral/byborna/bybo-smabyn/bybo-smabyn_idle_e.webp",
-    walk_e: "neutral/byborna/bybo-smabyn/bybo-smabyn_walk_e.webp",
-    walk_s: "neutral/byborna/bybo-smabyn/bybo-smabyn_walk_s.webp",
-    walk_n: "neutral/byborna/bybo-smabyn/bybo-smabyn_walk_n.webp",
     talk_e: "neutral/byborna/bybo-smabyn/bybo-smabyn_talk_e.webp",
     icon: "icons/bybo-smabyn_icon.webp",
   },
   survivor: {
     idle_e: "friendly/overlevare/overlevare_idle_e.webp",
     walk_e: "friendly/overlevare/overlevare_walk_e.webp",
-    walk_s: "friendly/overlevare/overlevare_walk_s.webp",
-    walk_n: "friendly/overlevare/overlevare_walk_n.webp",
     sneak_e: "friendly/overlevare/overlevare_sneak_e.webp",
     crouch_e: "friendly/overlevare/overlevare_crouch_e.webp",
     melee_e: "friendly/overlevare/overlevare_melee_e.webp",
     icon: "icons/overlevare_icon.webp",
   },
 };
+Object.values(STRIPS).forEach(set => Object.entries(set).forEach(([k, p]) => { if (k === "icon") loadTex(SPRITE_BASE + p); else loadStrip(p); }));
 
-Object.values(STRIPS).forEach(set => {
-  Object.entries(set).forEach(([k, p]) => {
-    if (k === "icon") loadTex(SPRITE_BASE + p);
-    else loadStrip(p);
-  });
-});
-
-// Renderer, Scene & Lighting (warm Scandinavian picture-book sunlight + soft shadows)
+// ---------------------------------------------------------------------------
+// Renderer / scene / camera (~54° top-down, same as v4)
+// ---------------------------------------------------------------------------
 const viewportEl = document.getElementById("viewport");
 const canvasEl = document.getElementById("scene");
 const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: "high-performance" });
@@ -244,27 +374,28 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xe5d8bf);
-scene.fog = new THREE.Fog(0xe5d8bf, 48, 105);
+scene.fog = new THREE.Fog(0xe5d8bf, 90, 190);
 
-const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 160);
-scene.add(new THREE.HemisphereLight(0xfff7e4, 0x8a7558, 1.05));
-const sunLight = new THREE.DirectionalLight(0xfff1d6, 0.92);
-sunLight.position.set(-14, 28, 16);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 400);
+scene.add(new THREE.HemisphereLight(0xfff7e4, 0x8a7558, 1.08));
+const sunLight = new THREE.DirectionalLight(0xfff1d6, 0.9);
+sunLight.position.set(-10, 40, 22);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(1024, 1024);
-sunLight.shadow.camera.left = -36;
-sunLight.shadow.camera.right = 36;
-sunLight.shadow.camera.top = 18;
-sunLight.shadow.camera.bottom = -18;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.left = -60;
+sunLight.shadow.camera.right = 60;
+sunLight.shadow.camera.top = 40;
+sunLight.shadow.camera.bottom = -40;
 sunLight.shadow.camera.near = 4;
-sunLight.shadow.camera.far = 75;
+sunLight.shadow.camera.far = 120;
 sunLight.shadow.bias = -0.001;
 scene.add(sunLight);
+scene.add(sunLight.target);
 
-// =========================================================================
-// Procedural Pettson & Findus Watercolor + Ink Texture Helpers for 3D Meshes
-// =========================================================================
-const INK_MAT = new THREE.LineBasicMaterial({ color: 0x3b2718, transparent: true, opacity: 0.72 });
+// ---------------------------------------------------------------------------
+// Watercolour textures (warmer, more hand-drawn detail than v4)
+// ---------------------------------------------------------------------------
+const INK_MAT = new THREE.LineBasicMaterial({ color: 0x3b2718, transparent: true, opacity: 0.7 });
 
 function makeWatercolorTex(baseHex, washHex, style = "wood", label = "") {
   const key = "wc:" + baseHex + ":" + washHex + ":" + style + ":" + label;
@@ -272,77 +403,87 @@ function makeWatercolorTex(baseHex, washHex, style = "wood", label = "") {
   const c = document.createElement("canvas");
   c.width = 256; c.height = 256;
   const ctx = c.getContext("2d");
-
   ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, 256, 256);
 
-  // Soft watercolor washes
-  for (let i = 0; i < 16; i++) {
-    const x = (i * 53) % 256, y = (i * 79) % 256, r = 36 + (i % 4) * 24;
-    const g = ctx.createRadialGradient(x, y, 4, x, y, r);
+  for (let i = 0; i < 26; i++) {
+    const x = (i * 53) % 256, y = (i * 79) % 256, r = 30 + (i % 5) * 20;
+    const g = ctx.createRadialGradient(x, y, 3, x, y, r);
     g.addColorStop(0, washHex);
     g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.globalAlpha = 0.22;
+    ctx.globalAlpha = 0.2;
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
   }
   ctx.globalAlpha = 1;
 
-  // Paper grain & sketchy sepia lines
-  ctx.strokeStyle = "rgba(59, 39, 24, 0.34)";
-  ctx.lineWidth = 2;
+  // scratchy ink hatching
+  ctx.strokeStyle = "rgba(59, 39, 24, 0.36)";
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = "round";
   if (style === "wood" || style === "falun") {
-    const step = style === "falun" ? 32 : 42;
+    const step = style === "falun" ? 30 : 40;
     for (let x = step; x < 256; x += step) {
       ctx.beginPath();
       ctx.moveTo(x + ((x % 3) - 1) * 1.5, 0);
-      ctx.lineTo(x + (((x + 7) % 3) - 1) * 1.5, 256);
+      for (let y = 0; y <= 256; y += 32) ctx.lineTo(x + Math.sin(y * 0.07 + x) * 2.2, y);
       ctx.stroke();
     }
+    // knots & nail heads
+    ctx.strokeStyle = "rgba(59, 39, 24, 0.3)";
+    for (let i = 0; i < 7; i++) {
+      const kx = (i * 71 + 20) % 240, ky = (i * 97 + 30) % 240;
+      ctx.beginPath(); ctx.ellipse(kx, ky, 5, 3, i, 0, Math.PI * 2); ctx.stroke();
+    }
   } else if (style === "crate") {
-    for (let y = 44; y < 256; y += 44) {
-      ctx.beginPath(); ctx.moveTo(8, y); ctx.lineTo(248, y + (y % 5) - 2); ctx.stroke();
-    }
-    ctx.strokeStyle = "rgba(59, 39, 24, 0.5)";
-    ctx.lineWidth = 5;
-    ctx.strokeRect(8, 8, 240, 240);
+    for (let y = 44; y < 256; y += 44) { ctx.beginPath(); ctx.moveTo(8, y); ctx.lineTo(248, y + (y % 5) - 2); ctx.stroke(); }
+    ctx.strokeStyle = "rgba(59, 39, 24, 0.5)"; ctx.lineWidth = 5; ctx.strokeRect(8, 8, 240, 240);
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(12, 12); ctx.lineTo(244, 244); ctx.stroke();
   } else if (style === "freezer") {
-    ctx.fillStyle = "rgba(182, 212, 224, 0.45)";
-    ctx.fillRect(14, 14, 228, 120);
-    ctx.strokeRect(14, 14, 228, 120);
-    ctx.fillStyle = "rgba(150, 90, 56, 0.28)";
-    ctx.fillRect(0, 218, 256, 38);
+    ctx.fillStyle = "rgba(182, 212, 224, 0.45)"; ctx.fillRect(14, 14, 228, 120); ctx.strokeRect(14, 14, 228, 120);
+    ctx.fillStyle = "rgba(150, 90, 56, 0.28)"; ctx.fillRect(0, 218, 256, 38);
   } else if (style === "car") {
-    // Rusty wheel-well speckles & subtle paint wear
     ctx.fillStyle = "rgba(138, 78, 44, 0.25)";
-    for (let i = 0; i < 18; i++) {
-      ctx.beginPath(); ctx.arc((i * 41) % 256, 180 + (i * 19) % 72, 6 + (i % 7), 0, Math.PI * 2); ctx.fill();
-    }
+    for (let i = 0; i < 22; i++) { ctx.beginPath(); ctx.arc((i * 41) % 256, 170 + (i * 19) % 82, 5 + (i % 7), 0, Math.PI * 2); ctx.fill(); }
+    ctx.strokeStyle = "rgba(59,39,24,0.25)";
+    for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.moveTo((i * 33) % 256, 20); ctx.quadraticCurveTo((i * 33 + 20) % 256, 60, (i * 33 + 8) % 256, 110); ctx.stroke(); }
   } else if (style === "sign") {
-    ctx.fillStyle = "#efe3c4";
-    ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = "#5b3f26";
-    ctx.lineWidth = 10;
-    ctx.strokeRect(8, 8, 240, 240);
+    ctx.fillStyle = "#efe3c4"; ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = "#5b3f26"; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 240, 240);
+  } else if (style === "shelf") {
+    // shelf boards with goods painted on the side faces
+    ctx.strokeStyle = "rgba(59, 39, 24, 0.45)"; ctx.lineWidth = 3;
+    for (let y = 30; y < 256; y += 56) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y + 1); ctx.stroke(); }
+    const cols = ["#c45843", "#d9a441", "#6c945c", "#5c859e", "#c27c44", "#9e5d75"];
+    for (let row = 0; row < 4; row++) {
+      for (let j = 0; j < 8; j++) {
+        const x = 8 + j * 31, y = 34 + row * 56;
+        ctx.fillStyle = cols[(j + row * 2) % cols.length];
+        ctx.globalAlpha = 0.85;
+        if ((j + row) % 2) { ctx.fillRect(x, y + 12, 20, 40); }
+        else { ctx.beginPath(); ctx.roundRect(x + 2, y + 16, 17, 36, 5); ctx.fill(); }
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = "rgba(59,39,24,0.55)"; ctx.lineWidth = 1.5;
+        ctx.strokeRect(x, y + 12, 20, 40);
+      }
+    }
+  } else if (style === "tile") {
+    ctx.strokeStyle = "rgba(90, 70, 45, 0.28)"; ctx.lineWidth = 2;
+    for (let y = 0; y <= 256; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y + 1); ctx.stroke(); }
+    for (let x = 0; x <= 256; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 1, 256); ctx.stroke(); }
   }
-
   if (label) {
     ctx.fillStyle = "#3a2515";
     ctx.font = "bold 36px Georgia, serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
     const lines = label.split("\n");
-    lines.forEach((ln, idx) => {
-      ctx.fillText(ln, 128, 128 + (idx - (lines.length - 1) / 2) * 44);
-    });
+    lines.forEach((ln, idx) => ctx.fillText(ln, 128, 128 + (idx - (lines.length - 1) / 2) * 44));
   }
-
-  // Hand-drawn paper grain dots
-  ctx.fillStyle = "rgba(62, 44, 26, 0.08)";
-  for (let i = 0; i < 90; i++) {
+  // paper grain
+  for (let i = 0; i < 420; i++) {
+    ctx.fillStyle = i % 3 ? "rgba(62, 44, 26, 0.07)" : "rgba(255, 250, 235, 0.12)";
     ctx.fillRect((i * 37) % 256, (i * 61) % 256, 2, 2);
   }
-
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   texCache.set(key, t);
@@ -358,14 +499,10 @@ function addBox(parent, w, h, d, x, y, z, mat, opts = {}) {
   if (opts.rz) mesh.rotation.z = opts.rz;
   mesh.castShadow = opts.castShadow !== false;
   mesh.receiveShadow = opts.receiveShadow !== false;
-  if (opts.ink !== false) {
-    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), INK_MAT);
-    mesh.add(edges);
-  }
+  if (opts.ink !== false) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), INK_MAT));
   parent.add(mesh);
   return mesh;
 }
-
 function addCyl(parent, rt, rb, h, segs, x, y, z, mat, opts = {}) {
   const geo = new THREE.CylinderGeometry(rt, rb, h, segs);
   const mesh = new THREE.Mesh(geo, mat);
@@ -385,10 +522,13 @@ const MAT = {
   sage:     new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#7c9172", "#55694e", "wood") }),
   wood:     new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#b0895c", "#7d5b36", "wood") }),
   woodDark: new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#7a5a3a", "#4f3822", "wood") }),
+  shelfSide:new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#8a9a78", "#5f7054", "shelf") }),
   crate:    new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#c49d6b", "#8a683e", "crate") }),
   crateF:   new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#c49d6b", "#8a683e", "crate", "FRUKT") }),
   crateM:   new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#c7a676", "#8c6d43", "crate", "MJÖLK") }),
   carTeal:  new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#698c8a", "#466362", "car") }),
+  carRed:   new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#9c4a3a", "#6e2f25", "car") }),
+  carCream: new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#d8c9a2", "#a8946c", "car") }),
   glass:    new THREE.MeshLambertMaterial({ color: 0xc9dce0, transparent: true, opacity: 0.78 }),
   tire:     new THREE.MeshLambertMaterial({ color: 0x38322c }),
   hubcap:   new THREE.MeshLambertMaterial({ color: 0xb08a62 }),
@@ -397,202 +537,302 @@ const MAT = {
   freezer:  new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#efe8d8", "#c9bea6", "freezer") }),
   belt:     new THREE.MeshLambertMaterial({ color: 0x3d3834 }),
   cream:    new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#ede2c9", "#cbb995", "wood") }),
+  tile:     new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#c9d3cf", "#9fb0aa", "tile") }),
   brick:    new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#a6634b", "#78412f", "crate") }),
   foliage:  new THREE.MeshLambertMaterial({ color: 0x6f8f54 }),
   foliage2: new THREE.MeshLambertMaterial({ color: 0x88a45c }),
   birch:    new THREE.MeshLambertMaterial({ color: 0xe8e0cf }),
   signStore:new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#efe3c4", "#d9c59a", "sign", "LINDQVISTS\nMATMARKNAD") }),
+  signStaff:new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#efe3c4", "#d9c59a", "sign", "PERSONAL") }),
+  signStock:new THREE.MeshLambertMaterial({ map: makeWatercolorTex("#efe3c4", "#d9c59a", "sign", "LAGER") }),
   jarColors: [0xc45843, 0xd9a441, 0x6c945c, 0x5c859e, 0xc27c44, 0x9e5d75].map(c => new THREE.MeshLambertMaterial({ color: c })),
+  produce:  [0xd0703a, 0xc8453a, 0x8faa4a, 0xe0b040].map(c => new THREE.MeshLambertMaterial({ color: c })),
 };
 
-// =========================================================================
-// Build Real 3D Supermarket Architecture & Cover Props
-// =========================================================================
-function buildSupermarket3D() {
-  // Softened Stil E painted floors (receiving soft 3D shadows)
-  const addFloor = (url, w, d, x, rx, ry) => {
-    const mat = new THREE.MeshLambertMaterial({ map: loadTex(ENV_BASE + url, rx, ry) });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.position.set(x, 0, 1.8);
-    mesh.receiveShadow = true;
-    scene.add(mesh);
-  };
-  addFloor("ground-carpark.webp", 20.0, 22.0, -24.8, 4, 4, 0x9b8c76);
-  addFloor("ground-store.webp",   29.8, 22.0,   0.1, 6, 5, 0xd9c79c);
-  addFloor("ground-dock.webp",    20.0, 22.0,  25.0, 4, 4, 0xb8a68e);
+// ---------------------------------------------------------------------------
+// Build the 3D world from the blocker list (so visuals match the graph rules)
+// ---------------------------------------------------------------------------
+const world = new THREE.Group();
+scene.add(world);
 
-  // Low cutaway back walls along z = -5.3 (3.4 tall so they frame the 55° top-down view cleanly)
-  const arch = new THREE.Group();
-  scene.add(arch);
-
-  // Car Park back fence + birch trees + red shed edge
-  addBox(arch, 16.0, 1.25, 0.3, -24.0, 0.62, -5.3, MAT.falun);
-  for (let bx = -30; bx <= -15; bx += 5) {
-    addBox(arch, 0.28, 1.55, 0.36, bx, 0.77, -5.3, MAT.woodDark);
-  }
-  // Birch trees flanking the car park
-  [[-28.5, -5.0], [-14.2, -4.9], [-28.8, 7.6]].forEach(([tx, tz]) => {
-    addCyl(arch, 0.22, 0.3, 3.8, 8, tx, 1.9, tz, MAT.birch, { ink: true });
-    addBox(arch, 2.2, 1.5, 2.0, tx, 3.9, tz, MAT.foliage, { ry: 0.3 });
-    addBox(arch, 1.5, 1.2, 1.5, tx + 0.5, 4.5, tz - 0.3, MAT.foliage2, { ry: -0.2 });
-  });
-
-  // Store back cutaway wall (with P&F watercolor wall-store texture on inner face)
-  const wallStoreFace = new THREE.MeshLambertMaterial({ map: loadTex(ENV_BASE + "wall-store.webp") });
-  addBox(arch, 24.4, 3.4, 0.55, 0.0, 1.7, -5.4, [MAT.cream, MAT.cream, MAT.woodDark, MAT.cream, wallStoreFace, MAT.falun]);
-  // Top timber cap along cutaway wall
-  addBox(arch, 24.8, 0.22, 0.72, 0.0, 3.46, -5.4, MAT.sage);
-
-  // Loading Dock back cutaway wall (brick + roll-up shutter frame)
-  const wallDockFace = new THREE.MeshLambertMaterial({ map: loadTex(ENV_BASE + "wall-dock.webp") });
-  addBox(arch, 19.0, 3.4, 0.55, 21.7, 1.7, -5.4, [MAT.brick, MAT.brick, MAT.woodDark, MAT.brick, wallDockFace, MAT.brick]);
-  addBox(arch, 19.4, 0.22, 0.72, 21.7, 3.46, -5.4, MAT.woodDark);
-  // Loading dock platform edge strip on right exit
-  addBox(arch, 1.4, 0.22, 11.5, 26.8, 0.11, 1.4, MAT.wood);
-
-  // Store Entrance Dividing Cutaway Wall at x = -14.8 (cleanly between col 1 & col 2, open doorway at row 1!)
-  addBox(arch, 0.6, 2.8, 4.3, -14.8, 1.4, -3.15, MAT.falun);
-  addBox(arch, 0.6, 2.8, 4.3, -14.8, 1.4,  5.95, MAT.falun);
-  addBox(arch, 0.72, 0.22, 4.4, -14.8, 2.88, -3.15, MAT.sage);
-  addBox(arch, 0.72, 0.22, 4.4, -14.8, 2.88,  5.95, MAT.sage);
-  // Doorway header & LINDQVISTS MATMARKNAD wooden sign
-  addBox(arch, 0.68, 0.48, 4.8, -14.8, 2.95, 1.4, MAT.sage);
-  addBox(arch, 0.22, 1.05, 3.8, -15.18, 3.25, 1.4, [MAT.wood, MAT.signStore, MAT.wood, MAT.wood, MAT.wood, MAT.wood], { rz: -0.22 });
-  // Potted plants flanking the store entrance
-  [-1.0, 3.8].forEach(pz => {
-    addCyl(arch, 0.38, 0.28, 0.52, 8, -15.55, 0.26, pz, MAT.brick, { ink: true });
-    addBox(arch, 0.76, 0.62, 0.76, -15.55, 0.76, pz, MAT.foliage, { ry: 0.4 });
-  });
-
-  // Store -> Loading Dock Dividing Cutaway Wall at x = 15.0 (cleanly between col 6 & col 7!)
-  addBox(arch, 0.55, 2.7, 4.2, 15.0, 1.35, -3.2, MAT.cream);
-  addBox(arch, 0.55, 2.7, 4.2, 15.0, 1.35,  6.0, MAT.cream);
-  addBox(arch, 0.68, 0.2, 4.3, 15.0, 2.78, -3.2, MAT.woodDark);
-  addBox(arch, 0.68, 0.2, 4.3, 15.0, 2.78,  6.0, MAT.woodDark);
-
-  // Build every 3D Cover Prop
-  for (const p of PROPS) {
-    const g = new THREE.Group();
-    g.position.set(p.x, 0, p.z);
-    scene.add(g);
-
-    if (p.kind === "car") {
-      // Mulle Meck / Pettson dusty-teal Swedish car with roof-rack luggage & birdhouse mirror
-      addBox(g, 3.25, 0.76, 1.72, 0, 0.64, 0, MAT.carTeal);
-      addBox(g, 1.85, 0.68, 1.56, -0.15, 1.32, 0, MAT.carTeal);
-      // Windows
-      addBox(g, 1.92, 0.48, 1.32, -0.15, 1.34, 0, MAT.glass, { ink: false });
-      addBox(g, 1.45, 0.48, 1.61, -0.15, 1.34, 0, MAT.glass, { ink: false });
-      // Bumpers & headlights
-      addBox(g, 0.16, 0.18, 1.76,  1.66, 0.42, 0, MAT.metal);
-      addBox(g, 0.16, 0.18, 1.76, -1.66, 0.42, 0, MAT.metal);
-      addCyl(g, 0.14, 0.14, 0.1, 8, 1.64, 0.72, -0.56, MAT.cream, { rz: Math.PI / 2 });
-      addCyl(g, 0.14, 0.14, 0.1, 8, 1.64, 0.72,  0.56, MAT.cream, { rz: Math.PI / 2 });
-      // 4 wheels
-      [[-1.02, -0.84], [-1.02, 0.84], [1.02, -0.84], [1.02, 0.84]].forEach(([wx, wz]) => {
-        addCyl(g, 0.36, 0.36, 0.24, 12, wx, 0.36, wz, MAT.tire, { rx: Math.PI / 2, ink: true });
-        addCyl(g, 0.17, 0.17, 0.26, 8,  wx, 0.36, wz, MAT.hubcap, { rx: Math.PI / 2 });
-      });
-      // Roof rack + strapped suitcases + tiny birdhouse side mirror
-      addBox(g, 1.5, 0.08, 1.25, -0.15, 1.72, 0, MAT.woodDark);
-      addBox(g, 0.75, 0.42, 0.92, -0.45, 1.98, 0.06, MAT.crate, { ry: 0.08 });
-      addBox(g, 0.58, 0.36, 0.78,  0.22, 1.95, -0.05, MAT.falun, { ry: -0.1 });
-      addBox(g, 0.22, 0.28, 0.22,  0.88, 1.15, 0.94, MAT.wood); // birdhouse mirror!
-    } else if (p.kind === "shelf") {
-      // Tall 3D wooden grocery shelf with 4 tiers + colorful 3D jars/boxes
-      addBox(g, 0.12, 2.15, 0.92, -1.0, 1.075, 0, MAT.sage);
-      addBox(g, 0.12, 2.15, 0.92,  1.0, 1.075, 0, MAT.sage);
-      addBox(g, 2.08, 2.15, 0.1,   0.0, 1.075, -0.42, MAT.sage);
-      [0.24, 0.84, 1.44, 2.04].forEach((sy, tier) => {
-        addBox(g, 2.04, 0.1, 0.9, 0, sy, 0, MAT.wood);
-        if (tier < 3) {
-          for (let j = 0; j < 5; j++) {
-            const jx = -0.74 + j * 0.37;
-            const mat = MAT.jarColors[(j + tier * 2) % MAT.jarColors.length];
-            if ((j + tier) % 2 === 0) {
-              addCyl(g, 0.11, 0.12, 0.34, 8, jx, sy + 0.22, 0.12, mat, { ink: true });
-            } else {
-              addBox(g, 0.24, 0.36, 0.24, jx, sy + 0.23, 0.1, mat);
-            }
-          }
-        }
-      });
-    } else if (p.kind === "overturned") {
-      // Toppled 3D shelf lying diagonally on its side + spilled jars
-      const top = new THREE.Group();
-      top.position.set(0, 0.48, 0);
-      top.rotation.set(0.08, 0.28, Math.PI / 2 - 0.1);
-      g.add(top);
-      addBox(top, 0.12, 2.1, 0.92, -0.95, 0, 0, MAT.sage);
-      addBox(top, 0.12, 2.1, 0.92,  0.95, 0, 0, MAT.sage);
-      addBox(top, 1.98, 2.1, 0.1,   0.0,  0, -0.42, MAT.sage);
-      [-0.75, -0.15, 0.45, 0.95].forEach(sy => addBox(top, 1.94, 0.1, 0.88, 0, sy, 0, MAT.wood));
-      // Spilled 3D cans & jars around the overturned shelf
-      [[-1.1, 0.55, 0], [0.95, 0.65, 1], [0.25, -0.7, 2], [-0.55, -0.62, 3], [1.15, -0.2, 4]].forEach(([sx, sz, ci]) => {
-        addCyl(g, 0.12, 0.12, 0.32, 8, sx, 0.14, sz, MAT.jarColors[ci], { rx: Math.PI / 2, ry: ci * 0.7, ink: true });
-      });
-    } else if (p.kind === "trolley") {
-      // 3D Shopping Trolley with wire basket, push handle, wheels & grocery bags + leek
-      addBox(g, 1.26, 0.08, 0.84, 0, 0.26, 0, MAT.metal);
-      addBox(g, 1.24, 0.58, 0.84, 0.06, 0.76, 0, new THREE.MeshLambertMaterial({ color: 0x9aa09c, transparent: true, opacity: 0.42 }));
-      // Push handle
-      addBox(g, 0.08, 0.48, 0.08, -0.58, 0.86, -0.38, MAT.metal);
-      addBox(g, 0.08, 0.48, 0.08, -0.58, 0.86,  0.38, MAT.metal);
-      addBox(g, 0.1,  0.1,  0.86, -0.58, 1.12,  0.0,  MAT.redTrim);
-      // 4 caster wheels
-      [[-0.48, -0.34], [-0.48, 0.34], [0.48, -0.34], [0.48, 0.34]].forEach(([wx, wz]) => {
-        addCyl(g, 0.12, 0.12, 0.08, 8, wx, 0.12, wz, MAT.tire, { rx: Math.PI / 2 });
-      });
-      // Groceries inside basket (paper bags, baguette, leek)
-      addBox(g, 0.44, 0.48, 0.42, -0.1, 0.88, -0.12, MAT.crate, { ry: 0.12 });
-      addBox(g, 0.42, 0.42, 0.38,  0.28, 0.84,  0.14, MAT.wood, { ry: -0.18 });
-      addCyl(g, 0.07, 0.06, 0.65, 6, 0.15, 1.18, -0.05, MAT.foliage2, { rz: -0.35, ink: true }); // leek!
-    } else if (p.kind === "checkout") {
-      // 3D L-shaped supermarket checkout counter + conveyor belt + vintage cash register
-      addBox(g, 2.35, 1.02, 1.15, 0, 0.51, 0, MAT.wood);
-      addBox(g, 1.55, 0.08, 0.68, -0.3, 1.05, 0.05, MAT.belt);
-      // Cash register
-      addBox(g, 0.62, 0.46, 0.58, 0.72, 1.25, -0.12, MAT.cream);
-      addBox(g, 0.54, 0.18, 0.42, 0.72, 1.52, -0.22, MAT.sage);
-      // Candy rack on side
-      addBox(g, 0.95, 0.42, 0.24, -0.35, 1.2, -0.46, MAT.redTrim);
-    } else if (p.kind === "freezer") {
-      // 3D Chest Freezer with pale-blue sliding lid & frozen packages
-      addBox(g, 2.35, 0.96, 1.16, 0, 0.48, 0, MAT.freezer);
-      addBox(g, 2.42, 0.12, 1.22, 0, 1.02, 0, MAT.redTrim);
-      addBox(g, 2.1,  0.05, 0.96, 0, 1.09, 0, MAT.glass);
-    } else if (p.kind === "crates") {
-      // 3D Wooden Pallet + stacked slightly wonky crates
-      addBox(g, 1.85, 0.18, 1.35, 0, 0.09, 0, MAT.woodDark);
-      addBox(g, 0.84, 0.74, 0.84, -0.44, 0.55, -0.16, MAT.crateF, { ry: 0.06 });
-      addBox(g, 0.84, 0.74, 0.84,  0.46, 0.55,  0.14, MAT.crateM, { ry: -0.09 });
-      addBox(g, 0.80, 0.72, 0.80, -0.02, 1.28, -0.02, MAT.crate,  { ry: 0.15 });
+function makeGroundTex(kind) {
+  const key = "ground:" + kind;
+  if (texCache.has(key)) return texCache.get(key);
+  const c = document.createElement("canvas");
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext("2d");
+  if (kind === "store") {
+    const cols = ["#d8c48e", "#cbb67c", "#e0cfa0", "#bfa86e"];
+    const n = 8, s = 512 / n;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      ctx.fillStyle = cols[(x + y) % 2 === 0 ? (x % 3 === 0 ? 2 : 0) : (y % 3 === 0 ? 3 : 1)];
+      ctx.fillRect(x * s, y * s, s + 1, s + 1);
+    }
+    ctx.strokeStyle = "rgba(90, 68, 40, 0.28)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i <= n; i++) {
+      ctx.beginPath(); ctx.moveTo(i * s, 0); ctx.lineTo(i * s + 1, 512); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * s); ctx.lineTo(512, i * s + 1); ctx.stroke();
+    }
+  } else if (kind === "dock") {
+    ctx.fillStyle = "#b7a58a";
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = "rgba(70, 52, 34, 0.25)";
+    ctx.lineWidth = 3;
+    for (let y = 0; y < 512; y += 128) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y + 2); ctx.stroke(); }
+  } else {
+    ctx.fillStyle = "#8d7b62";
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = "rgba(232, 214, 170, 0.55)";
+    ctx.lineWidth = 6;
+    for (let x = 40; x < 512; x += 110) {
+      ctx.beginPath(); ctx.moveTo(x, 30); ctx.lineTo(x + 4, 230); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 8, 290); ctx.lineTo(x + 2, 490); ctx.stroke();
     }
   }
-}
-buildSupermarket3D();
-
-// =========================================================================
-// High-Contrast Node Discs, Connecting Paths, Cover Shields & Pickups
-// =========================================================================
-const nodeMeshes = new Map();
-const pathLineMat = new THREE.LineBasicMaterial({ color: 0x3b2c1d, transparent: true, opacity: 0.42 });
-
-for (const n of NODES) {
-  if (n.blocked) continue;
-  for (const [dc, dr] of [[1, 0], [0, 1]]) {
-    const nb = getNode(n.col + dc, n.row + dr);
-    if (nb && !nb.blocked) {
-      const geo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(n.x, 0.03, n.z),
-        new THREE.Vector3(nb.x, 0.03, nb.z),
-      ]);
-      scene.add(new THREE.Line(geo, pathLineMat));
-    }
+  // watercolour washes
+  for (let i = 0; i < 28; i++) {
+    const x = (i * 97) % 512, y = (i * 61) % 512, r = 40 + (i % 5) * 22;
+    const g = ctx.createRadialGradient(x, y, 4, x, y, r);
+    g.addColorStop(0, i % 2 ? "rgba(92, 68, 40, 0.16)" : "rgba(240, 220, 170, 0.14)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
   }
+  // paper grain and scratchy marks
+  for (let i = 0; i < 700; i++) {
+    ctx.fillStyle = i % 3 ? "rgba(62, 44, 26, 0.06)" : "rgba(255, 248, 230, 0.10)";
+    ctx.fillRect((i * 37) % 512, (i * 61) % 512, 2, 2);
+  }
+  ctx.strokeStyle = "rgba(59, 39, 24, 0.12)";
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 18; i++) {
+    const x = (i * 73) % 512, y = (i * 41) % 512;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 18, y + 6, x + 36, y - 3); ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  texCache.set(key, t);
+  return t;
 }
 
+function buildFloor(url, x0, x1, z0, z1, rx, ry) {
+  const kind = url.includes("store") ? "store" : url.includes("dock") ? "dock" : "carpark";
+  const tex = makeGroundTex(kind).clone();
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(rx, ry);
+  tex.needsUpdate = true;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshBasicMaterial({ map: tex }));
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+  scene.add(mesh);
+}
+
+function boxFromBlocker(b, h, mat, y0 = 0) {
+  const w = b[2] - b[1], d = b[4] - b[3];
+  return addBox(world, w, h, d, (b[1] + b[2]) / 2, y0 + h / 2, (b[3] + b[4]) / 2, mat);
+}
+
+function buildCar(cx, cz, along, mat) {
+  const g = new THREE.Group();
+  g.position.set(cx, 0, cz);
+  if (along === "z") g.rotation.y = Math.PI / 2;
+  world.add(g);
+  addBox(g, 3.25, 0.76, 1.72, 0, 0.64, 0, mat);
+  addBox(g, 1.85, 0.68, 1.56, -0.15, 1.32, 0, mat);
+  addBox(g, 1.92, 0.48, 1.32, -0.15, 1.34, 0, MAT.glass, { ink: false });
+  addBox(g, 1.45, 0.48, 1.61, -0.15, 1.34, 0, MAT.glass, { ink: false });
+  addBox(g, 0.16, 0.18, 1.76, 1.66, 0.42, 0, MAT.metal);
+  addBox(g, 0.16, 0.18, 1.76, -1.66, 0.42, 0, MAT.metal);
+  [[-1.02, -0.84], [-1.02, 0.84], [1.02, -0.84], [1.02, 0.84]].forEach(([wx, wz]) => {
+    addCyl(g, 0.36, 0.36, 0.24, 12, wx, 0.36, wz, MAT.tire, { rx: Math.PI / 2, ink: true });
+    addCyl(g, 0.17, 0.17, 0.26, 8, wx, 0.36, wz, MAT.hubcap, { rx: Math.PI / 2 });
+  });
+  addBox(g, 1.5, 0.08, 1.25, -0.15, 1.72, 0, MAT.woodDark);
+  addBox(g, 0.75, 0.42, 0.92, -0.45, 1.98, 0.06, MAT.crate, { ry: 0.08 });
+  COVER_PROPS.push({ x: cx, z: cz, r: 3.4, cover: 2 });
+}
+
+function buildShelf(b) {
+  const w = b[2] - b[1], d = b[4] - b[3];
+  const cx = (b[1] + b[2]) / 2, cz = (b[3] + b[4]) / 2;
+  const h = 2.15;
+  const g = new THREE.Group();
+  g.position.set(cx, 0, cz);
+  world.add(g);
+  addBox(g, w, h, d, 0, h / 2, 0, MAT.shelfSide);
+  addBox(g, w + 0.1, 0.12, d + 0.12, 0, h + 0.04, 0, MAT.sage);
+  // goods on top, slightly wonky
+  const n = Math.max(2, Math.floor(w / 0.75));
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + (i + 0.5) * (w / n);
+    const m = MAT.jarColors[(i + Math.round(cx)) % MAT.jarColors.length + MAT.jarColors.length] ;
+    const mat = MAT.jarColors[Math.abs(i + Math.round(cx * 3)) % MAT.jarColors.length];
+    if (i % 2) addCyl(g, 0.16, 0.17, 0.36, 8, x, h + 0.28, ((i % 3) - 1) * 0.18, mat, { ink: true });
+    else addBox(g, 0.34, 0.4, 0.34, x, h + 0.3, ((i % 3) - 1) * 0.16, mat, { ry: (i % 2) * 0.2 });
+  }
+  // little handwritten shelf label
+  addBox(g, 0.9, 0.26, 0.04, w * 0.25, h - 0.2, d / 2 + 0.03, MAT.cream, { rz: 0.04 });
+  COVER_PROPS.push({ x: cx, z: cz, r: Math.max(w, d) / 2 + 2.2, cover: 2 });
+}
+
+function buildCheckout(b) {
+  const w = b[2] - b[1], d = b[4] - b[3];
+  const cx = (b[1] + b[2]) / 2, cz = (b[3] + b[4]) / 2;
+  const g = new THREE.Group();
+  g.position.set(cx, 0, cz);
+  world.add(g);
+  addBox(g, w, 1.02, d, 0, 0.51, 0, MAT.wood);
+  addBox(g, w * 0.7, 0.08, d * 0.6, -w * 0.1, 1.05, 0, MAT.belt);
+  addBox(g, 0.6, 0.46, 0.56, w * 0.15, 1.26, 0, MAT.cream);
+  addBox(g, 0.5, 0.18, 0.4, w * 0.15, 1.52, -0.05, MAT.sage);
+  COVER_PROPS.push({ x: cx, z: cz, r: 2.8, cover: 1 });
+}
+
+function buildWall(b) {
+  const h = b[5] === "wall" ? 2.6 : 1.0;
+  const mat = b[0].startsWith("wallN") || b[0].startsWith("wallW") ? MAT.falun : MAT.cream;
+  boxFromBlocker(b, h, b[0].startsWith("wallD") ? MAT.brick : mat);
+  const w = b[2] - b[1], d = b[4] - b[3];
+  addBox(world, w + 0.12, 0.16, d + 0.12, (b[1] + b[2]) / 2, h + 0.08, (b[3] + b[4]) / 2, MAT.woodDark);
+}
+
+function buildTrolley(x, z, ry = 0) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z); g.rotation.y = ry;
+  world.add(g);
+  addBox(g, 1.2, 0.08, 0.8, 0, 0.26, 0, MAT.metal);
+  addBox(g, 1.18, 0.56, 0.8, 0.05, 0.74, 0, new THREE.MeshLambertMaterial({ color: 0x9aa09c, transparent: true, opacity: 0.45 }));
+  addBox(g, 0.1, 0.1, 0.84, -0.56, 1.1, 0, MAT.redTrim);
+  [[-0.46, -0.32], [-0.46, 0.32], [0.46, -0.32], [0.46, 0.32]].forEach(([wx, wz]) => addCyl(g, 0.12, 0.12, 0.08, 8, wx, 0.12, wz, MAT.tire, { rx: Math.PI / 2 }));
+  COVER_PROPS.push({ x, z, r: 2.2, cover: 1 });
+}
+
+function buildCrates(x, z, ry = 0) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z); g.rotation.y = ry;
+  world.add(g);
+  addBox(g, 1.85, 0.18, 1.35, 0, 0.09, 0, MAT.woodDark);
+  addBox(g, 0.84, 0.74, 0.84, -0.44, 0.55, -0.16, MAT.crateF, { ry: 0.06 });
+  addBox(g, 0.84, 0.74, 0.84, 0.46, 0.55, 0.14, MAT.crateM, { ry: -0.09 });
+  addBox(g, 0.80, 0.72, 0.80, -0.02, 1.28, -0.02, MAT.crate, { ry: 0.15 });
+  COVER_PROPS.push({ x, z, r: 2.6, cover: 2 });
+}
+
+function buildProduceStand(x, z) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  world.add(g);
+  addBox(g, 2.4, 0.8, 1.3, 0, 0.4, 0, MAT.wood);
+  addBox(g, 2.5, 0.1, 1.4, 0, 0.84, 0, MAT.woodDark, { rz: 0.02 });
+  for (let i = 0; i < 9; i++) {
+    const px = -0.95 + (i % 5) * 0.46, pz = -0.3 + Math.floor(i / 5) * 0.55;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.19, 8, 6), MAT.produce[i % MAT.produce.length]);
+    m.position.set(px, 1.02, pz); m.castShadow = true;
+    g.add(m);
+  }
+  COVER_PROPS.push({ x, z, r: 2.4, cover: 1 });
+}
+
+function buildFreezer(x, z) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  world.add(g);
+  addBox(g, 2.35, 0.96, 1.16, 0, 0.48, 0, MAT.freezer);
+  addBox(g, 2.42, 0.12, 1.22, 0, 1.02, 0, MAT.redTrim);
+  addBox(g, 2.1, 0.05, 0.96, 0, 1.09, 0, MAT.glass);
+  COVER_PROPS.push({ x, z, r: 2.4, cover: 1 });
+}
+
+function buildBirch(x, z) {
+  addCyl(world, 0.22, 0.3, 3.8, 8, x, 1.9, z, MAT.birch, { ink: true });
+  addBox(world, 2.2, 1.5, 2.0, x, 3.9, z, MAT.foliage, { ry: 0.3 });
+  addBox(world, 1.5, 1.2, 1.5, x + 0.5, 4.5, z - 0.3, MAT.foliage2, { ry: -0.2 });
+}
+
+function buildWorld() {
+  buildFloor("ground-carpark.webp", -42, -18.3, -19.5, 22.5, 5, 8);
+  buildFloor("ground-store.webp", -18.3, 39.4, -17.0, 20.2, 11, 7);
+  buildFloor("ground-dock.webp", 39.4, 58, -19.5, 22.5, 4, 8);
+  // outside border ground
+  buildFloor("ground-carpark.webp", -42, 58, -24, -19.5, 18, 1);
+  buildFloor("ground-carpark.webp", -42, 58, 20.2, 27, 18, 1.4);
+
+  const carMats = [MAT.carTeal, MAT.carRed, MAT.carCream, MAT.carTeal];
+  let ci = 0;
+  for (const b of BLOCKERS) {
+    const cx = (b[1] + b[2]) / 2, cz = (b[3] + b[4]) / 2;
+    if (b[5] === "car") {
+      const along = (b[4] - b[3]) > (b[2] - b[1]) ? "z" : "x";
+      buildCar(cx, cz, along, carMats[ci++ % carMats.length]);
+    } else if (b[5] === "shelf") buildShelf(b);
+    else if (b[5] === "checkout") buildCheckout(b);
+    else if (b[5] === "wall") buildWall(b);
+    else if (b[5] === "rail") boxFromBlocker(b, 0.9, MAT.metal);
+  }
+
+  // Trolley corral: nested trolleys
+  [[-32.2, 15.0], [-31.0, 15.1], [-29.8, 14.9], [-28.6, 15.1]].forEach(([x, z]) => buildTrolley(x, z, Math.PI / 2));
+  buildTrolley(-21.5, 7.2, 0.2);
+  buildTrolley(-15.6, 6.4, -0.3);
+
+  // Entrance sign above the doorway
+  addBox(world, 0.2, 1.0, 3.4, -18.75, 3.35, 3.0, [MAT.wood, MAT.signStore, MAT.wood, MAT.wood, MAT.wood, MAT.wood], { rz: -0.05 });
+  [[-19.6, 0.2], [-19.6, 5.8]].forEach(([px, pz]) => {
+    addCyl(world, 0.38, 0.28, 0.52, 8, px, 0.26, pz, MAT.brick, { ink: true });
+    addBox(world, 0.76, 0.62, 0.76, px, 0.76, pz, MAT.foliage, { ry: 0.4 });
+  });
+
+  // Produce stands (between produce nodes, off the paths)
+  buildProduceStand(-8.6, 0.0);
+  buildProduceStand(-8.6, 5.9);
+  buildProduceStand(-12.6, 5.9);
+  buildFreezer(-12.8, -6.2);
+
+  // Stockroom crates & dock
+  buildCrates(34.0, -3.6, 0.1);
+  buildCrates(33.6, 4.4, -0.2);
+  buildCrates(44.5, -4.5, 0.2);
+  buildCrates(47.5, 6.0, -0.1);
+  addBox(world, 0.2, 0.9, 3.0, 39.0, 3.3, 1.0, [MAT.wood, MAT.signStock, MAT.wood, MAT.wood, MAT.wood, MAT.wood]);
+  addBox(world, 3.0, 0.8, 0.2, 26.0, 3.2, 11.95, [MAT.signStaff, MAT.wood, MAT.wood, MAT.wood, MAT.wood, MAT.wood]);
+  // staff room furniture: desk + chair
+  addBox(world, 2.0, 0.8, 1.0, 26.0, 0.4, 18.6, MAT.wood);
+  addBox(world, 0.6, 0.9, 0.6, 26.0, 0.45, 17.4, MAT.sage);
+
+  // Birches around the car park & dock
+  [[-40, -16], [-39.5, 19.5], [-22, -17.8], [55, -12], [55, 14]].forEach(([x, z]) => buildBirch(x, z));
+
+  // Painted zone labels on the floor
+  const zoneLabels = [
+    ["PARKERING", -30, -10.2], ["INGÅNG", -15.6, 0.2], ["FRUKT & GRÖNT", -8.5, -6.6],
+    ["GÅNG 1", 9.5, -7.6], ["GÅNG 2", 9.5, -0.4], ["GÅNG 3", 9.5, 7.0], ["BAKRE GÅNG", 9.5, -15.6],
+    ["KASSA", 26.2, -6.8], ["PERSONAL", 22.5, 13.2], ["LAGER", 36.5, -10.5], ["LASTKAJ", 47, -2.5],
+  ];
+  for (const [text, x, z] of zoneLabels) {
+    const c = document.createElement("canvas");
+    c.width = 512; c.height = 96;
+    const ctx = c.getContext("2d");
+    ctx.font = "700 58px 'Alegreya SC', Georgia, serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(59, 39, 24, 0.42)";
+    ctx.fillText(text, 256, 50);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(text.length * 0.62 + 1.2, 1.05), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, 0.02, z);
+    scene.add(m);
+  }
+  computeCover();
+}
+
+
+// ---------------------------------------------------------------------------
+// Node discs, painted dashed paths, special-edge icons, cover shields
+// ---------------------------------------------------------------------------
 function makeBadgeTexture(drawFn, size = 128) {
   const c = document.createElement("canvas");
   c.width = size; c.height = size;
@@ -601,138 +841,208 @@ function makeBadgeTexture(drawFn, size = 128) {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+function shieldTex(double) {
+  return makeBadgeTexture((ctx, s) => {
+    ctx.beginPath();
+    ctx.moveTo(s * 0.5, s * 0.08); ctx.lineTo(s * 0.88, s * 0.22); ctx.lineTo(s * 0.84, s * 0.58);
+    ctx.quadraticCurveTo(s * 0.78, s * 0.84, s * 0.5, s * 0.94);
+    ctx.quadraticCurveTo(s * 0.22, s * 0.84, s * 0.16, s * 0.58);
+    ctx.lineTo(s * 0.12, s * 0.22); ctx.closePath();
+    ctx.fillStyle = double ? "#3f7f6a" : "#d8c79f"; ctx.fill();
+    ctx.lineWidth = 7; ctx.strokeStyle = "#2b2118"; ctx.stroke();
+    ctx.fillStyle = double ? "#f4ecd6" : "#3b2718";
+    ctx.font = "bold 46px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(double ? "2" : "1", s / 2, s * 0.5);
+  });
+}
+const SHIELD_TEX_1 = shieldTex(false);
+const SHIELD_TEX_2 = shieldTex(true);
 
-const SHIELD_TEX_1 = makeBadgeTexture((ctx, s) => {
-  ctx.beginPath(); ctx.arc(s/2, s/2, 52, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(251, 246, 235, 0.96)"; ctx.fill();
-  ctx.lineWidth = 7; ctx.strokeStyle = "#2b6b61"; ctx.stroke();
-  ctx.font = "bold 54px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText("🛡", s/2, s/2 + 4);
-});
-const SHIELD_TEX_2 = makeBadgeTexture((ctx, s) => {
-  ctx.beginPath(); ctx.arc(s/2, s/2, 52, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(240, 250, 244, 0.98)"; ctx.fill();
-  ctx.lineWidth = 8; ctx.strokeStyle = "#1d5c48"; ctx.stroke();
-  ctx.font = "bold 40px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText("🛡🛡", s/2, s/2 + 3);
-});
-
-for (const n of NODES) {
-  if (n.blocked) continue;
-  const g = new THREE.Group();
-  g.position.set(n.x, 0.04, n.z);
-
-  const inkRim = new THREE.Mesh(
-    new THREE.RingGeometry(1.06, 1.24, 32),
-    new THREE.MeshBasicMaterial({ color: 0x2b2016, transparent: true, opacity: 0.78, side: THREE.DoubleSide })
-  );
-  inkRim.rotation.x = -Math.PI / 2;
-  g.add(inkRim);
-
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.84, 1.07, 32),
-    new THREE.MeshBasicMaterial({ color: n.isExit ? 0x2f8a57 : 0x5c4732, transparent: true, opacity: 0.88, side: THREE.DoubleSide })
-  );
-  ring.rotation.x = -Math.PI / 2;
-  g.add(ring);
-
-  const fill = new THREE.Mesh(
-    new THREE.CircleGeometry(0.85, 32),
-    new THREE.MeshBasicMaterial({ color: n.isExit ? 0x52c47f : 0xf4ead3, transparent: true, opacity: n.isExit ? 0.56 : 0.3, side: THREE.DoubleSide })
-  );
-  fill.rotation.x = -Math.PI / 2;
-  fill.userData.node = n;
-  g.add(fill);
-
-  if (n.cover > 0) {
-    const sh = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: n.cover === 2 ? SHIELD_TEX_2 : SHIELD_TEX_1, transparent: true, depthTest: false,
-    }));
-    sh.scale.set(0.76, 0.76, 1);
-    sh.position.set(-1.12, 0.52, 0.65);
-    sh.renderOrder = 4;
-    g.add(sh);
+const nodeMeshes = new Map();
+function buildNodes() {
+  for (const n of NODE_LIST) {
+    const g = new THREE.Group();
+    g.position.set(n.x, 0.05, n.z);
+    const inkRim = new THREE.Mesh(new THREE.RingGeometry(0.86, 1.02, 32), new THREE.MeshBasicMaterial({ color: 0x2b2016, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+    inkRim.rotation.x = -Math.PI / 2;
+    g.add(inkRim);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.87, 32), new THREE.MeshBasicMaterial({ color: n.isExit ? 0x2f8a57 : 0x5c4732, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2;
+    g.add(ring);
+    const fill = new THREE.Mesh(new THREE.CircleGeometry(0.67, 32), new THREE.MeshBasicMaterial({ color: n.isExit ? 0x52c47f : 0xf4ead3, transparent: true, opacity: n.isExit ? 0.6 : 0.34, side: THREE.DoubleSide }));
+    fill.rotation.x = -Math.PI / 2;
+    fill.userData.node = n;
+    g.add(fill);
+    if (n.cover > 0) {
+      const sh = new THREE.Sprite(new THREE.SpriteMaterial({ map: n.cover === 2 ? SHIELD_TEX_2 : SHIELD_TEX_1, transparent: true, depthTest: false }));
+      sh.scale.set(0.62, 0.62, 1);
+      sh.position.set(-0.92, 0.5, 0.55);
+      sh.renderOrder = 4;
+      g.add(sh);
+    }
+    scene.add(g);
+    nodeMeshes.set(n.id, { group: g, inkRim, ring, fill });
   }
-
-  scene.add(g);
-  nodeMeshes.set(n.key, { group: g, inkRim, ring, fill });
 }
 
-// Pickup sprites
+// Painted dashed path: watercolour wash strip + ink dashes
+function makeDashTexture() {
+  const c = document.createElement("canvas");
+  c.width = 64; c.height = 32;
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, 64, 32);
+  // wash
+  ctx.fillStyle = "rgba(120, 92, 58, 0.30)";
+  ctx.beginPath(); ctx.roundRect(0, 6, 64, 20, 8); ctx.fill();
+  // ink dash
+  ctx.fillStyle = "rgba(52, 36, 22, 0.88)";
+  ctx.beginPath(); ctx.roundRect(8, 10, 40, 12, 6); ctx.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
+}
+const DASH_TEX = makeDashTexture();
+
+function edgeStrip(e, width, y) {
+  const dx = e.nb.x - e.na.x, dz = e.nb.z - e.na.z;
+  const len = Math.hypot(dx, dz);
+  const geo = new THREE.PlaneGeometry(len, width);
+  const tex = DASH_TEX.clone();
+  tex.repeat.set(Math.max(1, len / 0.85), 1);
+  tex.needsUpdate = true;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.rotation.z = -Math.atan2(dz, dx);
+  mesh.position.set((e.na.x + e.nb.x) / 2, y, (e.na.z + e.nb.z) / 2);
+  mesh.renderOrder = 1;
+  scene.add(mesh);
+  return { mesh, mat };
+}
+
+function specialIconTex(type) {
+  return makeBadgeTexture((ctx, s) => {
+    ctx.beginPath(); ctx.arc(s / 2, s / 2, 54, 0, Math.PI * 2);
+    ctx.fillStyle = "#fbf3df"; ctx.fill();
+    ctx.lineWidth = 7; ctx.strokeStyle = type === "vault" ? "#9c4a2a" : type === "squeeze" ? "#3f6b4a" : "#6b4a2a"; ctx.stroke();
+    ctx.strokeStyle = "#3b2718"; ctx.fillStyle = "#3b2718"; ctx.lineWidth = 6; ctx.lineCap = "round";
+    if (type === "vault") {
+      // counter with an arrow hopping over it
+      ctx.fillStyle = "#a67c4e"; ctx.fillRect(s * 0.22, s * 0.56, s * 0.56, s * 0.22);
+      ctx.strokeRect(s * 0.22, s * 0.56, s * 0.56, s * 0.22);
+      ctx.beginPath(); ctx.moveTo(s * 0.2, s * 0.52); ctx.quadraticCurveTo(s * 0.5, s * 0.1, s * 0.8, s * 0.52); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s * 0.8, s * 0.52); ctx.lineTo(s * 0.68, s * 0.44); ctx.moveTo(s * 0.8, s * 0.52); ctx.lineTo(s * 0.8, s * 0.38); ctx.stroke();
+    } else if (type === "squeeze") {
+      // two shelf blocks with a narrow gap and a small arrow
+      ctx.fillStyle = "#7c9172";
+      ctx.fillRect(s * 0.12, s * 0.18, s * 0.26, s * 0.64);
+      ctx.fillRect(s * 0.62, s * 0.18, s * 0.26, s * 0.64);
+      ctx.strokeRect(s * 0.12, s * 0.18, s * 0.26, s * 0.64);
+      ctx.strokeRect(s * 0.62, s * 0.18, s * 0.26, s * 0.64);
+      ctx.beginPath(); ctx.moveTo(s * 0.5, s * 0.24); ctx.lineTo(s * 0.5, s * 0.76); ctx.stroke();
+    } else {
+      // door with knob + sound marks
+      ctx.fillStyle = "#b0895c"; ctx.fillRect(s * 0.3, s * 0.16, s * 0.36, s * 0.68);
+      ctx.strokeRect(s * 0.3, s * 0.16, s * 0.36, s * 0.68);
+      ctx.beginPath(); ctx.arc(s * 0.6, s * 0.52, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.72, s * 0.36, 12, -0.8, 0.8); ctx.stroke();
+      ctx.beginPath(); ctx.arc(s * 0.72, s * 0.36, 20, -0.8, 0.8); ctx.stroke();
+    }
+  });
+}
+const SPECIAL_TEX = { vault: specialIconTex("vault"), squeeze: specialIconTex("squeeze"), door: specialIconTex("door") };
+
+const edgeViews = [];
+function buildEdges() {
+  for (const e of EDGE_LIST) {
+    const base = edgeStrip(e, 0.42, 0.03);
+    const hi = edgeStrip(e, 0.62, 0.04);
+    hi.mat.color.setHex(0xffd24a);
+    hi.mesh.visible = false;
+    let icon = null;
+    if (e.type !== "normal") {
+      icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: SPECIAL_TEX[e.type], transparent: true, depthTest: false }));
+      icon.scale.set(0.95, 0.95, 1);
+      icon.position.set((e.na.x + e.nb.x) / 2, 0.7, (e.na.z + e.nb.z) / 2);
+      icon.renderOrder = 5;
+      scene.add(icon);
+    }
+    edgeViews.push({ e, base, hi, icon });
+  }
+}
+
+// Pickups (small floating painted icons)
 const pickupSprites = new Map();
+let activePickups = new Map();
+function pickupTex(kind) {
+  return makeBadgeTexture((ctx, sz) => {
+    ctx.beginPath(); ctx.arc(sz / 2, sz / 2, 50, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff9e8"; ctx.fill();
+    ctx.lineWidth = 8; ctx.strokeStyle = "#c98524"; ctx.stroke();
+    ctx.save(); ctx.translate(sz / 2, sz / 2);
+    ctx.strokeStyle = "#3b2718"; ctx.lineWidth = 4;
+    if (kind === "food") {
+      ctx.fillStyle = "#c4543d"; ctx.beginPath(); ctx.roundRect(-20, -24, 40, 48, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f2cf66"; ctx.fillRect(-18, -8, 36, 18);
+    } else if (kind === "heal") {
+      ctx.fillStyle = "#f5efe0"; ctx.beginPath(); ctx.roundRect(-26, -18, 52, 36, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#b83c30"; ctx.fillRect(-6, -12, 12, 24); ctx.fillRect(-14, -5, 28, 10);
+    } else if (kind === "scrap") {
+      ctx.fillStyle = "#7a7d78";
+      for (let i = 0; i < 6; i++) { ctx.save(); ctx.rotate(i * Math.PI / 3); ctx.fillRect(-7, -28, 14, 56); ctx.restore(); }
+      ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff9e8"; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = "#4d8a55"; ctx.beginPath(); ctx.roundRect(-18, -22, 36, 46, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#d99226"; ctx.fillRect(-9, -29, 18, 8);
+      ctx.fillStyle = "#fff4c2"; ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("+", 0, 2);
+    }
+    ctx.restore();
+  });
+}
 function buildPickups() {
   for (const s of pickupSprites.values()) scene.remove(s);
   pickupSprites.clear();
-  for (const item of INITIAL_PICKUPS) {
-    const n = getNode(item.col, item.row);
-    if (!n) continue;
-    const tex = makeBadgeTexture((ctx, sz) => {
-      ctx.beginPath(); ctx.arc(sz/2, sz/2, 50, 0, Math.PI * 2);
-      ctx.fillStyle = "#fff9e8"; ctx.fill();
-      ctx.lineWidth = 8; ctx.strokeStyle = "#c98524"; ctx.stroke();
-      ctx.save(); ctx.translate(sz/2, sz/2);
-      if (item.id === "food") {
-        ctx.fillStyle = "#c4543d"; ctx.strokeStyle = "#3b2718"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.roundRect(-20, -24, 40, 48, 6); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#f2cf66"; ctx.fillRect(-18, -8, 36, 18);
-      } else if (item.id === "bandage") {
-        ctx.fillStyle = "#f5efe0"; ctx.strokeStyle = "#3b2718"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.roundRect(-26, -18, 52, 36, 8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#b83c30"; ctx.fillRect(-6, -12, 12, 24); ctx.fillRect(-14, -5, 28, 10);
-      } else if (item.id === "scrap") {
-        ctx.fillStyle = "#7a7d78"; ctx.strokeStyle = "#3b2718"; ctx.lineWidth = 4;
-        for (let i = 0; i < 6; i++) {
-          ctx.save(); ctx.rotate(i * Math.PI / 3);
-          ctx.fillRect(-7, -28, 14, 56); ctx.restore();
-        }
-        ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#fff9e8"; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      } else if (item.id === "battery") {
-        ctx.fillStyle = "#4d8a55"; ctx.strokeStyle = "#3b2718"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.roundRect(-18, -22, 36, 46, 5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#d99226"; ctx.fillRect(-9, -29, 18, 8);
-        ctx.fillStyle = "#fff4c2"; ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("⚡", 0, 2);
-      } else {
-        ctx.fillStyle = "#9c4034"; ctx.strokeStyle = "#3b2718"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.roundRect(-14, -22, 28, 46, 7); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#d4c3a3"; ctx.fillRect(-12, -30, 24, 10);
-      }
-      ctx.restore();
-    });
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-    sp.scale.set(0.95, 0.95, 1);
-    sp.position.set(n.x, 1.05, n.z);
+  for (const item of activePickups.values()) {
+    const n = NODE_BY_ID.get(item.node);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pickupTex(item.kind), transparent: true, depthTest: false }));
+    sp.scale.set(0.9, 0.9, 1);
+    sp.position.set(n.x, 1.0, n.z);
     sp.renderOrder = 7;
     scene.add(sp);
     pickupSprites.set(item.id, sp);
   }
 }
 
-// =========================================================================
-// 2.5D Character Sprites ("2.5D gnomes running around in a 3D world")
-// + Floating Nameplate + Companion Stamina Bar
-// =========================================================================
-function makeNameAndStaminaBadge(text, bg, stamina = null, maxStamina = null) {
+// ---------------------------------------------------------------------------
+// 2.5D characters
+// ---------------------------------------------------------------------------
+function makeNameBadge(text, bg, stamina = null, maxStamina = null, detect = null) {
+  const extra = stamina !== null || detect !== null;
   const c = document.createElement("canvas");
-  c.width = 256; c.height = stamina !== null ? 72 : 52;
+  c.width = 256; c.height = extra ? 72 : 52;
   const ctx = c.getContext("2d");
   ctx.fillStyle = bg;
-  ctx.beginPath(); ctx.roundRect(14, 4, 228, stamina !== null ? 62 : 42, 16); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(14, 4, 228, extra ? 62 : 42, 16); ctx.fill();
   ctx.strokeStyle = "#f2e5c6"; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = "#fff9eb";
   ctx.font = "700 23px Georgia, serif";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(text, 128, stamina !== null ? 24 : 26);
-
-  if (stamina !== null && maxStamina) {
+  ctx.fillText(text, 128, extra ? 24 : 26);
+  if (extra) {
     const bx = 36, by = 43, bw = 184, bh = 12;
     ctx.fillStyle = "#20160e";
     ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 6); ctx.fill();
-    const frac = Math.max(0, Math.min(1, stamina / maxStamina));
-    ctx.fillStyle = frac <= 0.25 ? "#d45b3b" : frac <= 0.55 ? "#e6b83e" : "#75b858";
-    if (frac > 0) {
-      ctx.beginPath(); ctx.roundRect(bx + 1, by + 1, Math.max(6, (bw - 2) * frac), bh - 2, 5); ctx.fill();
+    if (stamina !== null && maxStamina) {
+      const frac = Math.max(0, Math.min(1, stamina / maxStamina));
+      ctx.fillStyle = frac <= 0.25 ? "#d45b3b" : frac <= 0.55 ? "#e6b83e" : "#75b858";
+      if (frac > 0) { ctx.beginPath(); ctx.roundRect(bx + 1, by + 1, Math.max(6, (bw - 2) * frac), bh - 2, 5); ctx.fill(); }
+    } else if (detect !== null) {
+      const frac = Math.max(0, Math.min(1, detect));
+      ctx.fillStyle = frac > 0.66 ? "#e0432f" : "#f0b43a";
+      if (frac > 0) { ctx.beginPath(); ctx.roundRect(bx + 1, by + 1, Math.max(6, (bw - 2) * frac), bh - 2, 5); ctx.fill(); }
     }
   }
   const t = new THREE.CanvasTexture(c);
@@ -742,156 +1052,134 @@ function makeNameAndStaminaBadge(text, bg, stamina = null, maxStamina = null) {
 
 function makePopupBadge(text, color = "#2e6b62") {
   const c = document.createElement("canvas");
-  c.width = 300; c.height = 68;
+  c.width = 320; c.height = 68;
   const ctx = c.getContext("2d");
   ctx.fillStyle = "#fffaf0";
-  ctx.beginPath(); ctx.roundRect(6, 6, 288, 56, 16); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(6, 6, 308, 56, 16); ctx.fill();
   ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
   ctx.fillStyle = "#2b2118";
   ctx.font = "700 24px Georgia, serif";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(text, 150, 35);
+  ctx.fillText(text, 160, 35);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-
 const popups = [];
 function spawnPopup(x, z, text, color = "#2e6b62") {
   const tex = makePopupBadge(text, color);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-  sp.scale.set(2.5, 0.56, 1);
-  sp.position.set(x, 3.2, z);
+  sp.scale.set(2.6, 0.55, 1);
+  sp.position.set(x, 3.3, z);
   sp.renderOrder = 10;
   scene.add(sp);
-  popups.push({ sprite: sp, tex, age: 0, dur: 1.55 });
+  popups.push({ sprite: sp, tex, age: 0, dur: 1.6 });
 }
 
-function createActor({ id, role, stripSet, col, row, label, tint = 0xffffff, height = 2.6, hp = 3, showStamina = false, maxStamina = 5 }) {
-  const n = getNode(col, row) || getNode(0, 1);
+function createActor({ id, role, stripSet, nodeId, label, tint = 0xffffff, height = 2.6, hp = 3, badgeMode = "none", maxStamina = 5 }) {
+  const n = NODE_BY_ID.get(nodeId);
   const group = new THREE.Group();
   group.position.set(n.x, 0, n.z);
-
-  const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.66, 20),
-    new THREE.MeshBasicMaterial({ color: 0x221910, transparent: true, opacity: 0.34 })
-  );
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.62, 20), new THREE.MeshBasicMaterial({ color: 0x221910, transparent: true, opacity: 0.34 }));
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.045;
   group.add(shadow);
 
-  const spriteMat = new THREE.MeshBasicMaterial({
-    map: cloneStrip(stripSet.idle_e),
-    transparent: true, alphaTest: 0.08, side: THREE.DoubleSide, color: tint,
-  });
-  spriteMat.map.needsUpdate = true;
+  const spriteMat = new THREE.MeshBasicMaterial({ map: cloneStrip(stripSet.idle_e), transparent: true, alphaTest: 0.08, side: THREE.DoubleSide, color: tint });
   const spriteMesh = new THREE.Mesh(new THREE.PlaneGeometry(height, height), spriteMat);
-  // Tilted gently toward the 54° top-down camera so 2.5D sprites read cleanly like tabletop standees!
   spriteMesh.rotation.x = -0.34;
   spriteMesh.position.y = height * 0.44;
   group.add(spriteMesh);
 
-  const iconMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.65, 1.65),
-    new THREE.MeshBasicMaterial({ map: loadTex(SPRITE_BASE + stripSet.icon), transparent: true, alphaTest: 0.08 })
-  );
+  const iconMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: loadTex(SPRITE_BASE + stripSet.icon), transparent: true, alphaTest: 0.08 }));
   iconMesh.rotation.x = -Math.PI / 2;
   iconMesh.position.y = 0.14;
   iconMesh.visible = false;
   group.add(iconMesh);
 
-  const bg = role === "guard" ? "rgba(145, 42, 34, 0.92)"
-           : role === "villager" ? "rgba(116, 86, 48, 0.92)"
-           : "rgba(38, 30, 22, 0.88)";
-  const badgeTex = makeNameAndStaminaBadge(label, bg, showStamina ? maxStamina : null, showStamina ? maxStamina : null);
-  const badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex, transparent: true, depthTest: false }));
-  badge.scale.set(2.05, showStamina ? 0.58 : 0.42, 1);
+  const bg = role === "guard" ? "rgba(145, 42, 34, 0.92)" : role === "villager" ? "rgba(116, 86, 48, 0.92)" : "rgba(38, 30, 22, 0.88)";
+  const badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeNameBadge(label, bg), transparent: true, depthTest: false }));
+  badge.scale.set(2.0, 0.41, 1);
   badge.position.y = height + 0.25;
   badge.renderOrder = 8;
   group.add(badge);
 
   scene.add(group);
-  const actor = {
-    id, role, label, bg, stripSet, group, spriteMesh, spriteMat, iconMesh, badge,
-    col: n.col, row: n.row, x: n.x, z: n.z, targetX: n.x, targetZ: n.z,
-    facing: 1, animKey: "idle_e", frame: 0, frameTimer: 0, speed: 6.5, moving: false,
-    hp, maxHp: hp, alive: true, hunkered: false,
-    showStamina, stamina: maxStamina, maxStamina,
-    updateBadge() {
+  return {
+    id, role, label, bg, stripSet, group, spriteMesh, spriteMat, iconMesh, badge, badgeMode,
+    nodeId, x: n.x, z: n.z, facing: 1, animKey: "idle_e", frame: 0, frameTimer: 0,
+    hp, alive: true, path: [], speed: 4, moving: false, segT: 0,
+    stamina: maxStamina, maxStamina, thinkTimer: 1 + Math.random(),
+    hunkeredUntil: 0, seen: false, detect: 0,
+    updateBadge(detect = null) {
       const old = this.badge.material.map;
-      this.badge.material.map = makeNameAndStaminaBadge(
-        this.label, this.bg, this.showStamina ? this.stamina : null, this.showStamina ? this.maxStamina : null
-      );
+      const showStam = this.badgeMode === "stamina";
+      const showDet = this.badgeMode === "detect" && detect !== null && detect > 0.02;
+      this.badge.material.map = makeNameBadge(this.label, this.bg, showStam ? this.stamina : null, showStam ? this.maxStamina : null, showDet ? detect : null);
+      this.badge.scale.set(2.0, showStam || showDet ? 0.56 : 0.41, 1);
       this.badge.material.needsUpdate = true;
       if (old) old.dispose();
     },
   };
-  return actor;
 }
-
 function setActorAnim(actor, key) {
   const path = actor.stripSet[key] || actor.stripSet.idle_e;
   if (actor.animKey === key) return;
   actor.animKey = key;
   actor.frame = 0;
-  const cloned = cloneStrip(path);
-  actor.spriteMat.map = cloned;
+  actor.spriteMat.map = cloneStrip(path);
   actor.spriteMat.needsUpdate = true;
 }
-
 function stepActorAnim(actor, dt, fps = 6) {
   actor.frameTimer += dt;
-  const step = 1 / fps;
-  if (actor.frameTimer >= step) {
-    actor.frameTimer -= step;
+  if (actor.frameTimer >= 1 / fps) {
+    actor.frameTimer -= 1 / fps;
     actor.frame = (actor.frame + 1) % 4;
     if (actor.spriteMat.map) actor.spriteMat.map.offset.x = actor.frame * 0.25;
   }
   actor.spriteMesh.scale.x = actor.facing < 0 ? -1 : 1;
 }
 
-// =========================================================================
-// Line-of-Sight & Guard View Cones (clipped by 3D cover props)
-// =========================================================================
-function segmentHitsProp(ax, az, bx, bz, p) {
-  if (!p.blocksLos) return false;
-  const hw = p.w * 0.45, hd = p.d * 0.45;
-  const minX = p.x - hw, maxX = p.x + hw, minZ = p.z - hd, maxZ = p.z + hd;
-  let t0 = 0, t1 = 1;
-  const dx = bx - ax, dz = bz - az;
-  for (const [pe, q] of [[-dx, ax - minX], [dx, maxX - ax], [-dz, az - minZ], [dz, maxZ - az]]) {
-    if (Math.abs(pe) < 1e-6) { if (q < 0) return false; }
-    else {
-      const r = q / pe;
-      if (pe < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
-      else { if (r < t0) return false; if (r < t1) t1 = r; }
-    }
+// Move actor along a path of graph steps; returns true when finished this frame
+function advanceAlongPath(actor, dt) {
+  if (!actor.path.length) { actor.moving = false; return true; }
+  actor.moving = true;
+  const step = actor.path[0];
+  const from = NODE_BY_ID.get(step.from), to = NODE_BY_ID.get(step.to);
+  const len = Math.max(0.01, Math.hypot(to.x - from.x, to.z - from.z));
+  actor.segT += (actor.speed * dt) / len;
+  actor.facing = to.x >= from.x - 0.01 ? (to.x > from.x + 0.01 ? 1 : actor.facing) : -1;
+  if (actor.segT >= 1) {
+    actor.segT = 0;
+    actor.nodeId = step.to;
+    actor.x = to.x; actor.z = to.z;
+    actor.path.shift();
+    actor.group.position.set(actor.x, 0, actor.z);
+    if (actor.onArriveNode) actor.onArriveNode(step);
+    if (!actor.path.length) { actor.moving = false; return true; }
+    return false;
   }
-  return t0 <= t1;
+  actor.x = from.x + (to.x - from.x) * actor.segT;
+  actor.z = from.z + (to.z - from.z) * actor.segT;
+  actor.group.position.set(actor.x, 0, actor.z);
+  return false;
 }
 
-function hasLineOfSight(ax, az, bx, bz) {
-  for (const p of PROPS) if (segmentHitsProp(ax, az, bx, bz, p)) return false;
-  return true;
-}
-
+// Guard view cones
 function createViewCone() {
-  const segs = 20;
+  const segs = 18;
   const geo = new THREE.BufferGeometry();
   const pos = new Float32Array((segs + 2) * 3);
   const idx = [];
   for (let i = 1; i <= segs; i++) idx.push(0, i, i + 1);
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   geo.setIndex(idx);
-  const mat = new THREE.MeshBasicMaterial({
-    color: 0xe6b84c, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false,
-  });
+  const mat = new THREE.MeshBasicMaterial({ color: 0xe6b84c, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.y = 0.065;
   scene.add(mesh);
   return { mesh, geo, mat, segs };
 }
-
 function updateViewCone(cone, gx, gz, angle, range, halfAngle, state) {
   const pos = cone.geo.attributes.position.array;
   pos[0] = gx; pos[1] = 0; pos[2] = gz;
@@ -900,31 +1188,60 @@ function updateViewCone(cone, gx, gz, angle, range, halfAngle, state) {
     let dist = range;
     for (let s = 1; s <= 12; s++) {
       const d = (range * s) / 12;
-      if (!hasLineOfSight(gx, gz, gx + Math.cos(a) * d, gz + Math.sin(a) * d)) {
-        dist = Math.max(0.5, (range * (s - 1)) / 12); break;
-      }
+      if (!hasLineOfSight(gx, gz, gx + Math.cos(a) * d, gz + Math.sin(a) * d)) { dist = Math.max(0.4, (range * (s - 1)) / 12); break; }
     }
     const k = (i + 1) * 3;
     pos[k] = gx + Math.cos(a) * dist; pos[k + 1] = 0; pos[k + 2] = gz + Math.sin(a) * dist;
   }
   cone.geo.attributes.position.needsUpdate = true;
-  if (state === "alarmed")         { cone.mat.color.setHex(0xc93b2e); cone.mat.opacity = 0.44; }
+  if (state === "alarmed") { cone.mat.color.setHex(0xc93b2e); cone.mat.opacity = 0.44; }
   else if (state === "suspicious") { cone.mat.color.setHex(0xe07b26); cone.mat.opacity = 0.38; }
-  else                             { cone.mat.color.setHex(0xe6b84c); cone.mat.opacity = 0.28; }
+  else { cone.mat.color.setHex(0xe6b84c); cone.mat.opacity = 0.28; }
+}
+function pointInGuardCone(g, x, z, mult = 1) {
+  const dx = x - g.x, dz = z - g.z;
+  const dist = Math.hypot(dx, dz);
+  if (dist > g.viewRange * mult) return false;
+  let diff = Math.atan2(dz, dx) - g.viewAngle;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  return Math.abs(diff) <= g.halfAngle && hasLineOfSight(g.x, g.z, x, z);
 }
 
-// =========================================================================
-// Game State — Fixed Auto-Refreshing Hand + Stamina
-// =========================================================================
-let partySize = 2, tacticalMode = false, gameOver = false, turnNumber = 1, phase = "player";
+
+// ---------------------------------------------------------------------------
+// Game state (real-time, no turns)
+// ---------------------------------------------------------------------------
+let partySize = 2, tacticalMode = false, paused = false, gameOver = false;
 let stamina = getMaxStamina();
 let playerHp = getMaxHp();
-let movedThisTurn = false;
-let usedOnceThisTurn = new Set();
-let inventory = [], panOffsetX = 0;
-let selectedCardId = "adv", hoveredNode = null, dragState = null;
+let inventory = [];
 let player = null, marta = null, barkIdx = 0;
-let companions = [], guards = [], activePickups = new Map();
+let companions = [], guards = [];
+let queued = null; // { slot, cardId, targetId }
+let selectedSlot = -1;
+let elapsedRun = 0;
+
+// Cycling deck: hand of 4 + queue; played card goes to the back, next comes in.
+const HAND_SIZE = 4;
+let cycle = [];
+let handSlots = [];
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function setupCycle() {
+  cycle = shuffle(saveState.deck.filter(id => CARD_DEFS[id]));
+  handSlots = [];
+  for (let i = 0; i < HAND_SIZE; i++) handSlots.push(cycle.shift());
+}
+function cyclePlayedSlot(slot) {
+  const played = handSlots[slot];
+  cycle.push(played);
+  handSlots[slot] = cycle.shift();
+}
 
 const runBadge = document.getElementById("run-badge");
 const hpBadge = document.getElementById("hp-badge");
@@ -932,531 +1249,623 @@ const invBadge = document.getElementById("inv-badge");
 const staminaFill = document.getElementById("stamina-fill");
 const staminaNum = document.getElementById("stamina-num");
 const hintStrip = document.getElementById("hint-strip");
-const endTurnBtn = document.getElementById("btn-end-turn");
-const cardBar = document.getElementById("card-bar");
-const turnBanner = document.getElementById("turn-banner");
+const zoneBanner = document.getElementById("zone-banner");
+const pauseOverlay = document.getElementById("pause-overlay");
 const barkBox = document.getElementById("bark-box");
 const barkLine = document.getElementById("bark-line");
 const rewardModal = document.getElementById("reward-modal");
 const rewardTitle = document.getElementById("reward-title");
 const rewardChoicesEl = document.getElementById("reward-choices");
 const defeatModal = document.getElementById("defeat-modal");
+const handEl = document.getElementById("hand");
+const nextCardEl = document.getElementById("next-card");
+const queueChip = document.getElementById("queue-chip");
 const dragGhost = document.getElementById("drag-ghost");
-const ghostCost = document.getElementById("ghost-cost");
-const ghostName = document.getElementById("ghost-name");
-const ghostMeta = document.getElementById("ghost-meta");
+const flyLayer = document.getElementById("fly-layer");
+const pauseBtn = document.getElementById("btn-pause");
 
 function setHint(t) { hintStrip.textContent = t; }
 let bannerTimer = null;
-function showBanner(text, ms = 1350) {
-  turnBanner.textContent = text;
-  turnBanner.classList.remove("hidden");
+function showBanner(text, ms = 1500) {
+  zoneBanner.textContent = text;
+  zoneBanner.classList.remove("hidden");
   clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(() => turnBanner.classList.add("hidden"), ms);
+  bannerTimer = setTimeout(() => zoneBanner.classList.add("hidden"), ms);
 }
 function showBark(text) {
   barkLine.textContent = text;
   barkBox.classList.remove("hidden");
-  setActorAnim(marta, "talk_e");
+  if (marta) setActorAnim(marta, "talk_e");
 }
 
 function syncHud() {
   const maxStam = getMaxStamina();
-  const maxHp = getMaxHp();
   runBadge.textContent = "Run " + saveState.run;
-  hpBadge.textContent = "♥ " + playerHp + "/" + maxHp;
-  invBadge.textContent = inventory.length ? ("🎒 " + inventory.map(i => i.emoji).join("")) : "🎒 0";
-
-  staminaNum.textContent = stamina + "/" + maxStam;
+  hpBadge.textContent = "♥ " + playerHp + "/" + getMaxHp();
+  invBadge.textContent = inventory.length ? "🎒 " + inventory.length : "🎒 0";
+  const shown = Math.floor(stamina * 10) / 10;
+  staminaNum.textContent = (Number.isInteger(shown) ? shown : shown.toFixed(1)) + "/" + maxStam;
   const frac = Math.max(0, Math.min(1, stamina / maxStam));
-  staminaFill.style.width = Math.round(frac * 100) + "%";
+  staminaFill.style.width = (frac * 100).toFixed(1) + "%";
   staminaFill.className = "stamina-fill" + (frac <= 0.25 ? " low" : frac <= 0.55 ? " mid" : "");
-
-  const nextRegen = getBaseRegen() + (movedThisTurn ? 0 : 1);
-  endTurnBtn.textContent = "End Turn (+" + nextRegen + "⚡) →";
-  endTurnBtn.disabled = phase !== "player" || gameOver;
+  if (queued) {
+    queueChip.textContent = "Queued: " + CARD_DEFS[queued.cardId].name;
+    queueChip.classList.remove("hidden");
+  } else queueChip.classList.add("hidden");
 }
 
-function renderCardBar() {
-  cardBar.innerHTML = "";
-  const ids = getFixedHandIds();
-  if (!ids.includes(selectedCardId)) selectedCardId = ids[0];
+// ---------------------------------------------------------------------------
+// Card art (painted P&F style playing cards drawn on canvas)
+// ---------------------------------------------------------------------------
+const cardArtCache = new Map();
+function drawCardArt(def, affordable = true) {
+  const key = def.id + (affordable ? "" : ":no");
+  if (cardArtCache.has(key)) return cardArtCache.get(key);
+  const c = document.createElement("canvas");
+  c.width = 184; c.height = 256;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = def.tint;
+  ctx.fillRect(0, 0, 184, 256);
+  // watercolour blotches
+  for (let i = 0; i < 14; i++) {
+    const x = (i * 47) % 184, y = (i * 71) % 256, r = 24 + (i % 4) * 14;
+    const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+    g.addColorStop(0, "rgba(150, 110, 60, 0.16)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 184, 256);
+  }
+  // illustration panel
+  ctx.fillStyle = "rgba(255, 250, 236, 0.78)";
+  ctx.beginPath(); ctx.roundRect(16, 50, 152, 128, 10); ctx.fill();
+  ctx.strokeStyle = "rgba(59, 39, 24, 0.7)"; ctx.lineWidth = 3; ctx.stroke();
 
-  ids.forEach((cid) => {
+  ctx.save();
+  ctx.translate(92, 114);
+  ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.strokeStyle = "#3b2718";
+  const art = def.art;
+  if (art === "boot" || art === "sneak" || art === "retreat" || art === "sprint" || art === "quiet") {
+    ctx.fillStyle = art === "sneak" || art === "quiet" ? "#6b5a3e" : "#7a4a2c";
+    ctx.beginPath();
+    ctx.moveTo(-26, -40); ctx.lineTo(-4, -40); ctx.lineTo(-2, 4); ctx.quadraticCurveTo(20, 6, 36, 18);
+    ctx.quadraticCurveTo(40, 30, 26, 32); ctx.lineTo(-28, 32); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#3b2718"; ctx.fillRect(-30, 30, 68, 7);
+    ctx.strokeStyle = "#e8d6ae"; ctx.lineWidth = 2.5;
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-18, -30 + i * 9); ctx.lineTo(-8, -27 + i * 9); ctx.stroke(); }
+    ctx.strokeStyle = "#3b2718"; ctx.lineWidth = 4;
+    if (art === "sprint" || art === "boot") {
+      ctx.beginPath(); ctx.moveTo(-52, -10); ctx.lineTo(-36, -10); ctx.moveTo(-56, 6); ctx.lineTo(-38, 6); ctx.stroke();
+    }
+    if (art === "retreat") {
+      ctx.beginPath(); ctx.moveTo(50, -6); ctx.lineTo(30, -6); ctx.moveTo(50, -6); ctx.lineTo(42, -14); ctx.moveTo(50, -6); ctx.lineTo(42, 2); ctx.stroke();
+    }
+    if (art === "sneak" || art === "quiet") {
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(-50, 44); ctx.lineTo(50, 44); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  } else if (art === "crowbar") {
+    ctx.strokeStyle = "#8a3a2c"; ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.moveTo(-30, 40); ctx.lineTo(14, -22); ctx.quadraticCurveTo(26, -40, 40, -30); ctx.stroke();
+    ctx.strokeStyle = "#3b2718"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-30, 40); ctx.lineTo(14, -22); ctx.stroke();
+  } else if (art === "bottle") {
+    ctx.fillStyle = "#5f7f5a";
+    ctx.beginPath(); ctx.moveTo(-12, -44); ctx.lineTo(12, -44); ctx.lineTo(12, -20); ctx.lineTo(24, -4); ctx.lineTo(24, 42); ctx.lineTo(-24, 42); ctx.lineTo(-24, -4); ctx.lineTo(-12, -20); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e8d6ae"; ctx.fillRect(-18, 6, 36, 20);
+  } else if (art === "can") {
+    ctx.save(); ctx.rotate(-0.5);
+    ctx.fillStyle = "#c4543d"; ctx.beginPath(); ctx.roundRect(-22, -34, 44, 64, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f2cf66"; ctx.fillRect(-20, -8, 40, 20);
+    ctx.restore();
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(-56, 40); ctx.quadraticCurveTo(-20, -10, 30, -46); ctx.stroke();
+    ctx.setLineDash([]);
+  } else if (art === "bandage") {
+    ctx.fillStyle = "#f7f0de";
+    ctx.beginPath(); ctx.roundRect(-46, -22, 92, 44, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#b83c30"; ctx.fillRect(-9, -16, 18, 32); ctx.fillRect(-20, -7, 40, 14);
+  } else if (art === "shield") {
+    ctx.fillStyle = "#7c9172";
+    ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(38, -30); ctx.lineTo(34, 6); ctx.quadraticCurveTo(28, 36, 0, 48); ctx.quadraticCurveTo(-28, 36, -34, 6); ctx.lineTo(-38, -30); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f4ecd6"; ctx.fillRect(-6, -24, 12, 50); ctx.fillRect(-22, -6, 44, 12);
+  } else if (art === "thermos" || art === "wind") {
+    ctx.fillStyle = art === "wind" ? "#6f9fb0" : "#9c4034";
+    ctx.beginPath(); ctx.roundRect(-20, -30, 40, 72, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#d4c3a3"; ctx.fillRect(-16, -44, 32, 16); ctx.strokeRect(-16, -44, 32, 16);
+    ctx.fillStyle = "#fff4c2"; ctx.font = "bold 30px Georgia, serif"; ctx.textAlign = "center"; ctx.fillText("⚡", 0, 16);
+  }
+  ctx.restore();
+
+  // title
+  ctx.fillStyle = "#3a2515";
+  ctx.font = "700 27px 'Alegreya SC', Georgia, serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(def.name, 92, 28, 150);
+  // meta
+  ctx.font = "600 19px Georgia, serif";
+  ctx.fillStyle = "#5c4936";
+  ctx.fillText(def.meta, 92, 200, 160);
+  // paper grain
+  ctx.fillStyle = "rgba(62, 44, 26, 0.07)";
+  for (let i = 0; i < 160; i++) ctx.fillRect((i * 37) % 184, (i * 61) % 256, 2, 2);
+
+  // cost gem
+  ctx.beginPath();
+  ctx.moveTo(30, 214); ctx.lineTo(52, 226); ctx.lineTo(30, 250); ctx.lineTo(8, 226); ctx.closePath();
+  ctx.fillStyle = affordable ? "#c58be0" : "#d9433a";
+  if (affordable) ctx.fillStyle = "#7b4fb3";
+  ctx.fill();
+  ctx.lineWidth = 3.5; ctx.strokeStyle = "#2b1a30"; ctx.stroke();
+  ctx.fillStyle = "#fff";
+  ctx.font = "700 26px Georgia, serif";
+  ctx.fillText(String(def.cost), 30, 229);
+
+  const url = c.toDataURL("image/png");
+  cardArtCache.set(key, url);
+  return url;
+}
+
+function cardHtml(def, affordable) {
+  return '<img class="card-art" alt="' + def.name + '" src="' + drawCardArt(def, affordable) + '" />';
+}
+
+// ---------------------------------------------------------------------------
+// Hand rendering (fan)
+// ---------------------------------------------------------------------------
+let handDirty = true;
+function isPortrait() { return viewportEl.clientWidth < viewportEl.clientHeight; }
+function renderHand() {
+  handEl.innerHTML = "";
+  const n = handSlots.length;
+  const small = viewportEl.clientWidth < 860;
+  const cw = small ? 74 : 92, ch = small ? 104 : 128;
+  handSlots.forEach((cid, slot) => {
     const def = CARD_DEFS[cid];
-    const btn = document.createElement("button");
-    const used = Boolean(def.oncePerTurn && usedOnceThisTurn.has(cid));
-    const unaffordable = def.cost > stamina || used || phase !== "player" || gameOver;
-    btn.type = "button";
-    btn.className = "card-btn" + (def.cls ? " " + def.cls : "")
-      + (cid === selectedCardId ? " selected" : "")
-      + (used ? " used-turn" : "")
-      + (unaffordable ? " unaffordable" : "");
-    btn.dataset.cardId = cid;
-    btn.innerHTML =
-      '<span class="card-cost">' + def.cost + '</span>' +
-      '<span class="card-name">' + def.name + '</span>' +
-      '<span class="card-meta">' + (used ? "Refreshes next turn" : def.meta) + '</span>';
-
-    btn.addEventListener("pointerdown", (e) => {
-      if (gameOver || phase !== "player") return;
-      selectedCardId = cid;
-      renderCardBar();
-      refreshNodeHighlights();
-      if (def.cost > stamina) {
-        setHint("Not enough Stamina (" + stamina + "/" + getMaxStamina() + ") — use Rest or End Turn!");
-        return;
-      }
-      if (used) {
-        setHint(def.name + " auto-refreshes next turn.");
-        return;
-      }
-      startCardDrag(e, cid, btn);
-    });
-    cardBar.appendChild(btn);
+    const affordable = def.cost <= stamina + 1e-6;
+    const el = document.createElement("div");
+    el.className = "pcard" + (affordable ? "" : " unaffordable") + (slot === selectedSlot ? " selected lifted" : "");
+    el.dataset.slot = String(slot);
+    el.style.width = cw + "px"; el.style.height = ch + "px"; el.style.marginLeft = -cw / 2 + "px";
+    const spread = small ? cw * 0.78 : cw * 0.86;
+    const off = (slot - (n - 1) / 2);
+    const rot = off * 7;
+    const drop = Math.abs(off) * (small ? 5 : 7);
+    const sunk = slot === selectedSlot ? ch * 0.12 : ch * (small ? 0.46 : 0.40);
+    el.style.transform = "translate(" + (off * spread) + "px, " + (sunk + drop) + "px) rotate(" + rot + "deg)" + (slot === selectedSlot ? " scale(1.12)" : "");
+    el.style.zIndex = String(slot === selectedSlot ? 7 : slot + 1);
+    el.innerHTML = cardHtml(def, affordable);
+    el.addEventListener("pointerdown", (e) => onCardPointerDown(e, slot, el));
+    handEl.appendChild(el);
   });
-  syncHud();
-}
-
-// =========================================================================
-// Valid Targets & Node Highlights
-// =========================================================================
-function isNodeInGuardCone(node) {
-  for (const g of guards) {
-    if (!g.alive) continue;
-    const dx = node.x - g.x, dz = node.z - g.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist > g.viewRange) continue;
-    let diff = Math.atan2(dz, dx) - g.viewAngle;
-    while (diff > Math.PI) diff -= Math.PI * 2;
-    while (diff < -Math.PI) diff += Math.PI * 2;
-    if (Math.abs(diff) <= g.halfAngle && hasLineOfSight(g.x, g.z, node.x, node.z)) return true;
+  const nextId = cycle[0];
+  if (nextId) {
+    nextCardEl.innerHTML = '<div class="next-lbl">Next</div><div class="pcard">' + cardHtml(CARD_DEFS[nextId], true) + "</div>";
   }
-  return false;
+  handDirty = false;
+  lastAffordMask = affordMask();
 }
+function affordMask() { return handSlots.map(id => (CARD_DEFS[id].cost <= stamina + 1e-6 ? "1" : "0")).join(""); }
+let lastAffordMask = "";
 
-function getValidNodesForCard(cardId) {
-  const valid = new Set();
-  if (!cardId || !player || gameOver || phase !== "player") return valid;
+// ---------------------------------------------------------------------------
+// Valid targets for a card
+// ---------------------------------------------------------------------------
+function cardExtraCost(card, path) {
+  let extra = 0;
+  if (path) for (const s of path) if (s.edge.type === "vault") extra += 1;
+  return extra;
+}
+function getValidTargets(cardId) {
+  const res = { nodes: new Map(), guards: new Map() }; // nodeId -> {path, cost}
+  if (!cardId || !player || gameOver) return res;
   const card = CARD_DEFS[cardId];
-  if (!card || card.cost > stamina) return valid;
-  if (card.oncePerTurn && usedOnceThisTurn.has(cardId)) return valid;
-
-  const pc = player.col, pr = player.row;
-  if (card.kind === "hunker" || card.kind === "heal" || card.kind === "rest") {
-    valid.add(pc + "," + pr);
-    return valid;
+  const originId = player.nodeId;
+  if (card.target === "self") {
+    res.nodes.set(originId, { path: [], cost: card.cost });
+    return res;
   }
-  if (card.kind === "move") {
-    const maxStep = card.id === "sprint" ? 3 : (card.id === "adv" || card.id === "quietstep") ? 2 : 1;
-    for (const n of NODES) {
-      if (n.blocked) continue;
-      const dc = n.col - pc, dr = Math.abs(n.row - pr);
-      if (dc === 0 && dr === 0) continue;
+  if (card.target === "move") {
+    const { dist, prev } = reachableWithin(originId, card.hops, card);
+    for (const [id] of dist) {
+      const path = pathTo(prev, originId, id);
       if (card.id === "retreat") {
-        if ((dc === -1 && dr <= 1) || (dc === 0 && dr === 1)) valid.add(n.key);
-      } else if (card.id === "sneak") {
-        if (Math.abs(dc) <= 1 && dr <= 1 && dc >= -1) valid.add(n.key);
-      } else {
-        if (dc >= 0 && dc <= maxStep && dr <= 1 && dc + dr >= 1 && dc + dr <= maxStep) valid.add(n.key);
+        const dest = NODE_BY_ID.get(id);
+        if (dest.x > player.x + 0.5) continue;
       }
+      res.nodes.set(id, { path, cost: card.cost + cardExtraCost(card, path) });
     }
-    return valid;
+    return res;
   }
-  if (card.kind === "combat") {
+  if (card.target === "guard") {
     for (const g of guards) {
       if (!g.alive) continue;
-      const dist = Math.abs(g.col - pc) + Math.abs(g.row - pr);
-      if (dist <= card.range) valid.add(g.col + "," + g.row);
+      const d = graphDistance(originId, g.nodeId, card.range);
+      if (d <= card.range && d >= 0) res.guards.set(g.id, { guard: g, cost: card.cost });
     }
-    return valid;
+    return res;
   }
-  if (card.kind === "distract") {
-    for (const n of NODES) {
-      if (n.blocked) continue;
-      const dist = Math.abs(n.col - pc) + Math.abs(n.row - pr);
-      if (dist >= 1 && dist <= card.range) valid.add(n.key);
-    }
-    return valid;
+  if (card.target === "node") {
+    const { dist } = reachableWithin(originId, card.range, { sneak: true });
+    for (const [id, d] of dist) if (d <= card.range) res.nodes.set(id, { path: null, cost: card.cost });
+    return res;
   }
-  return valid;
+  return res;
 }
 
-function refreshNodeHighlights(pulse = 0) {
-  const activeId = dragState ? dragState.cardId : selectedCardId;
-  const valid = getValidNodesForCard(activeId);
+let activeCardId = null; // card currently selected or dragged
+let hoveredNodeId = null;
 
-  for (const n of NODES) {
-    const m = nodeMeshes.get(n.key);
-    if (!m) continue;
-    const isPlayerHere = player && n.col === player.col && n.row === player.row;
-    const isValid = valid.has(n.key);
-    const isHover = hoveredNode && hoveredNode.key === n.key && isValid;
-    const inCone = isNodeInGuardCone(n);
+function refreshHighlights(pulse = 0) {
+  const cardId = activeCardId || (selectedSlot >= 0 ? handSlots[selectedSlot] : null);
+  const valid = getValidTargets(cardId);
+  const guardNodes = new Set([...valid.guards.values()].map(v => v.guard.nodeId));
+  const validEdges = new Set();
+  for (const v of valid.nodes.values()) if (v.path) for (const s of v.path) validEdges.add(s.edge.i);
 
+  for (const n of NODE_LIST) {
+    const m = nodeMeshes.get(n.id);
+    const isHere = player && n.id === player.nodeId;
+    const isValid = valid.nodes.has(n.id) || guardNodes.has(n.id);
+    const isHover = hoveredNodeId === n.id && isValid;
+    const inCone = guards.some(g => g.alive && pointInGuardCone(g, n.x, n.z));
     if (isHover) {
-      m.ring.material.color.setHex(0xffe066); m.ring.material.opacity = 1.0;
-      m.fill.material.color.setHex(0xffd24d); m.fill.material.opacity = 0.72;
-      m.group.scale.setScalar(1.13);
+      m.ring.material.color.setHex(0xffe066); m.fill.material.color.setHex(0xffd24d); m.fill.material.opacity = 0.8;
+      m.group.scale.setScalar(1.2);
     } else if (isValid) {
-      m.ring.material.color.setHex(0xf2be38); m.ring.material.opacity = 0.96;
-      m.fill.material.color.setHex(inCone ? 0xe07b42 : 0xf4cf6b);
-      m.fill.material.opacity = 0.42 + 0.14 * Math.sin(pulse * 5);
-      m.group.scale.setScalar(1.03 + 0.03 * Math.sin(pulse * 5));
+      m.ring.material.color.setHex(guardNodes.has(n.id) ? 0xd0503a : 0xf2be38);
+      m.fill.material.color.setHex(guardNodes.has(n.id) ? 0xe0705a : inCone ? 0xe07b42 : 0xf4cf6b);
+      m.fill.material.opacity = 0.5 + 0.15 * Math.sin(pulse * 5);
+      m.group.scale.setScalar(1.06 + 0.04 * Math.sin(pulse * 5));
     } else if (n.isExit) {
-      m.ring.material.color.setHex(0x2d8a55); m.ring.material.opacity = 0.92;
-      m.fill.material.color.setHex(0x52c47f); m.fill.material.opacity = 0.5;
-      m.group.scale.setScalar(1.0);
-    } else if (isPlayerHere) {
-      m.ring.material.color.setHex(0x2e6b62); m.ring.material.opacity = 0.95;
-      m.fill.material.color.setHex(0x4ba89b); m.fill.material.opacity = 0.42;
-      m.group.scale.setScalar(1.0);
+      m.ring.material.color.setHex(0x2d8a55); m.fill.material.color.setHex(0x52c47f); m.fill.material.opacity = 0.55;
+      m.group.scale.setScalar(1);
+    } else if (isHere) {
+      m.ring.material.color.setHex(0x2e6b62); m.fill.material.color.setHex(0x4ba89b); m.fill.material.opacity = 0.5;
+      m.group.scale.setScalar(1);
     } else if (inCone) {
-      m.ring.material.color.setHex(0xb83c30); m.ring.material.opacity = 0.85;
-      m.fill.material.color.setHex(0xd95843); m.fill.material.opacity = 0.34;
-      m.group.scale.setScalar(1.0);
+      m.ring.material.color.setHex(0xb83c30); m.fill.material.color.setHex(0xd95843); m.fill.material.opacity = 0.36;
+      m.group.scale.setScalar(1);
     } else {
-      m.ring.material.color.setHex(0x5c4732); m.ring.material.opacity = 0.58;
-      m.fill.material.color.setHex(0xf4ead3); m.fill.material.opacity = 0.2;
-      m.group.scale.setScalar(1.0);
+      m.ring.material.color.setHex(0x5c4732); m.fill.material.color.setHex(0xf4ead3); m.fill.material.opacity = 0.24;
+      m.group.scale.setScalar(1);
     }
+  }
+  for (const ev of edgeViews) {
+    const on = validEdges.has(ev.e.i);
+    ev.hi.mesh.visible = on;
+    if (on) ev.hi.mat.opacity = 0.75 + 0.2 * Math.sin(pulse * 6);
   }
 }
 
-// =========================================================================
-// Play Card (Spends Stamina — No Discard!)
-// =========================================================================
-function checkPickupAt(col, row) {
+
+// ---------------------------------------------------------------------------
+// Playing cards
+// ---------------------------------------------------------------------------
+let lastZone = "";
+function checkPickupAt(nodeId) {
   for (const [id, item] of activePickups.entries()) {
-    if (item.col === col && item.row === row) {
-      activePickups.delete(id);
-      const sp = pickupSprites.get(id);
-      if (sp) { scene.remove(sp); pickupSprites.delete(id); }
-      inventory.push(item);
-      if (item.effect === "heal") {
-        playerHp = Math.min(getMaxHp(), playerHp + 1);
-        spawnPopup(player.x, player.z, "🩹 +1 HP!", "#2f8a57");
-      } else if (item.effect === "stamina") {
-        stamina = Math.min(getMaxStamina(), stamina + 2);
-        spawnPopup(player.x, player.z, item.emoji + " +2 ⚡ Stamina!", "#b87c2a");
-      } else {
-        spawnPopup(player.x, player.z, item.emoji + " " + item.name, "#b87c2a");
-      }
-      syncHud();
-    }
+    if (item.node !== nodeId) continue;
+    activePickups.delete(id);
+    const sp = pickupSprites.get(id);
+    if (sp) { scene.remove(sp); pickupSprites.delete(id); }
+    inventory.push(item);
+    if (item.kind === "heal") { playerHp = Math.min(getMaxHp(), playerHp + 1); spawnPopup(player.x, player.z, item.name + " +1 ♥", "#2f8a57"); }
+    else if (item.kind === "stamina") { stamina = Math.min(getMaxStamina(), stamina + 2); spawnPopup(player.x, player.z, item.name + " +2 ⚡", "#b87c2a"); }
+    else spawnPopup(player.x, player.z, item.name, "#b87c2a");
+    syncHud();
   }
 }
-
-function playCardOnNode(cardId, node) {
-  if (gameOver || phase !== "player" || !node) return false;
-  const card = CARD_DEFS[cardId];
-  if (!card || card.cost > stamina) return false;
-  if (card.oncePerTurn && usedOnceThisTurn.has(cardId)) return false;
-  const valid = getValidNodesForCard(cardId);
-  if (!valid.has(node.key)) return false;
-
-  stamina -= card.cost;
-  if (card.oncePerTurn) usedOnceThisTurn.add(cardId);
-
-  if (card.kind === "move") {
-    movedThisTurn = true;
-    player.hunkered = false;
-    player.col = node.col; player.row = node.row;
-    player.targetX = node.x; player.targetZ = node.z;
-    player.speed = card.speed;
-    player.facing = node.x >= player.x ? 1 : -1;
-    player.moving = true;
-    setActorAnim(player, card.anim === "sneak" ? "sneak_e" : "walk_e");
-    checkPickupAt(node.col, node.row);
-
-    if (marta && Math.abs(node.col - marta.col) + Math.abs(node.row - marta.row) <= 1) {
-      showBark(MARTA_BARKS[barkIdx++ % MARTA_BARKS.length]);
-    }
-    if (card.noise > 0) alertGuardsByNoise(node.x, node.z, card.noise);
-    setHint("Astrid: " + card.name + " (-" + card.cost + "⚡) -> " + node.zone);
-    if (node.isExit) setTimeout(() => openRewardScreen(), 420);
-  } else if (card.kind === "hunker") {
-    player.hunkered = true;
-    stamina = Math.min(getMaxStamina(), stamina + 1);
-    setActorAnim(player, "crouch_e");
-    spawnPopup(player.x, player.z, "🛡 Hunker +1⚡", "#b87c2a");
-    setHint("Astrid hunkers in cover (+1 Stamina, low visibility).");
-  } else if (card.kind === "rest") {
-    const before = stamina;
-    stamina = Math.min(getMaxStamina(), stamina + card.restore);
-    const gained = stamina - before;
-    setActorAnim(player, "crouch_e");
-    spawnPopup(player.x, player.z, "☕ Rest +" + gained + "⚡", "#4f7d44");
-    setHint("Astrid catches her breath (+" + gained + " Stamina).");
-  } else if (card.kind === "heal") {
-    playerHp = Math.min(getMaxHp(), playerHp + card.heal);
-    spawnPopup(player.x, player.z, "🩹 +1 HP", "#2f8a57");
-    setHint("Astrid patches up (+1 HP).");
-  } else if (card.kind === "distract") {
-    spawnPopup(node.x, node.z, "🥫 *CLANK!*", "#b87c2a");
-    let lured = 0;
-    for (const g of guards) {
-      if (!g.alive) continue;
-      if (Math.hypot(g.x - node.x, g.z - node.z) <= 18) {
-        g.lureNode = node; g.state = "suspicious";
-        g.viewAngle = Math.atan2(node.z - g.z, node.x - g.x);
-        setActorAnim(g, "suspicious_e");
-        lured++;
-      }
-    }
-    setHint(lured ? "Clank! Guard investigates the thrown can." : "Can clattered — no guard nearby.");
-  } else if (card.kind === "combat") {
-    const target = guards.find(g => g.alive && g.col === node.col && g.row === node.row);
-    if (target) {
-      setActorAnim(player, "melee_e");
-      player.facing = target.x >= player.x ? 1 : -1;
-      target.hp -= card.dmg;
-      spawnPopup(target.x, target.z, "💥 -" + card.dmg + " HP", "#a63d32");
-      if (target.hp <= 0) {
-        target.alive = false; target.group.visible = false; target.cone.mesh.visible = false;
-        spawnPopup(target.x, target.z, "Guard Down!", "#2e6b62");
-        setHint("Militia guard neutralized!");
-      } else {
-        target.state = "alarmed";
-        setActorAnim(target, "alarmed_e");
-        setHint(card.name + " hits for " + card.dmg + " dmg!");
-      }
-      setTimeout(() => { if (!player.moving) setActorAnim(player, "idle_e"); }, 450);
-    }
+function onPlayerArrive(step) {
+  checkPickupAt(step.to);
+  if (step.edge.type === "door") {
+    spawnPopup(player.x, player.z, "Door squeaks!", "#a63d32");
+    alertGuardsByNoise(player.x, player.z, 16);
   }
-
-  renderCardBar();
-  refreshNodeHighlights();
-  return true;
+  if (step.edge.type === "vault") spawnPopup(player.x, player.z, "Vault! −1 ⚡", "#9c4a2a");
+  const zone = NODE_BY_ID.get(step.to).zone;
+  if (zone !== lastZone) { lastZone = zone; showBanner(zone, 1200); }
+  if (marta && marta.nodeId) {
+    const mn = NODE_BY_ID.get(marta.nodeId);
+    if (Math.hypot(mn.x - player.x, mn.z - player.z) < 5.5) showBark(MARTA_BARKS[barkIdx++ % MARTA_BARKS.length]);
+  }
+  if (step.to === "exit") openRewardScreen();
 }
-
-function alertGuardsByNoise(nx, nz, radius) {
+function alertGuardsByNoise(x, z, radius) {
   for (const g of guards) {
     if (!g.alive) continue;
-    if (Math.hypot(g.x - nx, g.z - nz) <= radius && g.state === "patrol") {
+    if (Math.hypot(g.x - x, g.z - z) <= radius) {
       g.state = "suspicious";
-      g.viewAngle = Math.atan2(nz - g.z, nx - g.x);
+      g.investigate = nearestNodeId(x, z);
       setActorAnim(g, "suspicious_e");
     }
   }
 }
+function nearestNodeId(x, z) {
+  let best = null, bd = Infinity;
+  for (const n of NODE_LIST) { const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; best = n.id; } }
+  return best;
+}
 
-// =========================================================================
-// End Turn -> Companions (with Stamina!) -> Guards -> Stamina Regen + Refresh
-// =========================================================================
-async function runEndTurn() {
-  if (gameOver || phase !== "player") return;
-  phase = "companions";
+// Returns true if played
+function playSlot(slot, targetId, guardId = null) {
+  if (gameOver || paused || slot < 0 || slot >= handSlots.length) return false;
+  const cardId = handSlots[slot];
+  const card = CARD_DEFS[cardId];
+  if (queued && queued.slot === slot) return false;
+  const valid = getValidTargets(cardId);
+
+  if (player.moving && card.target === "move") {
+    // queue while walking
+    const t = valid.nodes.get(targetId);
+    // while moving, validate from destination of current path
+    const endId = player.path.length ? player.path[player.path.length - 1].to : player.nodeId;
+    const fromEnd = targetsFrom(cardId, endId);
+    const tt = fromEnd.nodes.get(targetId);
+    if (!tt) return false;
+    if (queued) return false;
+    queued = { slot, cardId, targetId };
+    setHint("Queued " + card.name);
+    syncHud();
+    return true;
+  }
+
+  if (card.target === "move") {
+    const t = valid.nodes.get(targetId);
+    if (!t || t.cost > stamina + 1e-6) return false;
+    stamina -= t.cost;
+    player.path = t.path.map(s => ({ ...s }));
+    player.segT = 0;
+    player.speed = card.speed;
+    player.moveAnim = card.sneak ? "sneak_e" : "walk_e";
+    player.hunkeredUntil = 0;
+    player.noise = card.noise;
+    setActorAnim(player, player.moveAnim);
+    if (card.noise > 0) alertGuardsByNoise(player.x, player.z, card.noise);
+  } else if (card.target === "self") {
+    if (!valid.nodes.has(targetId) || card.cost > stamina + 1e-6) return false;
+    stamina -= card.cost;
+    if (card.id === "hunker") {
+      player.hunkeredUntil = elapsedRun + 4;
+      setActorAnim(player, "crouch_e");
+      spawnPopup(player.x, player.z, "Hunker · hidden", "#b87c2a");
+    } else if (card.id === "rest" || card.id === "secondwind") {
+      const add = card.id === "rest" ? 3 : 5;
+      stamina = Math.min(getMaxStamina(), stamina + add);
+      setActorAnim(player, "crouch_e");
+      spawnPopup(player.x, player.z, card.name + " +" + add + " ⚡", "#4f7d44");
+    } else if (card.id === "bandage") {
+      if (playerHp >= getMaxHp()) { stamina += card.cost; setHint("Already at full health."); return false; }
+      playerHp = Math.min(getMaxHp(), playerHp + 1);
+      spawnPopup(player.x, player.z, "Bandage +1 ♥", "#2f8a57");
+    }
+  } else if (card.target === "guard") {
+    let g = guardId ? guards.find(x => x.id === guardId) : null;
+    if (!g && targetId) g = guards.find(x => x.alive && x.nodeId === targetId);
+    if (!g || !valid.guards.has(g.id) || card.cost > stamina + 1e-6) return false;
+    stamina -= card.cost;
+    setActorAnim(player, "melee_e");
+    player.facing = g.x >= player.x ? 1 : -1;
+    g.hp -= card.dmg;
+    spawnPopup(g.x, g.z, card.name + " −" + card.dmg, "#a63d32");
+    if (g.hp <= 0) { g.alive = false; g.group.visible = false; g.cone.mesh.visible = false; spawnPopup(g.x, g.z, "Guard down!", "#2e6b62"); }
+    else { g.state = "alarmed"; setActorAnim(g, "alarmed_e"); }
+    setTimeout(() => { if (player && !player.moving) setActorAnim(player, "idle_e"); }, 500);
+  } else if (card.target === "node") {
+    if (!valid.nodes.has(targetId) || card.cost > stamina + 1e-6) return false;
+    stamina -= card.cost;
+    const n = NODE_BY_ID.get(targetId);
+    spawnPopup(n.x, n.z, "Clank!", "#b87c2a");
+    for (const g of guards) {
+      if (!g.alive) continue;
+      if (Math.hypot(g.x - n.x, g.z - n.z) <= 20) { g.investigate = targetId; g.state = "suspicious"; setActorAnim(g, "suspicious_e"); }
+    }
+  }
+  cyclePlayedSlot(slot);
+  selectedSlot = -1;
+  activeCardId = null;
+  renderHand();
   syncHud();
-  renderCardBar();
-  showBanner("Allies acting...", 900);
+  refreshHighlights();
+  return true;
+}
 
-  // Companions auto-play cards spending their own Stamina (or Rest if low!)
-  for (let i = 0; i < companions.length; i++) {
-    const c = companions[i];
-    c.hunkered = false;
-    const nearGuard = guards.find(g => g.alive && Math.abs(g.col - c.col) + Math.abs(g.row - c.row) <= 2);
+function targetsFrom(cardId, originId) {
+  const saved = player.nodeId;
+  player.nodeId = originId;
+  const r = getValidTargets(cardId);
+  player.nodeId = saved;
+  return r;
+}
 
-    if (c.stamina <= 1) {
-      c.stamina = Math.min(c.maxStamina, c.stamina + 3);
-      c.updateBadge();
-      setActorAnim(c, "crouch_e");
-      spawnPopup(c.x, c.z, "☕ Rest +3⚡", "#4f7d44");
-      continue;
-    }
+function tryQueued() {
+  if (!queued || player.moving) return;
+  const q = queued;
+  queued = null;
+  if (handSlots[q.slot] !== q.cardId) { syncHud(); return; }
+  const card = CARD_DEFS[q.cardId];
+  const valid = getValidTargets(q.cardId);
+  const t = valid.nodes.get(q.targetId);
+  if (!t) { setHint("Queued " + card.name + " cancelled."); syncHud(); return; }
+  if (t.cost > stamina + 1e-6) { queued = q; return; } // wait for stamina
+  playSlot(q.slot, q.targetId);
+  syncHud();
+}
 
-    if (nearGuard && c.stamina >= 1 && Math.random() < 0.55) {
-      c.stamina -= 1;
-      c.updateBadge();
-      nearGuard.hp -= 1;
-      setActorAnim(c, "melee_e");
-      spawnPopup(c.x, c.z, "🎯 Ranged (-1⚡)", "#a63d32");
-      if (nearGuard.hp <= 0) {
-        nearGuard.alive = false; nearGuard.group.visible = false; nearGuard.cone.mesh.visible = false;
-        spawnPopup(nearGuard.x, nearGuard.z, "Guard Down!", "#2e6b62");
-      }
-      continue;
-    }
+// ---------------------------------------------------------------------------
+// Real-time simulation: stamina, guards, companions, detection
+// ---------------------------------------------------------------------------
+function updatePlayerStamina(dt) {
+  stamina = Math.min(getMaxStamina(), stamina + dt / STAMINA_REGEN_SEC);
+}
 
-    const desiredCol = Math.max(0, Math.min(COLS - 1, player.col - (i % 2 === 0 ? 1 : 0)));
-    const desiredRow = (player.row + (i % 2 === 0 ? 1 : 2)) % ROWS;
-    let stepC = c.col + Math.sign(desiredCol - c.col);
-    let stepR = c.row + Math.sign(desiredRow - c.row);
-    if (!isPassable(stepC, stepR)) {
-      if (isPassable(stepC, c.row)) stepR = c.row;
-      else if (isPassable(c.col, stepR)) stepC = c.col;
-      else { stepC = c.col; stepR = c.row; }
-    }
-    const dest = getNode(stepC, stepR);
-    if (dest && (dest.col !== c.col || dest.row !== c.row) && c.stamina >= 1) {
-      const fast = Math.abs(player.col - c.col) >= 2 && c.stamina >= 2;
-      const cost = fast ? 2 : 1;
-      c.stamina -= cost;
-      c.updateBadge();
-      c.col = dest.col; c.row = dest.row;
-      c.targetX = dest.x; c.targetZ = dest.z;
-      c.facing = dest.x >= c.x ? 1 : -1;
-      c.moving = true; c.speed = fast ? 7.4 : 5.4;
-      setActorAnim(c, fast ? "walk_e" : "sneak_e");
-      spawnPopup(c.x, c.z, (fast ? "▶ Advance (-2⚡)" : "👣 Sneak (-1⚡)"), "#2e6b62");
-    } else {
-      c.hunkered = true;
-      c.stamina = Math.min(c.maxStamina, c.stamina + 1);
-      c.updateBadge();
-      setActorAnim(c, "crouch_e");
-      spawnPopup(c.x, c.z, "🛡 Hunker (+1⚡)", "#b87c2a");
-    }
+const GUARD_SPECS = [
+  { id: "g1", label: "Car Park Guard", start: "cpN", route: ["cpN", "cpNE", "gate", "cpE", "cpC", "cpN"] },
+  { id: "g2", label: "Aisle Guard", start: "m1", route: ["m1", "m2", "m3", "m4", "m3", "m2"] },
+  { id: "g3", label: "Back Guard", start: "b1", route: ["b1", "b2", "b3", "b4", "b5", "b4", "b3", "b2"] },
+  { id: "g4", label: "Dock Guard", start: "skC", route: ["skC", "dk1", "dk2", "dk1", "skC", "skS", "skW", "skC"] },
+];
+
+function guardNextStep(g) {
+  if (g.investigate) {
+    if (g.nodeId === g.investigate) { g.investigate = null; g.wait = 1.6; g.state = "patrol"; return; }
+    const p = shortestPath(g.nodeId, g.investigate);
+    if (p.length) { g.path = [p[0]]; return; }
+    g.investigate = null;
   }
-  await new Promise(r => setTimeout(r, 560));
+  g.routeIdx = (g.routeIdx + 1) % g.route.length;
+  const next = g.route[g.routeIdx];
+  const e = edgeBetween(g.nodeId, next);
+  if (e) g.path = [{ from: g.nodeId, to: next, edge: e }];
+  else {
+    const p = shortestPath(g.nodeId, next);
+    if (p.length) g.path = [p[0]];
+  }
+}
 
-  // Guards turn
-  phase = "guards";
-  showBanner("Militia patrolling...", 850);
+function updateGuards(dt) {
   for (const g of guards) {
     if (!g.alive) continue;
-    let nextNode = null;
-    if (g.lureNode) {
-      const dc = Math.sign(g.lureNode.col - g.col), dr = Math.sign(g.lureNode.row - g.row);
-      if (isPassable(g.col + dc, g.row + dr)) nextNode = getNode(g.col + dc, g.row + dr);
-      else if (isPassable(g.col + dc, g.row)) nextNode = getNode(g.col + dc, g.row);
-      if (!nextNode || (nextNode.col === g.lureNode.col && nextNode.row === g.lureNode.row)) g.lureNode = null;
-    } else {
-      g.patrolIdx = (g.patrolIdx + 1) % g.patrol.length;
-      const [pc, pr] = g.patrol[g.patrolIdx];
-      if (isPassable(pc, pr)) nextNode = getNode(pc, pr);
-    }
-    if (nextNode) {
-      const dx = nextNode.x - g.x, dz = nextNode.z - g.z;
-      g.col = nextNode.col; g.row = nextNode.row;
-      g.targetX = nextNode.x; g.targetZ = nextNode.z;
-      g.viewAngle = Math.atan2(dz, dx);
-      g.facing = dx >= 0 ? 1 : -1;
-      g.moving = true; g.speed = 5.4;
+    if (g.path.length) {
+      const step = g.path[0];
+      const to = NODE_BY_ID.get(step.to);
+      g.viewAngle = Math.atan2(to.z - g.z, to.x - g.x);
+      advanceAlongPath(g, dt);
       setActorAnim(g, g.state === "alarmed" ? "alarmed_e" : "walk_e");
+    } else {
+      g.wait -= dt;
+      // slowly scan while waiting
+      g.viewAngle += Math.sin(elapsedRun * 0.8 + g.phase) * dt * 0.9;
+      if (g.wait <= 0) guardNextStep(g);
+      if (g.state !== "patrol" && !g.investigate) setActorAnim(g, g.state === "alarmed" ? "alarmed_e" : "suspicious_e");
+      else setActorAnim(g, "idle_e");
     }
   }
-  await new Promise(r => setTimeout(r, 620));
+}
 
-  // Guard detection & damage check (reduced by 3D cover shields & Hunker!)
-  const pNode = getNode(player.col, player.row);
+function updateDetection(dt) {
+  if (!player) return;
+  const pNode = NODE_BY_ID.get(player.nodeId);
+  const coverMult = pNode.cover === 2 ? 0.55 : pNode.cover === 1 ? 0.78 : 1.0;
+  const hunker = elapsedRun < player.hunkeredUntil ? 0.35 : 1.0;
+  const sneak = player.moving && player.moveAnim === "sneak_e" ? 0.7 : 1.0;
+  let seenBy = null;
   for (const g of guards) {
     if (!g.alive) continue;
-    const dx = player.x - g.x, dz = player.z - g.z;
-    const dist = Math.hypot(dx, dz);
-    let diff = Math.atan2(dz, dx) - g.viewAngle;
-    while (diff > Math.PI) diff -= Math.PI * 2;
-    while (diff < -Math.PI) diff += Math.PI * 2;
-    const coverMult = pNode.cover === 2 ? 0.45 : pNode.cover === 1 ? 0.72 : 1.0;
-    const hunkerMult = player.hunkered ? 0.4 : 1.0;
-    const effRange = g.viewRange * coverMult * hunkerMult;
-    if (dist <= effRange && Math.abs(diff) <= g.halfAngle && hasLineOfSight(g.x, g.z, player.x, player.z)) {
-      g.state = "alarmed";
-      setActorAnim(g, "alarmed_e");
+    if (pointInGuardCone(g, player.x, player.z, coverMult * hunker * sneak)) { seenBy = g; break; }
+  }
+  if (seenBy) {
+    player.detect = Math.min(1, player.detect + dt / 2.4);
+    if (seenBy.state === "patrol") { seenBy.state = "suspicious"; }
+    if (player.detect >= 1) {
+      player.detect = 0.25;
       playerHp -= 1;
-      spawnPopup(player.x, player.z, "⚠ Spotted! -1 HP", "#a63d32");
+      seenBy.state = "alarmed";
+      setActorAnim(seenBy, "alarmed_e");
+      spawnPopup(player.x, player.z, "Spotted! −1 ♥", "#a63d32");
       if (playerHp <= 0) {
         gameOver = true;
         defeatModal.classList.remove("hidden");
-        syncHud();
-        return;
       }
     }
+  } else {
+    player.detect = Math.max(0, player.detect - dt / 1.6);
+    for (const g of guards) if (g.state === "suspicious" && !g.investigate) g.state = "patrol";
   }
+  player.updateBadge(player.detect);
+  // guards count as seen for minimap if within 26 units of party or previously seen
+  for (const g of guards) {
+    if (!g.alive) continue;
+    const near = Math.hypot(g.x - player.x, g.z - player.z) < 24 || companions.some(c => Math.hypot(g.x - c.x, g.z - c.z) < 18);
+    if (near) g.seen = true;
+  }
+}
 
-  // Start Next Turn: Auto-refresh fixed hand + Stamina recharge!
-  turnNumber++;
-  const regen = getBaseRegen() + (movedThisTurn ? 0 : 1);
-  stamina = Math.min(getMaxStamina(), stamina + regen);
-  for (const c of companions) {
-    c.stamina = Math.min(c.maxStamina, c.stamina + 2);
+function updateCompanions(dt) {
+  for (let i = 0; i < companions.length; i++) {
+    const c = companions[i];
+    c.stamina = Math.min(c.maxStamina, c.stamina + dt / 2.0);
+    if (c.moving) { advanceAlongPath(c, dt); c.updateBadge(); continue; }
+    setActorAnim(c, "idle_e");
+    c.thinkTimer -= dt;
+    if (c.thinkTimer > 0) { c.updateBadge(); continue; }
+    c.thinkTimer = 1.4 + Math.random() * 0.8;
+
+    const nearPlayer = Math.hypot(c.x - player.x, c.z - player.z) < 12;
+    const nearGuard = nearPlayer ? guards.find(g => g.alive && graphDistance(c.nodeId, g.nodeId, 2) <= 2 && Math.hypot(g.x - c.x, g.z - c.z) < 9) : null;
+    if (nearGuard && c.stamina >= 1 && Math.random() < 0.5) {
+      c.stamina -= 1;
+      nearGuard.hp -= 1;
+      setActorAnim(c, "melee_e");
+      spawnPopup(c.x, c.z, "Ranged −1⚡", "#a63d32");
+      if (nearGuard.hp <= 0) { nearGuard.alive = false; nearGuard.group.visible = false; nearGuard.cone.mesh.visible = false; spawnPopup(nearGuard.x, nearGuard.z, "Guard down!", "#2e6b62"); }
+      c.updateBadge();
+      continue;
+    }
+    // follow the player: move one step along shortest path if behind
+    const targetId = player.path.length ? player.path[player.path.length - 1].to : player.nodeId;
+    const occupied = new Set(companions.filter(o => o !== c).map(o => o.path.length ? o.path[o.path.length - 1].to : o.nodeId));
+    if (c.nodeId !== targetId && graphDistance(c.nodeId, targetId) > 1) {
+      const p = shortestPath(c.nodeId, targetId);
+      if (p.length && c.stamina >= 1 && !occupied.has(p[0].to)) {
+        const fast = c.stamina >= 2 && graphDistance(c.nodeId, targetId) >= 3;
+        c.stamina -= 1;
+        c.path = [p[0]];
+        c.segT = 0;
+        c.moving = true;
+        c.speed = fast ? 5.2 : 3.6;
+        setActorAnim(c, fast ? "walk_e" : "sneak_e");
+        spawnPopup(c.x, c.z, fast ? "Advance −1⚡" : "Sneak −1⚡", "#2e6b62");
+        c.updateBadge();
+        continue;
+      }
+    }
+    if (c.stamina < 1.5) {
+      spawnPopup(c.x, c.z, "Resting…", "#4f7d44");
+      setActorAnim(c, "crouch_e");
+    }
     c.updateBadge();
   }
-  movedThisTurn = false;
-  usedOnceThisTurn.clear();
-  phase = "player";
-  showBanner("Turn " + turnNumber + " · +" + regen + "⚡ Stamina", 1200);
-  setHint("Turn " + turnNumber + " · Cards auto-refreshed · Stamina " + stamina + "/" + getMaxStamina());
-  renderCardBar();
-  refreshNodeHighlights();
 }
 
-// =========================================================================
-// Exit Reward Screen — Permanent Upgrades & Unlocked Action Cards
-// =========================================================================
+// ---------------------------------------------------------------------------
+// Reward screen
+// ---------------------------------------------------------------------------
 function buildRewardOptions() {
-  const opts = [];
-  if (!saveState.unlocked.includes("quietstep")) {
-    opts.push({
-      badge: "Unlock Card · 1⚡",
-      name: "Quiet Step",
-      meta: "Adds Quiet Step (1-2 nodes silently) to your fixed hand.",
-      apply: () => saveState.unlocked.push("quietstep"),
-    });
-  }
-  if (!saveState.unlocked.includes("sprint")) {
-    opts.push({
-      badge: "Unlock Card · 2⚡",
-      name: "Sprint",
-      meta: "Adds Sprint (burst up to 3 nodes) to your fixed hand.",
-      apply: () => saveState.unlocked.push("sprint"),
-    });
-  }
-  opts.push({
-    badge: "Upgrade",
-    name: "+1 Max Stamina",
-    meta: "Permanently raises Max Stamina for Astrid & all companions.",
-    apply: () => { saveState.maxStaminaBonus = (saveState.maxStaminaBonus || 0) + 1; },
-  });
-  if (opts.length < 3) {
-    opts.push({
-      badge: "Upgrade",
-      name: "Second Wind",
-      meta: "+1 passive Stamina recharge at the start of every turn.",
-      apply: () => { saveState.regenBonus = (saveState.regenBonus || 0) + 1; },
-    });
-  }
-  if (opts.length < 3) {
-    opts.push({
-      badge: "Upgrade",
-      name: "Thick Coat",
-      meta: "+1 Max HP for Astrid on all future runs.",
-      apply: () => { saveState.maxHpBonus = (saveState.maxHpBonus || 0) + 1; },
-    });
-  }
-  return opts.slice(0, 3);
+  const pool = shuffle(REWARD_POOL.filter(r => !(r.id === "quietstep" && saveState.deck.includes("quietstep")) && !(r.id === "sprint" && saveState.deck.includes("sprint")) && !(r.id === "secondwind" && saveState.deck.includes("secondwind"))));
+  return pool.slice(0, 3);
 }
-
 function openRewardScreen() {
   if (gameOver) return;
   gameOver = true;
   rewardTitle.textContent = "Run " + saveState.run + " Cleared — Loading Dock!";
   rewardChoicesEl.innerHTML = "";
-  const choices = buildRewardOptions();
-  choices.forEach((ch) => {
+  for (const ch of buildRewardOptions()) {
+    const def = CARD_DEFS[ch.id];
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "reward-option";
-    btn.innerHTML =
-      '<span class="reward-badge">' + ch.badge + '</span>' +
-      '<span class="reward-name">' + ch.name + '</span>' +
-      '<span class="reward-meta">' + ch.meta + '</span>';
+    btn.innerHTML = '<div class="pcard">' + cardHtml(def, true) + '</div><span class="reward-meta">' + ch.desc + "</span>";
     btn.addEventListener("click", () => {
-      ch.apply();
+      saveState.deck.push(ch.id);
       saveState.run += 1;
       saveProgress();
       rewardModal.classList.add("hidden");
       initRun();
-      showBanner("Run " + saveState.run + " · " + ch.name + "!", 1700);
+      showBanner("Run " + saveState.run + " · " + def.name + " added", 1800);
     });
     rewardChoicesEl.appendChild(btn);
-  });
+  }
   rewardModal.classList.remove("hidden");
-  syncHud();
 }
 
-// =========================================================================
-// Initialize / Reset Run
-// =========================================================================
+// ---------------------------------------------------------------------------
+// Init run
+// ---------------------------------------------------------------------------
+let nodesBuilt = false;
 function clearActors() {
   if (player) scene.remove(player.group);
   if (marta) scene.remove(marta.group);
@@ -1464,154 +1873,365 @@ function clearActors() {
   for (const g of guards) { scene.remove(g.group); scene.remove(g.cone.mesh); }
   companions = []; guards = [];
 }
-
 function initRun() {
   clearActors();
-  gameOver = false; turnNumber = 1; phase = "player";
+  gameOver = false; paused = false; queued = null; selectedSlot = -1; activeCardId = null;
+  pauseBtn.classList.remove("active"); pauseBtn.textContent = "❚❚ Pause"; pauseOverlay.classList.add("hidden");
   stamina = getMaxStamina();
   playerHp = getMaxHp();
-  movedThisTurn = false;
-  usedOnceThisTurn.clear();
-  inventory = []; panOffsetX = 0;
+  inventory = [];
+  elapsedRun = 0;
   rewardModal.classList.add("hidden");
   defeatModal.classList.add("hidden");
   barkBox.classList.add("hidden");
+  setupCycle();
 
-  activePickups = new Map(INITIAL_PICKUPS.map(it => [it.id, { ...it }]));
+  activePickups = new Map(PICKUPS.map(p => [p.id, { ...p }]));
   buildPickups();
 
-  player = createActor({ id: "astrid", role: "player", stripSet: STRIPS.survivor, col: 0, row: 1, label: "Astrid (You)", height: 2.7, hp: playerHp });
-  marta  = createActor({ id: "marta",  role: "villager", stripSet: STRIPS.villager, col: 1, row: 0, label: "Märta", height: 2.45, hp: 2 });
+  player = createActor({ id: "astrid", role: "player", stripSet: STRIPS.survivor, nodeId: "start", label: "Astrid", height: 2.7, badgeMode: "detect" });
+  player.onArriveNode = onPlayerArrive;
+  lastZone = "Car Park";
+  marta = createActor({ id: "marta", role: "villager", stripSet: STRIPS.villager, nodeId: "prN", label: "Märta", height: 2.45 });
 
-  const compMaxStam = getCompanionMaxStamina();
   for (let i = 0; i < partySize; i++) {
     const sp = COMPANION_SPECS[i];
-    const c = createActor({
-      id: "comp-" + i, role: "companion", stripSet: STRIPS.survivor,
-      col: 0, row: sp.startRow, label: sp.name, tint: sp.tint, height: 2.55,
-      showStamina: true, maxStamina: compMaxStam,
-    });
+    const startNode = i % 2 === 0 ? "cpSW" : "cpNW";
+    const c = createActor({ id: "comp-" + i, role: "companion", stripSet: STRIPS.survivor, nodeId: startNode, label: sp.name, tint: sp.tint, height: 2.55, badgeMode: "stamina", maxStamina: 5 });
+    c.thinkTimer = 1.2 + i * 0.5;
+    c.updateBadge();
     companions.push(c);
   }
 
-  const g1 = createActor({ id: "guard-1", role: "guard", stripSet: STRIPS.guard, col: 3, row: 1, label: "Militia Guard", height: 2.7, hp: 2 });
-  g1.patrol = [[3, 1], [3, 2], [4, 2], [5, 2], [5, 1], [4, 0], [3, 0]];
-  g1.patrolIdx = 0; g1.viewRange = 7.6; g1.halfAngle = 0.44; g1.viewAngle = Math.PI; g1.state = "patrol"; g1.cone = createViewCone();
-
-  const g2 = createActor({ id: "guard-2", role: "guard", stripSet: STRIPS.guard, col: 7, row: 1, label: "Dock Guard", height: 2.7, hp: 2 });
-  g2.patrol = [[7, 1], [7, 0], [6, 0], [6, 1], [6, 2], [7, 2]];
-  g2.patrolIdx = 0; g2.viewRange = 7.8; g2.halfAngle = 0.46; g2.viewAngle = Math.PI; g2.state = "patrol"; g2.cone = createViewCone();
-  guards.push(g1, g2);
-
+  for (const spec of GUARD_SPECS) {
+    const g = createActor({ id: spec.id, role: "guard", stripSet: STRIPS.guard, nodeId: spec.start, label: spec.label, height: 2.7, hp: 2 });
+    g.route = spec.route; g.routeIdx = 0; g.viewRange = 8.2; g.halfAngle = 0.46; g.viewAngle = 0; g.state = "patrol";
+    g.speed = 2.3; g.wait = 0.8; g.investigate = null; g.phase = Math.random() * 6;
+    g.cone = createViewCone();
+    guards.push(g);
+  }
   applyTacticalVisibility();
-  renderCardBar();
-  refreshNodeHighlights();
-  showBanner("Run " + saveState.run + " · Turn 1 · ⚡ " + stamina + "/" + getMaxStamina(), 1450);
-  setHint("Turn 1 · Drag a card onto a gold node · Rest to recharge Stamina");
+  camTarget.x = player.x + 4; camTarget.z = player.z;
+  userPanned = false;
+  renderHand();
+  syncHud();
+  refreshHighlights();
+  showBanner("Lindqvists Matmarknad · Run " + saveState.run, 1800);
+  setHint("Drag a card onto a gold node · stamina refills in real time");
 }
-
 function applyTacticalVisibility() {
-  const all = [player, marta, ...companions, ...guards].filter(Boolean);
-  for (const a of all) {
+  for (const a of [player, marta, ...companions, ...guards].filter(Boolean)) {
     a.spriteMesh.visible = !tacticalMode;
     a.iconMesh.visible = tacticalMode;
   }
 }
 
-// =========================================================================
-// Raycasting, Drag-and-Drop Cards & Tap Fallback
-// =========================================================================
+
+// ---------------------------------------------------------------------------
+// Picking
+// ---------------------------------------------------------------------------
 const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
-
-function pickNodeAtClient(cx, cy) {
+function clientToGround(cx, cy) {
   const rect = canvasEl.getBoundingClientRect();
-  if (cx < rect.left || cx > rect.right || cy < rect.top || cy > rect.bottom) return null;
   ndc.x = ((cx - rect.left) / rect.width) * 2 - 1;
   ndc.y = -((cy - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(ndc, camera);
-  const fills = [...nodeMeshes.values()].map(m => m.fill);
-  const hits = raycaster.intersectObjects(fills, false);
-  if (hits.length) return hits[0].object.userData.node;
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const pt = new THREE.Vector3();
-  if (raycaster.ray.intersectPlane(plane, pt)) {
-    let best = null, bestD = 2.6;
-    for (const n of NODES) {
-      if (n.blocked) continue;
-      const d = Math.hypot(n.x - pt.x, n.z - pt.z);
-      if (d < bestD) { bestD = d; best = n; }
-    }
-    return best;
+  if (!raycaster.ray.intersectPlane(plane, pt)) return null;
+  return pt;
+}
+function pickNodeAtClient(cx, cy) {
+  const rect = canvasEl.getBoundingClientRect();
+  if (cx < rect.left || cx > rect.right || cy < rect.top || cy > rect.bottom) return null;
+  const pt = clientToGround(cx, cy);
+  if (!pt) return null;
+  let best = null, bestD = 1.9;
+  for (const n of NODE_LIST) {
+    const d = Math.hypot(n.x - pt.x, n.z - pt.z);
+    if (d < bestD) { bestD = d; best = n; }
   }
-  return null;
+  return best;
+}
+function worldToClient(x, y, z) {
+  const v = new THREE.Vector3(x, y, z).project(camera);
+  const rect = canvasEl.getBoundingClientRect();
+  return { x: rect.left + (v.x + 1) / 2 * rect.width, y: rect.top + (1 - v.y) / 2 * rect.height };
 }
 
-function startCardDrag(ev, cardId, btnEl) {
+// Resolve a drop: returns {nodeId, guardId} or null
+function resolveDrop(cardId, cx, cy) {
+  const n = pickNodeAtClient(cx, cy);
+  if (!n) return null;
+  const card = CARD_DEFS[cardId];
+  if (card.target === "guard") {
+    const g = guards.find(g => g.alive && (g.nodeId === n.id || Math.hypot(g.x - n.x, g.z - n.z) < 1.5));
+    return g ? { nodeId: g.nodeId, guardId: g.id } : { nodeId: n.id };
+  }
+  return { nodeId: n.id };
+}
+
+function flyCardTo(def, fromX, fromY, target) {
+  const el = document.createElement("div");
+  el.className = "pcard fly-card";
+  el.style.width = "84px"; el.style.height = "116px";
+  el.innerHTML = cardHtml(def, true);
+  flyLayer.appendChild(el);
+  const to = target ? worldToClient(target.x, 0.5, target.z) : { x: fromX, y: fromY - 80 };
+  const t0 = performance.now();
+  const dur = 380;
+  function step(now) {
+    const k = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - k, 3);
+    const x = fromX + (to.x - fromX) * e;
+    const y = fromY + (to.y - fromY) * e;
+    el.style.transform = "translate(" + (x - 42) + "px, " + (y - 58) + "px) scale(" + (1 - 0.6 * e) + ") rotate(" + (e * 25) + "deg)";
+    el.style.opacity = String(1 - e * 0.9);
+    if (k < 1) requestAnimationFrame(step); else el.remove();
+  }
+  requestAnimationFrame(step);
+}
+
+// ---------------------------------------------------------------------------
+// Card pointer interactions: touch lifts, drag out onto node, tap-then-tap
+// ---------------------------------------------------------------------------
+let cardDrag = null;
+function onCardPointerDown(e, slot, el) {
+  if (gameOver) return;
+  e.preventDefault();
+  const cardId = handSlots[slot];
+  cardDrag = { slot, cardId, el, startX: e.clientX, startY: e.clientY, moved: false, pointerId: e.pointerId };
+  selectedSlot = slot;
+  activeCardId = cardId;
+  renderHand();
+  refreshHighlights();
   const def = CARD_DEFS[cardId];
-  dragState = { cardId, btnEl, startX: ev.clientX, startY: ev.clientY, moved: false };
-  ghostCost.textContent = def.cost;
-  ghostName.textContent = def.name;
-  ghostMeta.textContent = def.meta;
-  dragGhost.className = "drag-ghost" + (def.cls ? " " + def.cls : "");
-  dragGhost.style.left = ev.clientX + "px";
-  dragGhost.style.top = ev.clientY + "px";
-  btnEl.classList.add("dragging");
+  if (def.cost > stamina) setHint(def.name + " needs " + def.cost + " ⚡ — wait for stamina");
 }
-
-window.addEventListener("pointermove", (ev) => {
-  if (!dragState) return;
-  if (Math.hypot(ev.clientX - dragState.startX, ev.clientY - dragState.startY) > 10) {
-    dragState.moved = true;
-    dragGhost.classList.remove("hidden");
+window.addEventListener("pointermove", (e) => {
+  if (!cardDrag) return;
+  const d = Math.hypot(e.clientX - cardDrag.startX, e.clientY - cardDrag.startY);
+  if (d > 12) cardDrag.moved = true;
+  if (cardDrag.moved) {
+    const def = CARD_DEFS[cardDrag.cardId];
+    dragGhost.className = "pcard ghost";
+    dragGhost.style.width = "84px"; dragGhost.style.height = "116px";
+    if (!dragGhost.dataset.card || dragGhost.dataset.card !== cardDrag.cardId) {
+      dragGhost.innerHTML = cardHtml(def, def.cost <= stamina);
+      dragGhost.dataset.card = cardDrag.cardId;
+    }
+    dragGhost.style.left = e.clientX + "px";
+    dragGhost.style.top = e.clientY + "px";
+    cardDrag.el.classList.add("dragging");
+    const n = pickNodeAtClient(e.clientX, e.clientY);
+    hoveredNodeId = n ? n.id : null;
+    refreshHighlights();
   }
-  dragGhost.style.left = ev.clientX + "px";
-  dragGhost.style.top = ev.clientY + "px";
-  hoveredNode = pickNodeAtClient(ev.clientX, ev.clientY);
-  refreshNodeHighlights();
 });
-
-window.addEventListener("pointerup", (ev) => {
-  if (!dragState) return;
-  const ds = dragState;
-  dragState = null;
+window.addEventListener("pointerup", (e) => {
+  if (!cardDrag) return;
+  const cd = cardDrag;
+  cardDrag = null;
   dragGhost.classList.add("hidden");
-  ds.btnEl.classList.remove("dragging");
-  const target = pickNodeAtClient(ev.clientX, ev.clientY);
-  hoveredNode = null;
-  if (ds.moved && target) {
-    playCardOnNode(ds.cardId, target);
-  } else if (!ds.moved) {
-    const def = CARD_DEFS[ds.cardId];
-    if (def && (def.kind === "hunker" || def.kind === "heal" || def.kind === "rest")) {
-      playCardOnNode(ds.cardId, getNode(player.col, player.row));
+  dragGhost.dataset.card = "";
+  cd.el.classList.remove("dragging");
+  hoveredNodeId = null;
+  const def = CARD_DEFS[cd.cardId];
+  if (cd.moved) {
+    const drop = resolveDrop(cd.cardId, e.clientX, e.clientY);
+    let ok = false;
+    if (drop) ok = playSlot(cd.slot, drop.nodeId, drop.guardId || null);
+    if (ok) {
+      const tn = NODE_BY_ID.get(drop.nodeId);
+      flyCardTo(def, e.clientX, e.clientY, tn);
+    } else {
+      selectedSlot = -1; activeCardId = null;
+      if (drop) setHint(def.name + " can't go there" + (def.cost > stamina ? " (not enough stamina)" : ""));
+    }
+  } else {
+    // tap: select; self cards play immediately on second tap or if self
+    if (def.target === "self") {
+      const ok = playSlot(cd.slot, player.nodeId);
+      if (ok) flyCardTo(def, e.clientX, e.clientY, player);
+      else { selectedSlot = cd.slot; }
+    } else {
+      setHint(def.name + " selected · tap a gold node");
     }
   }
-  refreshNodeHighlights();
+  renderHand();
+  refreshHighlights();
+});
+window.addEventListener("pointercancel", () => {
+  if (!cardDrag) return;
+  cardDrag.el.classList.remove("dragging");
+  cardDrag = null;
+  dragGhost.classList.add("hidden");
 });
 
-// Tap-to-play fallback + horizontal camera pan on canvas
-let panDrag = null;
+// ---------------------------------------------------------------------------
+// Camera: follow, drag pan, pinch zoom, zoom buttons, minimap
+// ---------------------------------------------------------------------------
+const camTarget = { x: -32, z: 3 };
+let zoom = 1.0;          // 1 = normal play zoom
+let userPanned = false;
+let overviewMode = false;
+const CAM_DIR = new THREE.Vector3(0, 15.2, 11.2).normalize(); // ~54° down
+const BASE_DIST = 19.5;
+
+function clampTarget() {
+  camTarget.x = Math.max(-40, Math.min(56, camTarget.x));
+  camTarget.z = Math.max(-18, Math.min(21, camTarget.z));
+}
+function setZoom(z) { zoom = Math.max(0.55, Math.min(3.2, z)); overviewMode = false; }
+
+const pointers = new Map();
+let panInfo = null;
+let pinchInfo = null;
 canvasEl.addEventListener("pointerdown", (e) => {
-  panDrag = { x: e.clientX, startPan: panOffsetX, moved: false };
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    pinchInfo = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom };
+    panInfo = null;
+    return;
+  }
+  panInfo = { x: e.clientX, y: e.clientY, tx: camTarget.x, tz: camTarget.z, moved: false };
 });
 canvasEl.addEventListener("pointermove", (e) => {
-  if (!panDrag) return;
-  const dx = e.clientX - panDrag.x;
-  if (Math.abs(dx) > 8) panDrag.moved = true;
-  if (panDrag.moved) panOffsetX = Math.max(-22, Math.min(22, panDrag.startPan - dx * 0.045));
-});
-canvasEl.addEventListener("pointerup", (e) => {
-  if (!panDrag) return;
-  const wasMove = panDrag.moved;
-  panDrag = null;
-  if (!wasMove && !dragState) {
-    const node = pickNodeAtClient(e.clientX, e.clientY);
-    if (node) playCardOnNode(selectedCardId, node);
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinchInfo && pointers.size >= 2) {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    setZoom(pinchInfo.zoom * (pinchInfo.d / Math.max(1, d)));
+    return;
+  }
+  if (!panInfo || cardDrag) return;
+  const dx = e.clientX - panInfo.x, dy = e.clientY - panInfo.y;
+  if (Math.hypot(dx, dy) > 8) panInfo.moved = true;
+  if (panInfo.moved) {
+    const rect = canvasEl.getBoundingClientRect();
+    const worldPerPx = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camDist()) / rect.height;
+    camTarget.x = panInfo.tx - dx * worldPerPx;
+    camTarget.z = panInfo.tz - dy * worldPerPx / 0.82;
+    userPanned = true;
+    clampTarget();
   }
 });
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinchInfo = null;
+  if (!panInfo) return;
+  const wasMove = panInfo.moved;
+  panInfo = null;
+  if (!wasMove && !cardDrag && selectedSlot >= 0) {
+    const cardId = handSlots[selectedSlot];
+    const drop = resolveDrop(cardId, e.clientX, e.clientY);
+    if (drop) {
+      const def = CARD_DEFS[cardId];
+      const ok = playSlot(selectedSlot, drop.nodeId, drop.guardId || null);
+      if (ok) flyCardTo(def, e.clientX, e.clientY, NODE_BY_ID.get(drop.nodeId));
+      else setHint(def.name + " can't go there" + (def.cost > stamina ? " (not enough stamina)" : ""));
+      renderHand();
+    }
+  }
+}
+canvasEl.addEventListener("pointerup", endPointer);
+canvasEl.addEventListener("pointercancel", (e) => { pointers.delete(e.pointerId); panInfo = null; pinchInfo = null; });
+canvasEl.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(zoom * (e.deltaY > 0 ? 1.1 : 0.9)); }, { passive: false });
 
+document.getElementById("btn-zoom-in").addEventListener("click", () => setZoom(zoom / 1.25));
+document.getElementById("btn-zoom-out").addEventListener("click", () => setZoom(zoom * 1.25));
+document.getElementById("btn-zoom-fit").addEventListener("click", () => {
+  overviewMode = !overviewMode;
+  if (overviewMode) { camTarget.x = 7; camTarget.z = 1; userPanned = true; }
+  else { userPanned = false; zoom = 1; }
+});
+
+function camDist() {
+  if (overviewMode) {
+    // fit whole map (~100 x 44)
+    const aspect = camera.aspect || 1;
+    const needW = 104 / aspect;
+    const span = Math.max(needW, 50);
+    return span / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.05;
+  }
+  return BASE_DIST * zoom * (camera.aspect < 1 ? 1.15 : 1);
+}
+
+// Minimap
+const mini = document.getElementById("minimap");
+const mctx = mini.getContext("2d");
+const MM = { x0: -42, x1: 57, z0: -20, z1: 23 };
+function mmX(x) { return ((x - MM.x0) / (MM.x1 - MM.x0)) * mini.width; }
+function mmY(z) { return ((z - MM.z0) / (MM.z1 - MM.z0)) * mini.height; }
+function drawMinimap() {
+  const W = mini.width, H = mini.height;
+  mctx.clearRect(0, 0, W, H);
+  mctx.fillStyle = "#efe3c8"; mctx.fillRect(0, 0, W, H);
+  // zones
+  mctx.fillStyle = "rgba(150, 135, 110, 0.35)";
+  mctx.fillRect(mmX(-42), mmY(-19.5), mmX(-18.3) - mmX(-42), mmY(22.5) - mmY(-19.5));
+  mctx.fillStyle = "rgba(214, 196, 150, 0.55)";
+  mctx.fillRect(mmX(-18.3), mmY(-17), mmX(39.4) - mmX(-18.3), mmY(20.2) - mmY(-17));
+  mctx.fillStyle = "rgba(170, 155, 130, 0.35)";
+  mctx.fillRect(mmX(39.4), mmY(-19.5), mmX(58) - mmX(39.4), mmY(22.5) - mmY(-19.5));
+  // blockers
+  for (const b of BLOCKERS) {
+    mctx.fillStyle = b[5] === "shelf" ? "#6f8262" : b[5] === "wall" ? "#8e3d32" : b[5] === "car" ? "#5f7f7d" : b[5] === "checkout" ? "#9a7448" : "#888";
+    mctx.fillRect(mmX(b[1]), mmY(b[3]), Math.max(2, mmX(b[2]) - mmX(b[1])), Math.max(2, mmY(b[4]) - mmY(b[3])));
+  }
+  // edges
+  mctx.lineWidth = 1.4;
+  for (const e of EDGE_LIST) {
+    mctx.strokeStyle = e.type === "normal" ? "rgba(59, 39, 24, 0.7)" : e.type === "vault" ? "#b5532a" : e.type === "squeeze" ? "#2f6b45" : "#7a4a1a";
+    mctx.setLineDash(e.type === "normal" ? [] : [3, 2]);
+    mctx.beginPath(); mctx.moveTo(mmX(e.na.x), mmY(e.na.z)); mctx.lineTo(mmX(e.nb.x), mmY(e.nb.z)); mctx.stroke();
+  }
+  mctx.setLineDash([]);
+  for (const n of NODE_LIST) {
+    mctx.beginPath(); mctx.arc(mmX(n.x), mmY(n.z), n.isExit ? 4 : 2.6, 0, Math.PI * 2);
+    mctx.fillStyle = n.isExit ? "#2f8a57" : "#fbf3df"; mctx.fill();
+    mctx.strokeStyle = "#2b2118"; mctx.lineWidth = 1; mctx.stroke();
+  }
+  for (const item of activePickups.values()) {
+    const n = NODE_BY_ID.get(item.node);
+    mctx.fillStyle = "#d99226"; mctx.fillRect(mmX(n.x) - 2, mmY(n.z) - 2, 4, 4);
+  }
+  for (const g of guards) {
+    if (!g.alive || !g.seen) continue;
+    mctx.beginPath(); mctx.arc(mmX(g.x), mmY(g.z), 4, 0, Math.PI * 2);
+    mctx.fillStyle = "#c0392b"; mctx.fill();
+  }
+  for (const c of companions) {
+    mctx.beginPath(); mctx.arc(mmX(c.x), mmY(c.z), 3.4, 0, Math.PI * 2);
+    mctx.fillStyle = "#3f7f9f"; mctx.fill();
+  }
+  if (player) {
+    mctx.beginPath(); mctx.arc(mmX(player.x), mmY(player.z), 4.6, 0, Math.PI * 2);
+    mctx.fillStyle = "#2e6b62"; mctx.fill();
+    mctx.strokeStyle = "#fff"; mctx.lineWidth = 1.5; mctx.stroke();
+  }
+  // camera view rectangle (approx)
+  const rect = canvasEl.getBoundingClientRect();
+  const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camDist();
+  const halfW = halfH * (rect.width / Math.max(1, rect.height));
+  mctx.strokeStyle = "rgba(43, 33, 24, 0.55)"; mctx.lineWidth = 1.5;
+  mctx.strokeRect(mmX(camTarget.x - halfW), mmY(camTarget.z - halfH * 1.2), mmX(camTarget.x + halfW) - mmX(camTarget.x - halfW), mmY(camTarget.z + halfH * 1.2) - mmY(camTarget.z - halfH * 1.2));
+}
+mini.addEventListener("pointerdown", (e) => {
+  const r = mini.getBoundingClientRect();
+  const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  camTarget.x = MM.x0 + fx * (MM.x1 - MM.x0);
+  camTarget.z = MM.z0 + fy * (MM.z1 - MM.z0);
+  userPanned = true;
+  overviewMode = false;
+  clampTarget();
+});
+
+// ---------------------------------------------------------------------------
 // Controls
+// ---------------------------------------------------------------------------
 document.querySelectorAll(".seg-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     partySize = Number(btn.dataset.party);
@@ -1625,6 +2245,14 @@ document.getElementById("btn-tactical").addEventListener("click", (e) => {
   e.currentTarget.setAttribute("aria-pressed", String(tacticalMode));
   applyTacticalVisibility();
 });
+function setPaused(p) {
+  paused = p;
+  pauseBtn.classList.toggle("active", paused);
+  pauseBtn.textContent = paused ? "▶ Play" : "❚❚ Pause";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseOverlay.classList.toggle("hidden", !paused);
+}
+pauseBtn.addEventListener("click", () => setPaused(!paused));
 document.getElementById("btn-reset").addEventListener("click", () => initRun());
 document.getElementById("btn-retry").addEventListener("click", () => initRun());
 document.getElementById("btn-skip-reward").addEventListener("click", () => {
@@ -1633,17 +2261,16 @@ document.getElementById("btn-skip-reward").addEventListener("click", () => {
   initRun();
 });
 document.getElementById("btn-wipe-run").addEventListener("click", () => {
-  saveState = { run: 1, unlocked: [], maxStaminaBonus: 0, regenBonus: 0, maxHpBonus: 0 };
+  saveState = { run: 1, deck: STARTER_DECK.slice(), maxStaminaBonus: 0, maxHpBonus: 0 };
   saveProgress();
   rewardModal.classList.add("hidden");
   initRun();
 });
 document.getElementById("bark-close").addEventListener("click", () => barkBox.classList.add("hidden"));
-endTurnBtn.addEventListener("click", () => runEndTurn());
 
-// =========================================================================
-// Resize & Animation Loop (~54° Top-Down Tactical Camera!)
-// =========================================================================
+// ---------------------------------------------------------------------------
+// Resize & loop
+// ---------------------------------------------------------------------------
 function resize() {
   const w = Math.max(1, viewportEl.clientWidth);
   const h = Math.max(1, viewportEl.clientHeight);
@@ -1651,89 +2278,109 @@ function resize() {
   camera.aspect = w / h;
   camera.fov = w < h ? 41 : 34;
   camera.updateProjectionMatrix();
+  handDirty = true;
 }
 new ResizeObserver(resize).observe(viewportEl);
 resize();
 
-let camX = -17.0, clockPrev = performance.now(), elapsed = 0;
+let clockPrev = performance.now(), elapsed = 0, hudTimer = 0, miniTimer = 0;
+const camPos = new THREE.Vector3();
 
 function animate(now) {
   requestAnimationFrame(animate);
-  const dt = Math.min(0.05, (now - clockPrev) / 1000);
+  const rawDt = Math.min(0.05, (now - clockPrev) / 1000);
   clockPrev = now;
-  elapsed += dt;
+  const dt = paused || gameOver ? 0 : rawDt;
+  elapsed += rawDt;
+  elapsedRun += dt;
+
+  if (player) {
+    if (player.moving || player.path.length) {
+      const done = advanceAlongPath(player, dt);
+      if (done) {
+        player.moving = false;
+        if (elapsedRun >= player.hunkeredUntil) setActorAnim(player, "idle_e");
+      }
+    } else if (elapsedRun >= player.hunkeredUntil && player.animKey === "crouch_e") {
+      setActorAnim(player, "idle_e");
+    }
+    updatePlayerStamina(dt);
+    tryQueued();
+    updateCompanions(dt);
+    updateGuards(dt);
+    updateDetection(dt);
+
+    if (!userPanned && !overviewMode) {
+      const lead = camera.aspect < 1 ? 1.5 : 3.0;
+      camTarget.x += (player.x + lead - camTarget.x) * Math.min(1, rawDt * 2.2);
+      camTarget.z += (player.z - 0.5 - camTarget.z) * Math.min(1, rawDt * 2.2);
+    }
+  }
 
   const all = [player, marta, ...companions, ...guards].filter(Boolean);
-  for (const a of all) {
-    if (!a.alive) continue;
-    if (a.moving) {
-      const dx = a.targetX - a.x, dz = a.targetZ - a.z;
-      const d = Math.hypot(dx, dz);
-      if (d <= a.speed * dt + 0.05) {
-        a.x = a.targetX; a.z = a.targetZ; a.moving = false;
-        if (a.role === "guard") setActorAnim(a, a.state === "alarmed" ? "alarmed_e" : "idle_e");
-        else if (!a.hunkered) setActorAnim(a, "idle_e");
-      } else {
-        a.x += (dx / d) * a.speed * dt;
-        a.z += (dz / d) * a.speed * dt;
-      }
-      a.group.position.set(a.x, 0, a.z);
-    }
-    stepActorAnim(a, dt, a.moving ? 8 : 4);
-  }
+  for (const a of all) stepActorAnim(a, dt, a.moving ? 8 : 4);
 
   for (const g of guards) {
     if (!g.alive) continue;
     updateViewCone(g.cone, g.x, g.z, g.viewAngle, g.viewRange, g.halfAngle, g.state);
   }
-
-  for (const sp of pickupSprites.values()) {
-    sp.position.y = 1.0 + 0.14 * Math.sin(elapsed * 3.2 + sp.position.x);
-  }
+  for (const sp of pickupSprites.values()) sp.position.y = 1.0 + 0.14 * Math.sin(elapsed * 3.2 + sp.position.x);
 
   for (let i = popups.length - 1; i >= 0; i--) {
     const p = popups[i];
-    p.age += dt;
-    p.sprite.position.y += dt * 0.72;
+    p.age += rawDt;
+    p.sprite.position.y += rawDt * 0.72;
     p.sprite.material.opacity = Math.max(0, 1 - p.age / p.dur);
-    if (p.age >= p.dur) {
-      scene.remove(p.sprite); p.tex.dispose(); popups.splice(i, 1);
-    }
+    if (p.age >= p.dur) { scene.remove(p.sprite); p.tex.dispose(); popups.splice(i, 1); }
   }
 
-  // ~54° top-down wargame camera (80° in Tactical View), left -> right progression
-  const leadX = camera.aspect < 1 ? 3.2 : 5.5;
-  const targetCamX = Math.max(-21.0, Math.min(18.5, (player ? player.x + leadX : -20) + panOffsetX));
-  camX += (targetCamX - camX) * Math.min(1, dt * 4.5);
-  if (tacticalMode) {
-    camera.position.set(camX, 27.5, 4.8);
-    camera.lookAt(camX, 0, 1.4);
-  } else {
-    camera.position.set(camX, 15.2, 12.6);
-    camera.lookAt(camX, 0.2, 1.4);
-  }
+  const dist = camDist();
+  const dir = tacticalMode ? new THREE.Vector3(0, 1, 0.18).normalize() : CAM_DIR;
+  const desired = new THREE.Vector3(camTarget.x, 0, camTarget.z).addScaledVector(dir, dist);
+  camPos.lerp(desired, Math.min(1, rawDt * 6));
+  camera.position.copy(camPos);
+  camera.lookAt(camTarget.x, 0.2, camTarget.z);
+  sunLight.target.position.set(camTarget.x, 0, camTarget.z);
 
-  refreshNodeHighlights(elapsed);
+  hudTimer += rawDt;
+  if (hudTimer > 0.1) {
+    hudTimer = 0;
+    syncHud();
+    if (affordMask() !== lastAffordMask && !cardDrag) renderHand();
+  }
+  if (handDirty) renderHand();
+  miniTimer += rawDt;
+  if (miniTimer > 0.15) { miniTimer = 0; drawMinimap(); }
+
+  refreshHighlights(elapsed);
   renderer.render(scene, camera);
 }
 
-// Debug hook for automated testing
+buildWorld();
+buildNodes();
+buildEdges();
+
 window.__solstormDebug = {
   getState: () => ({
-    run: saveState.run,
-    handCount: getFixedHandIds().length,
-    turnNumber,
-    stamina,
-    maxStamina: getMaxStamina(),
-    hp: playerHp,
-    col: player?.col,
-    row: player?.row,
-    companions: companions.map(c => ({ name: c.label, stamina: c.stamina, max: c.maxStamina })),
-    phase,
+    run: saveState.run, deckLen: saveState.deck.length, hand: handSlots.slice(), next: cycle[0],
+    stamina: Math.round(stamina * 100) / 100, maxStamina: getMaxStamina(), hp: playerHp,
+    node: player?.nodeId, moving: player?.moving, queued: queued ? queued.cardId : null,
+    detect: player ? Math.round(player.detect * 100) / 100 : 0,
+    companions: companions.map(c => ({ name: c.label, node: c.nodeId, stamina: Math.round(c.stamina * 10) / 10, moving: c.moving, path: c.path.length, think: Math.round(c.thinkTimer * 10) / 10 })),
+    guards: guards.map(g => ({ id: g.id, node: g.nodeId, alive: g.alive })),
+    paused, gameOver, nodes: NODE_LIST.length, edges: EDGE_LIST.length,
+    rewardOpen: !rewardModal.classList.contains("hidden"),
   }),
-  playCardById: (id, col, row) => playCardOnNode(id, getNode(col, row)),
+  graph: () => ({ nodes: NODE_LIST.map(n => n.id), edges: EDGE_LIST.map(e => [e.a, e.b, e.type]) }),
+  path: (a, b) => shortestPath(a, b).map(s => s.to),
+  giveStamina: () => { stamina = getMaxStamina(); },
+  play: (slot, targetId) => playSlot(slot, targetId),
+  setOverview: (on) => { overviewMode = on; if (on) { camTarget.x = 7; camTarget.z = 1; userPanned = true; } },
+  setZoom,
   reachExitForTest: () => openRewardScreen(),
+  teleport: (id) => { const n = NODE_BY_ID.get(id); player.nodeId = id; player.x = n.x; player.z = n.z; player.path = []; player.group.position.set(n.x, 0, n.z); },
 };
 
 initRun();
+camPos.set(camTarget.x, 15, camTarget.z + 11);
 requestAnimationFrame(animate);
