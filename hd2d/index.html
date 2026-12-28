@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <title>Solstorm — HD-2D Base &amp; Survival Prototype</title>
-    <script type="module" crossorigin src="./assets/index-6ZrxNvdA.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DaGnLDNQ.css">
+    <script type="module" crossorigin src="./assets/index-HRh4vsxo.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-u8-jlhEL.css">
   </head>
   <body>
     <div id="app">
@@ -19,6 +19,16 @@
             <span class="brand-dot"></span>
             <span class="brand-title">SOLSTORM</span>
             <span id="day-badge" class="brand-sub">Dag 1</span>
+          </div>
+          <div id="base-flipper" class="base-flipper" role="group" aria-label="Byt bas">
+            <button id="btn-base-prev" class="base-flip-arrow" type="button" title="Föregående bas" aria-label="Föregående bas">◀</button>
+            <button id="btn-base-picker" class="base-pill" type="button" aria-haspopup="dialog" aria-expanded="false">
+              <span id="base-ico" class="ico">🏡</span>
+              <span id="base-idx" class="base-idx">1/9</span>
+              <span id="base-name" class="base-name">Mjölkgård vid skog</span>
+              <span class="base-caret">▾</span>
+            </button>
+            <button id="btn-base-next" class="base-flip-arrow" type="button" title="Nästa bas" aria-label="Nästa bas">▶</button>
           </div>
           <button id="btn-sheet" class="pill-btn sheet-trigger" type="button">
             <span class="ico">📋</span><span class="lbl">Karaktärer</span>
@@ -45,6 +55,20 @@
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
       <div id="hint" class="hint-pill">Tap floor to walk · Tap counter/stove to prepare meal · Drag to pan</div>
       <button id="btn-action" class="action-fab hidden" type="button"></button>
+
+      <!-- Mobile-friendly 9-Base Switcher Modal -->
+      <div id="base-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Välj bas (9 baser)">
+        <div class="sheet-card base-modal-card">
+          <div class="sheet-header">
+            <div class="base-modal-title">
+              <span>🗺️</span>
+              <span>Välj bas · 9 Solstorm-baser</span>
+            </div>
+            <button id="base-modal-close" class="sheet-close" type="button" aria-label="Stäng">✕</button>
+          </div>
+          <div id="base-modal-body" class="sheet-body base-modal-body"></div>
+        </div>
+      </div>
 
       <!-- Mobile-friendly Character Sheet & Base Progression Drawer -->
       <div id="sheet-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Karaktärer & Bas">
