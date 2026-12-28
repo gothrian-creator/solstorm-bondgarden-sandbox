@@ -213,7 +213,108 @@ const NODE_KIND = {
   dk1: "half", dkN: "full", dkS: "loot",
   yd1: "half", ydN: "hide", ydS: "loot", ydN2: "trap", ydS2: "half", yd2: "alarm",
 };
+
+// ===== v6.1 layout: organic, winding node placement fitted to the props =====
+const LAYOUT_V61 = {
+  // Car park: weave around the parked cars
+  start: [-36.3, 3.4], cpNW: [-36.6, -6.4], cpSW: [-35.7, 11.4],
+  cpN: [-30.9, -5.4], cpC: [-31.3, 3.4], cpS: [-30.3, 10.4],
+  back1: [-32.6, -13.2], back2: [-26.3, -14.6], back3: [-20.6, -13.1],
+  cpNE: [-23.9, -6.6], cpE: [-24.9, 3.6], cpSE: [-23.7, 10.9],
+  corral: [-30.1, 16.3], gate: [-20.7, 3.1],
+  // Entrance / vestibule
+  ent: [-17.0, 3.3], vest: [-14.3, 3.6], vestN: [-14.4, -3.4],
+  // Produce
+  prW: [-10.9, 3.3], prN: [-10.2, -3.4], prS: [-10.8, 8.9],
+  prC: [-8.3, 1.7], prN2: [-6.9, -4.3], prS2: [-6.3, 8.2], prE: [-3.3, 3.5],
+  // Aisles (wavy)
+  n0: [-0.6, -6.6], n1: [4.6, -5.4], n2: [9.3, -6.7], n3: [14.7, -5.3], n4: [19.6, -6.5],
+  m0: [-0.3, 0.6], m1: [4.7, 1.9], m2: [9.7, 0.4], m3: [14.2, 1.9], m4: [19.7, 0.6],
+  s0: [-0.7, 8.0], s1: [4.3, 9.3], s2: [9.8, 7.8], s3: [14.7, 9.2], s4: [19.3, 8.0],
+  // Back corridor
+  b0: [-3.7, -14.3], b1: [4.2, -13.3], b2: [9.8, -14.6], b3: [14.2, -13.3], b4: [19.8, -14.6], b5: [26.3, -13.6],
+  // Checkouts
+  ckN: [23.6, -4.0], ckM: [23.6, 0.2], ckS: [24.9, 8.0], ckE: [27.6, 1.9],
+  // Staff room
+  stHall: [19.2, 13.3], st1: [23.6, 16.1], st2: [28.0, 15.0], stDead: [28.3, 18.7],
+  // Stockroom
+  skW: [31.7, 2.3], skN: [32.6, -5.3], skC: [35.6, 0.9], skN2: [36.8, -7.7], skS: [35.3, 6.1],
+  // Dock
+  dk1: [41.7, 0.4], dk2: [46.7, 1.6], dkN: [45.9, -6.2], dkS: [45.6, 7.0],
+  // Cold room
+  cr1: [33.1, -12.3], cr2: [37.3, -13.4],
+  // Back yard
+  yd1: [53.4, 1.3], ydN: [57.3, -7.3], ydS: [56.2, 7.2],
+  yd2: [62.1, 0.6], ydN2: [63.1, -7.2], ydS2: [62.2, 6.3],
+  exit: [67.6, 1.4],
+};
+for (const [id, p] of Object.entries(LAYOUT_V61)) { if (NODES[id]) { NODES[id][0] = p[0]; NODES[id][1] = p[1]; } }
+
+// Extra props that give cover, placed beside the node that uses them.
+// kind: low (half cover, can be shot over) | tall (full cover, blocks sight)
+const EXTRA_PROPS = [
+  // car park
+  { id: "palCpC", kind: "low", type: "pallet", x: -31.3, z: 1.7 },
+  { id: "palCpS", kind: "low", type: "pallet", x: -30.3, z: 12.1 },
+  { id: "crateNE", kind: "tall", type: "crates", x: -22.4, z: -8.3 },
+  { id: "bushNW", kind: "tall", type: "bush", x: -37.9, z: -8.0 },
+  // entrance / produce
+  { id: "palVest", kind: "low", type: "pallet", x: -15.9, z: 4.6 },
+  { id: "palPrN", kind: "low", type: "pallet", x: -8.4, z: -3.7 },
+  { id: "binB0", kind: "tall", type: "bin", x: -4.6, z: -15.7 },
+  // aisles: low pallet stacks at the shelf ends, tall shelf-end displays
+  { id: "palN1", kind: "low", type: "pallet", x: 4.6, z: -4.0 },
+  { id: "palN3", kind: "low", type: "pallet", x: 14.7, z: -3.9 },
+  { id: "palM3", kind: "low", type: "pallet", x: 14.2, z: 3.3 },
+  { id: "palS3", kind: "low", type: "pallet", x: 14.7, z: 7.8 },
+  { id: "dispS2", kind: "tall", type: "display", x: 9.8, z: 6.5 },
+  { id: "dispSt1", kind: "tall", type: "display", x: 22.4, z: 17.3 },
+  // checkouts
+  { id: "palCkN", kind: "low", type: "pallet", x: 23.6, z: -5.5 },
+  { id: "dispCkM", kind: "tall", type: "display", x: 22.3, z: 1.3 },
+  // stockroom / dock
+  { id: "palSkC", kind: "low", type: "pallet", x: 35.6, z: 2.5 },
+  { id: "palDk1", kind: "low", type: "pallet", x: 41.7, z: -1.2 },
+  // yard
+  { id: "palYd1", kind: "low", type: "pallet", x: 53.4, z: 2.9 },
+  { id: "binYdN", kind: "tall", type: "bin", x: 58.6, z: -8.4 },
+  { id: "palYdS2", kind: "low", type: "pallet", x: 62.2, z: 7.8 },
+];
+// Footprints for sight blocking (tall only) and cover checks
+const EXTRA_BOX = {
+  pallet: [1.7, 1.2], crates: [1.85, 1.35], bush: [1.8, 1.6], bin: [1.3, 1.1], display: [1.2, 1.0],
+};
+for (const p of EXTRA_PROPS) {
+  const [w, d] = EXTRA_BOX[p.type];
+  p.box = [p.id, p.x - w / 2, p.x + w / 2, p.z - d / 2, p.z + d / 2, p.kind === "tall" ? "tallprop" : "lowprop"];
+}
+
+// Detour nodes: extra loops and side routes
+const DETOUR_NODES = {
+  cpDet: [-33.4, -2.9, "Car Park", "open"],
+  cpDet2: [-27.3, 1.2, "Car Park", "open"],
+  prDet: [-8.7, 6.9, "Produce", "open"],
+  bDet: [12.0, -16.0, "Back Corridor", "open"],
+  skDet: [38.0, 4.2, "Stockroom", "open"],
+  dkDet: [43.0, 4.6, "Loading Dock", "open"],
+  ydDet: [59.6, -2.6, "Back Yard", "open"],
+  ydDet2: [65.6, 5.2, "Back Yard", "open"],
+};
+for (const [id, v] of Object.entries(DETOUR_NODES)) NODES[id] = [v[0], v[1], v[2]];
+const DETOUR_EDGES = [
+  ["cpNW", "cpDet"], ["cpDet", "cpC"], ["cpDet", "start"],
+  ["cpC", "cpDet2"], ["cpDet2", "cpE"], ["cpDet2", "cpNE"],
+  ["prS", "prDet"], ["prDet", "prS2"],
+  ["b2", "bDet"], ["bDet", "b3"],
+  ["skS", "skDet"], ["skDet", "skC"],
+  ["dk1", "dkDet"], ["dkDet", "dkS"],
+  ["ydN", "ydDet"], ["ydDet", "yd2"],
+  ["ydS2", "ydDet2"], ["ydDet2", "exit"],
+];
+for (const e of DETOUR_EDGES) EDGES.push(e);
+
 const RAISED = { shTop1: 2.3, shTop2: 2.3, dkRoof: 3.0 };
+for (const [id, v] of Object.entries(DETOUR_NODES)) if (v[3] !== "open") NODE_KIND[id] = v[3];
 const NODE_LIST = Object.entries(NODES).map(([id, v]) => ({
   id, x: v[0], z: v[1], zone: v[2], cover: 0, kind: NODE_KIND[id] || "open", y: RAISED[id] || 0,
   isExit: id === "exit", neighbors: [],
@@ -246,9 +347,9 @@ function segHitsBox(ax, az, bx, bz, box, pad = 0) {
   }
   return t0 <= t1;
 }
+const LOS_BOXES = BLOCKERS.filter(b => b[5] !== "rail" && b[5] !== "checkout");
 function hasLineOfSight(ax, az, bx, bz) {
-  for (const b of BLOCKERS) {
-    if (b[5] === "rail") continue;
+  for (const b of LOS_BOXES) {
     if (segHitsBox(ax, az, bx, bz, b)) return false;
   }
   return true;
@@ -335,7 +436,7 @@ const MARTA_BARKS = [
 ];
 
 const COMPANION_SPECS = [
-  { name: "Torsten", tint: 0xf0e4ce },
+  { name: "Erik", tint: 0xffffff },
   { name: "Signe",   tint: 0xd9ecdf },
   { name: "Birk",    tint: 0xdde5f2 },
   { name: "Runa",    tint: 0xf2d8d8 },
@@ -345,6 +446,7 @@ const COMPANION_SPECS = [
 // Assets
 // ---------------------------------------------------------------------------
 const SPRITE_BASE = "./sprites/npc-sprites/";
+function spriteUrl(relPath) { return relPath.startsWith("base/") ? "./sprites/" + relPath : SPRITE_BASE + relPath; }
 const ENV_BASE = "./assets/env/";
 const texLoader = new THREE.TextureLoader();
 const ASSET_V = "5.1";
@@ -378,7 +480,7 @@ function loadStrip(relPath) {
   t.repeat.set(0.25, 1);
   t.userData.loaded = false;
   t.needsUpdate = true;
-  loadImageRetry(SPRITE_BASE + relPath, (img) => {
+  loadImageRetry(spriteUrl(relPath), (img) => {
     t.image = img;
     t.userData.loaded = true;
     t.needsUpdate = true;
@@ -440,12 +542,32 @@ const STRIPS = {
     walk_e: "enemies/hog/vakt-milis/vakt-milis_walk_e.webp",
     suspicious_e: "enemies/hog/vakt-milis/vakt-milis_suspicious_e.webp",
     alarmed_e: "enemies/hog/vakt-milis/vakt-milis_alarmed_e.webp",
+    walk_n: "enemies/hog/vakt-milis/vakt-milis_walk_n.webp",
+    walk_s: "enemies/hog/vakt-milis/vakt-milis_walk_s.webp",
     icon: "icons/vakt-milis_icon.webp",
   },
   villager: {
     idle_e: "neutral/byborna/bybo-smabyn/bybo-smabyn_idle_e.webp",
     talk_e: "neutral/byborna/bybo-smabyn/bybo-smabyn_talk_e.webp",
+    walk_e: "neutral/byborna/bybo-smabyn/bybo-smabyn_walk_e.webp",
+    walk_n: "neutral/byborna/bybo-smabyn/bybo-smabyn_walk_n.webp",
+    walk_s: "neutral/byborna/bybo-smabyn/bybo-smabyn_walk_s.webp",
     icon: "icons/bybo-smabyn_icon.webp",
+  },
+  // v6.1: base-builder characters (hd2d player + Erik), walk cycles generated from their strips
+  basePlayer: {
+    idle_e: "base/player_idle_e.webp",
+    walk_e: "base/player_walk_e.webp",
+    walk_n: "base/player_walk_n.webp",
+    walk_s: "base/player_walk_s.webp",
+    icon: "base/player_icon.webp",
+  },
+  erik: {
+    idle_e: "base/erik_idle_e.webp",
+    walk_e: "base/erik_walk_e.webp",
+    walk_n: "base/erik_walk_n.webp",
+    walk_s: "base/erik_walk_s.webp",
+    icon: "base/erik_icon.webp",
   },
   survivor: {
     idle_e: "friendly/overlevare/overlevare_idle_e.webp",
@@ -453,10 +575,12 @@ const STRIPS = {
     sneak_e: "friendly/overlevare/overlevare_sneak_e.webp",
     crouch_e: "friendly/overlevare/overlevare_crouch_e.webp",
     melee_e: "friendly/overlevare/overlevare_melee_e.webp",
+    walk_n: "friendly/overlevare/overlevare_walk_n.webp",
+    walk_s: "friendly/overlevare/overlevare_walk_s.webp",
     icon: "icons/overlevare_icon.webp",
   },
 };
-Object.values(STRIPS).forEach(set => Object.entries(set).forEach(([k, p]) => { if (k === "icon") loadTex(SPRITE_BASE + p); else loadStrip(p); }));
+Object.values(STRIPS).forEach(set => Object.entries(set).forEach(([k, p]) => { if (k === "icon") loadTex(spriteUrl(p)); else loadStrip(p); }));
 
 // ---------------------------------------------------------------------------
 // Renderer / scene / camera (~54° top-down, same as v4)
@@ -772,7 +896,7 @@ function buildCar(cx, cz, along, mat) {
   });
   addBox(g, 1.5, 0.08, 1.25, -0.15, 1.72, 0, MAT.woodDark);
   addBox(g, 0.75, 0.42, 0.92, -0.45, 1.98, 0.06, MAT.crate, { ry: 0.08 });
-  COVER_PROPS.push({ x: cx, z: cz, r: 3.4, cover: 2 });
+  COVER_PROPS.push({ x: cx, z: cz, r: 3.4, cover: 2, kind: "tall" });
 }
 
 function buildShelf(b) {
@@ -795,7 +919,7 @@ function buildShelf(b) {
   }
   // little handwritten shelf label
   addBox(g, 0.9, 0.26, 0.04, w * 0.25, h - 0.2, d / 2 + 0.03, MAT.cream, { rz: 0.04 });
-  COVER_PROPS.push({ x: cx, z: cz, r: Math.max(w, d) / 2 + 2.2, cover: 2 });
+  COVER_PROPS.push({ x: cx, z: cz, r: Math.max(w, d) / 2 + 2.2, cover: 2, kind: "tall" });
 }
 
 function buildCheckout(b) {
@@ -808,7 +932,7 @@ function buildCheckout(b) {
   addBox(g, w * 0.7, 0.08, d * 0.6, -w * 0.1, 1.05, 0, MAT.belt);
   addBox(g, 0.6, 0.46, 0.56, w * 0.15, 1.26, 0, MAT.cream);
   addBox(g, 0.5, 0.18, 0.4, w * 0.15, 1.52, -0.05, MAT.sage);
-  COVER_PROPS.push({ x: cx, z: cz, r: 2.8, cover: 1 });
+  COVER_PROPS.push({ x: cx, z: cz, r: 2.8, cover: 1, kind: "low" });
 }
 
 function buildWall(b) {
@@ -827,7 +951,7 @@ function buildTrolley(x, z, ry = 0) {
   addBox(g, 1.18, 0.56, 0.8, 0.05, 0.74, 0, new THREE.MeshLambertMaterial({ color: 0x9aa09c, transparent: true, opacity: 0.45 }));
   addBox(g, 0.1, 0.1, 0.84, -0.56, 1.1, 0, MAT.redTrim);
   [[-0.46, -0.32], [-0.46, 0.32], [0.46, -0.32], [0.46, 0.32]].forEach(([wx, wz]) => addCyl(g, 0.12, 0.12, 0.08, 8, wx, 0.12, wz, MAT.tire, { rx: Math.PI / 2 }));
-  COVER_PROPS.push({ x, z, r: 2.2, cover: 1 });
+  COVER_PROPS.push({ x, z, r: 2.2, cover: 1, kind: "low" });
 }
 
 function buildCrates(x, z, ry = 0) {
@@ -838,7 +962,8 @@ function buildCrates(x, z, ry = 0) {
   addBox(g, 0.84, 0.74, 0.84, -0.44, 0.55, -0.16, MAT.crateF, { ry: 0.06 });
   addBox(g, 0.84, 0.74, 0.84, 0.46, 0.55, 0.14, MAT.crateM, { ry: -0.09 });
   addBox(g, 0.80, 0.72, 0.80, -0.02, 1.28, -0.02, MAT.crate, { ry: 0.15 });
-  COVER_PROPS.push({ x, z, r: 2.6, cover: 2 });
+  COVER_PROPS.push({ x, z, r: 2.6, cover: 2, kind: "tall" });
+  LOS_BOXES.push(["crates", x - 0.95, x + 0.95, z - 0.7, z + 0.7, "tallprop"]);
 }
 
 function buildProduceStand(x, z) {
@@ -853,7 +978,7 @@ function buildProduceStand(x, z) {
     m.position.set(px, 1.02, pz); m.castShadow = true;
     g.add(m);
   }
-  COVER_PROPS.push({ x, z, r: 2.4, cover: 1 });
+  COVER_PROPS.push({ x, z, r: 2.4, cover: 1, kind: "low" });
 }
 
 function buildFreezer(x, z) {
@@ -863,7 +988,7 @@ function buildFreezer(x, z) {
   addBox(g, 2.35, 0.96, 1.16, 0, 0.48, 0, MAT.freezer);
   addBox(g, 2.42, 0.12, 1.22, 0, 1.02, 0, MAT.redTrim);
   addBox(g, 2.1, 0.05, 0.96, 0, 1.09, 0, MAT.glass);
-  COVER_PROPS.push({ x, z, r: 2.4, cover: 1 });
+  COVER_PROPS.push({ x, z, r: 2.4, cover: 1, kind: "low" });
 }
 
 function buildBirch(x, z) {
@@ -992,6 +1117,37 @@ function buildWorld() {
     m.position.set(x, 0.02, z);
     scene.add(m);
   }
+
+  // v6.1: extra cover props placed beside their cover nodes
+  for (const p of EXTRA_PROPS) {
+    const g = new THREE.Group();
+    g.position.set(p.x, 0, p.z);
+    world.add(g);
+    if (p.type === "pallet") {
+      addBox(g, 1.7, 0.14, 1.2, 0, 0.07, 0, MAT.woodDark);
+      addBox(g, 0.78, 0.62, 0.7, -0.4, 0.45, 0, MAT.crate, { ry: 0.05 });
+      addBox(g, 0.74, 0.58, 0.66, 0.42, 0.43, 0.05, MAT.crateF, { ry: -0.08 });
+      addBox(g, 1.5, 0.22, 1.0, 0, 0.87, 0, MAT.sack || MAT.crateM, { ry: 0.03 });
+      COVER_PROPS.push({ x: p.x, z: p.z, r: 2.3, cover: 1, kind: "low", id: p.id });
+    } else if (p.type === "crates") {
+      buildCrates(p.x, p.z, 0.1);
+    } else if (p.type === "display") {
+      addBox(g, 1.2, 2.05, 1.0, 0, 1.02, 0, MAT.shelfSide);
+      addBox(g, 1.3, 0.1, 1.1, 0, 2.08, 0, MAT.sage);
+      for (let i = 0; i < 3; i++) addBox(g, 1.1, 0.06, 0.9, 0, 0.55 + i * 0.55, 0.06, MAT.woodDark);
+      for (let i = 0; i < 4; i++) addBox(g, 0.26, 0.3, 0.26, -0.4 + (i % 2) * 0.5, 0.74 + Math.floor(i / 2) * 0.55, 0.1, MAT.jarColors[i % MAT.jarColors.length], { ry: i * 0.3 });
+      COVER_PROPS.push({ x: p.x, z: p.z, r: 2.3, cover: 2, kind: "tall", id: p.id });
+    } else if (p.type === "bin") {
+      addBox(g, 1.3, 1.35, 1.1, 0, 0.68, 0, MAT.sage, { ry: 0.06 });
+      addBox(g, 1.4, 0.12, 1.2, 0, 1.4, 0, MAT.woodDark, { rz: 0.05 });
+      COVER_PROPS.push({ x: p.x, z: p.z, r: 2.3, cover: 2, kind: "tall", id: p.id });
+    } else if (p.type === "bush") {
+      addBox(g, 1.8, 1.5, 1.6, 0, 0.85, 0, MAT.foliage, { ry: 0.25 });
+      addBox(g, 1.2, 0.9, 1.1, 0.3, 1.7, -0.1, MAT.foliage2, { ry: -0.3 });
+      COVER_PROPS.push({ x: p.x, z: p.z, r: 2.4, cover: 2, kind: "tall", id: p.id });
+    }
+    if (p.kind === "tall") LOS_BOXES.push(p.box);
+  }
   computeCover();
   for (const n of NODE_LIST) {
     if (n.kind === "full" || n.kind === "hide") n.cover = 2;
@@ -1076,48 +1232,87 @@ function markerTexture(kind, exit = false) {
   ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,250,236,0.7)";
   ctx.beginPath(); ctx.arc(cx, cy, R - 9, 0, Math.PI * 2); ctx.stroke();
 
-  // icon
+  // icon: bold, readable symbols per node type (v6.1)
   ctx.save();
   ctx.translate(cx, cy);
   ctx.strokeStyle = st.ink; ctx.fillStyle = st.ink; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const brickLines = (x, y, w, h) => {
+    ctx.save(); ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(x, y + h / 2); ctx.lineTo(x + w, y + h / 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + w * 0.5, y); ctx.lineTo(x + w * 0.5, y + h / 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + w * 0.25, y + h / 2); ctx.lineTo(x + w * 0.25, y + h); ctx.moveTo(x + w * 0.75, y + h / 2); ctx.lineTo(x + w * 0.75, y + h); ctx.stroke();
+    ctx.restore();
+  };
   if (exit) {
     ctx.beginPath(); ctx.moveTo(-16, 14); ctx.lineTo(-16, -18); ctx.lineTo(16, -10); ctx.lineTo(-16, -2); ctx.stroke();
-  } else if (kind === "half" || kind === "full") {
-    ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(20, -16); ctx.lineTo(17, 4); ctx.quadraticCurveTo(14, 20, 0, 26); ctx.quadraticCurveTo(-14, 20, -17, 4); ctx.lineTo(-20, -16); ctx.closePath();
-    ctx.fillStyle = kind === "full" ? "#5f7f55" : "#f7efd8"; ctx.fill(); ctx.stroke();
-    if (kind === "half") { ctx.fillStyle = "#5f7f55"; ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(0, 24); ctx.quadraticCurveTo(-13, 18, -15, 4); ctx.lineTo(-18, -15); ctx.closePath(); ctx.fill(); }
+  } else if (kind === "half") {
+    // low wall / crate: short wall with brick courses, arrow ducking behind
+    ctx.fillStyle = "#c9955a"; ctx.fillRect(-30, -4, 60, 26); ctx.strokeRect(-30, -4, 60, 26);
+    brickLines(-30, -4, 60, 26);
+    ctx.fillStyle = "#3b2718";
+    ctx.beginPath(); ctx.arc(0, -16, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-11, -6); ctx.quadraticCurveTo(0, -14, 11, -6); ctx.lineTo(11, -4); ctx.lineTo(-11, -4); ctx.closePath(); ctx.fill();
+  } else if (kind === "full") {
+    // tall wall: high brick wall reaching the top of the disc
+    ctx.fillStyle = "#6f8a62"; ctx.fillRect(-26, -34, 52, 62); ctx.strokeRect(-26, -34, 52, 62);
+    ctx.save(); ctx.lineWidth = 2.5;
+    for (let y = -20; y < 28; y += 14) { ctx.beginPath(); ctx.moveTo(-26, y); ctx.lineTo(26, y); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(0, -20); ctx.moveTo(-13, -20); ctx.lineTo(-13, -6); ctx.moveTo(13, -20); ctx.lineTo(13, -6); ctx.moveTo(0, -6); ctx.lineTo(0, 8); ctx.moveTo(-13, 8); ctx.lineTo(-13, 22); ctx.moveTo(13, 8); ctx.lineTo(13, 22); ctx.stroke();
+    ctx.restore();
   } else if (kind === "loot") {
-    ctx.fillStyle = "#c8923e"; ctx.fillRect(-20, -8, 40, 28); ctx.strokeRect(-20, -8, 40, 28);
-    ctx.beginPath(); ctx.moveTo(-20, -8); ctx.lineTo(0, -22); ctx.lineTo(20, -8); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, 20); ctx.stroke();
+    // sack / bag with tied top
+    ctx.fillStyle = "#c8923e";
+    ctx.beginPath(); ctx.moveTo(-10, -14); ctx.quadraticCurveTo(-30, 0, -24, 22); ctx.quadraticCurveTo(0, 32, 24, 22); ctx.quadraticCurveTo(30, 0, 10, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e6c27a";
+    ctx.beginPath(); ctx.moveTo(-12, -16); ctx.lineTo(-18, -28); ctx.lineTo(-4, -22); ctx.lineTo(2, -30); ctx.lineTo(8, -22); ctx.lineTo(18, -27); ctx.lineTo(12, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#6b4a12"; ctx.font = "700 22px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("$", 0, 8);
   } else if (kind === "hide") {
-    ctx.fillStyle = "#6f8a62";
-    ctx.beginPath(); ctx.ellipse(0, 2, 24, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#f7efd8"; ctx.beginPath(); ctx.arc(-8, 0, 4, 0, Math.PI * 2); ctx.arc(8, 0, 4, 0, Math.PI * 2); ctx.fill();
+    // bush
+    ctx.fillStyle = "#5f8a4e";
+    ctx.beginPath(); ctx.arc(-15, 4, 14, 0, Math.PI * 2); ctx.arc(15, 4, 14, 0, Math.PI * 2); ctx.arc(0, -10, 17, 0, Math.PI * 2); ctx.arc(0, 8, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-15, 4, 14, Math.PI * 0.6, Math.PI * 1.4); ctx.stroke();
+    ctx.beginPath(); ctx.arc(15, 4, 14, Math.PI * 1.6, Math.PI * 0.4); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -10, 17, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    ctx.strokeStyle = "#3e5a30"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-8, 6); ctx.lineTo(-12, 16); ctx.moveTo(6, 2); ctx.lineTo(10, 14); ctx.stroke();
   } else if (kind === "lookout") {
-    ctx.beginPath(); ctx.moveTo(-26, 4); ctx.quadraticCurveTo(0, -22, 26, 4); ctx.quadraticCurveTo(0, 24, -26, 4); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(-30, 2); ctx.quadraticCurveTo(0, -26, 30, 2); ctx.quadraticCurveTo(0, 28, -30, 2); ctx.closePath();
     ctx.fillStyle = "#f7efd8"; ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#3d6f86"; ctx.beginPath(); ctx.arc(0, 3, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#3d6f86"; ctx.beginPath(); ctx.arc(0, 2, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1d2a30"; ctx.beginPath(); ctx.arc(0, 2, 4.5, 0, Math.PI * 2); ctx.fill();
   } else if (kind === "door" || kind === "locked") {
-    ctx.fillStyle = "#b0895c"; ctx.fillRect(-14, -24, 28, 46); ctx.strokeRect(-14, -24, 28, 46);
-    ctx.beginPath(); ctx.arc(7, 0, 3, 0, Math.PI * 2); ctx.fillStyle = st.ink; ctx.fill();
+    ctx.fillStyle = "#b0895c"; ctx.fillRect(-17, -28, 34, 54); ctx.strokeRect(-17, -28, 34, 54);
+    ctx.strokeStyle = "#6e4c2a"; ctx.lineWidth = 2.5; ctx.strokeRect(-11, -22, 22, 18); ctx.strokeRect(-11, 1, 22, 19);
+    ctx.strokeStyle = st.ink; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(10, 0, 3, 0, Math.PI * 2); ctx.fillStyle = st.ink; ctx.fill();
     if (kind === "locked") {
-      ctx.fillStyle = "#e0b23a"; ctx.fillRect(-9, -2, 18, 14); ctx.strokeRect(-9, -2, 18, 14);
-      ctx.beginPath(); ctx.arc(0, -2, 6, Math.PI, 0); ctx.stroke();
+      ctx.fillStyle = "#e0b23a"; ctx.fillRect(-11, -2, 22, 17); ctx.strokeRect(-11, -2, 22, 17);
+      ctx.beginPath(); ctx.arc(0, -2, 7, Math.PI, 0); ctx.stroke();
     }
   } else if (kind === "vent") {
-    ctx.strokeRect(-22, -16, 44, 32);
-    for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(-16, i * 8); ctx.lineTo(16, i * 8 - 3); ctx.stroke(); }
+    ctx.fillStyle = "#aeb8b0"; ctx.fillRect(-26, -19, 52, 38); ctx.strokeRect(-26, -19, 52, 38);
+    ctx.lineWidth = 4;
+    for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(-19, i * 9 + 2); ctx.lineTo(19, i * 9 - 2); ctx.stroke(); }
   } else if (kind === "alarm") {
     ctx.fillStyle = "#c9432f";
-    ctx.beginPath(); ctx.moveTo(-18, 12); ctx.quadraticCurveTo(-16, -18, 0, -20); ctx.quadraticCurveTo(16, -18, 18, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillRect(-22, 12, 44, 6); ctx.strokeRect(-22, 12, 44, 6);
+    ctx.beginPath(); ctx.moveTo(-20, 13); ctx.quadraticCurveTo(-18, -20, 0, -22); ctx.quadraticCurveTo(18, -20, 20, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillRect(-25, 13, 50, 7); ctx.strokeRect(-25, 13, 50, 7);
+    ctx.beginPath(); ctx.arc(0, -27, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(-28, -22); ctx.lineTo(-34, -28); ctx.moveTo(28, -22); ctx.lineTo(34, -28); ctx.stroke();
   } else if (kind === "trap") {
-    ctx.beginPath(); ctx.arc(0, 2, 20, Math.PI * 0.15, Math.PI * 0.85, true); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-20, 8); ctx.lineTo(-12, -2); ctx.moveTo(20, 8); ctx.lineTo(12, -2); ctx.stroke();
-    ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(-24, 18); ctx.lineTo(24, 18); ctx.stroke(); ctx.setLineDash([]);
+    // bear trap: open jaws with teeth
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 4, 24, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 4, 24, Math.PI * 0.05, Math.PI * 0.95); ctx.stroke();
+    for (let i = 0; i < 5; i++) {
+      const x = -18 + i * 9;
+      ctx.beginPath(); ctx.moveTo(x, -18 + Math.abs(i - 2) * 2); ctx.lineTo(x + 3, -9 + Math.abs(i - 2) * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, 26 - Math.abs(i - 2) * 2); ctx.lineTo(x + 3, 17 - Math.abs(i - 2) * 2); ctx.stroke();
+    }
+    ctx.fillStyle = "#4a2c55"; ctx.beginPath(); ctx.arc(-27, 4, 4, 0, Math.PI * 2); ctx.arc(27, 4, 4, 0, Math.PI * 2); ctx.fill();
   } else {
-    ctx.fillStyle = st.ink; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = st.ink; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
   const t = new THREE.CanvasTexture(c);
@@ -1130,11 +1325,11 @@ function buildNodes() {
   for (const n of NODE_LIST) {
     const g = new THREE.Group();
     g.position.set(n.x, 0.06 + (n.y > 0 ? n.y + 0.02 : 0), n.z);
-    const halo = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.42, 36), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    const halo = new THREE.Mesh(new THREE.RingGeometry(1.35, 1.8, 36), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
     halo.rotation.x = -Math.PI / 2;
     halo.position.y = -0.01;
     g.add(halo);
-    const marker = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: markerTexture(n.kind, n.isExit), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    const marker = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3.3), new THREE.MeshBasicMaterial({ map: markerTexture(n.kind, n.isExit), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     marker.rotation.x = -Math.PI / 2;
     marker.userData.node = n;
     marker.renderOrder = 2;
@@ -1164,18 +1359,71 @@ function makeDashTexture() {
 }
 const DASH_TEX = makeDashTexture();
 
+// v6.1: walkways curve gently (quadratic bend) so the network reads as winding paths
+function edgeCurvePoints(e, samples = 12) {
+  if (e.curve) return e.curve;
+  const ax = e.na.x, az = e.na.z, bx = e.nb.x, bz = e.nb.z;
+  const dx = bx - ax, dz = bz - az;
+  const len = Math.hypot(dx, dz) || 1;
+  const nx = -dz / len, nz = dx / len;
+  const raised = (e.na.y || 0) > 0 || (e.nb.y || 0) > 0;
+  let bend = raised ? 0 : (((e.i * 37) % 9) - 4) / 4 * Math.min(1.1, len * 0.16);
+  const ctrl = (b) => [(ax + bx) / 2 + nx * b * 2, (az + bz) / 2 + nz * b * 2];
+  const hits = (b) => {
+    const [cx, cz] = ctrl(b);
+    for (let i = 1; i < 8; i++) {
+      const t = i / 8, u = 1 - t;
+      const x = u * u * ax + 2 * u * t * cx + t * t * bx;
+      const z = u * u * az + 2 * u * t * cz + t * t * bz;
+      for (const box of BLOCKERS) if (box[5] !== "rail" && segHitsBox(x, z, x, z, box, 0.25)) return true;
+    }
+    return false;
+  };
+  if (bend && hits(bend)) bend = hits(-bend) ? 0 : -bend;
+  const [cx, cz] = ctrl(bend);
+  const pts = [];
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples, u = 1 - t;
+    pts.push([u * u * ax + 2 * u * t * cx + t * t * bx, u * u * az + 2 * u * t * cz + t * t * bz]);
+  }
+  let L = 0;
+  for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  e.curve = pts;
+  e.curveLen = L;
+  return pts;
+}
+// position along an edge curve, t in 0..1 from node a to node b
+function edgePointAt(e, t) {
+  const pts = edgeCurvePoints(e);
+  const f = Math.max(0, Math.min(1, t)) * (pts.length - 1);
+  const i = Math.min(pts.length - 2, Math.floor(f));
+  const k = f - i;
+  return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k];
+}
 function edgeStrip(e, width, y) {
-  const dx = e.nb.x - e.na.x, dz = e.nb.z - e.na.z;
-  const len = Math.hypot(dx, dz);
-  const geo = new THREE.PlaneGeometry(len, width);
+  const pts = edgeCurvePoints(e);
+  const pos = [], uv = [], idx = [];
+  let L = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const q0 = pts[Math.max(0, i - 1)], q1 = pts[Math.min(pts.length - 1, i + 1)];
+    let tx = q1[0] - q0[0], tz = q1[1] - q0[1];
+    const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+    if (i > 0) L += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]);
+    const nx = -tz * width / 2, nz = tx * width / 2;
+    pos.push(p[0] + nx, y, p[1] + nz, p[0] - nx, y, p[1] - nz);
+    uv.push(L, 0, L, 1);
+    if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
   const tex = DASH_TEX.clone();
-  tex.repeat.set(Math.max(1, len / 0.85), 1);
+  tex.repeat.set(1 / 0.85, 1);
   tex.needsUpdate = true;
-  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.rotation.z = -Math.atan2(dz, dx);
-  mesh.position.set((e.na.x + e.nb.x) / 2, y, (e.na.z + e.nb.z) / 2);
   mesh.renderOrder = 1;
   scene.add(mesh);
   return { mesh, mat };
@@ -1285,7 +1533,7 @@ function buildEdges() {
     const base = edgeStrip(e, pathStyle(e.type) === "normal" ? 0.62 : 0.72, 0.03);
     const st = pathStyle(e.type);
     const tex = STYLE_TEX[st].clone();
-    tex.repeat.set(Math.max(1, e.len / 0.9), 1);
+    tex.repeat.set(1 / 0.9, 1);
     tex.needsUpdate = true;
     base.mat.map = tex;
     base.mat.needsUpdate = true;
@@ -1296,7 +1544,7 @@ function buildEdges() {
     if (e.type !== "normal") {
       icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: SPECIAL_TEX[e.type], transparent: true, depthTest: false }));
       icon.scale.set(0.95, 0.95, 1);
-      icon.position.set((e.na.x + e.nb.x) / 2, 0.7, (e.na.z + e.nb.z) / 2);
+      { const mp = edgePointAt(e, 0.5); icon.position.set(mp[0], 0.7, mp[1]); }
       icon.renderOrder = 5;
       scene.add(icon);
     }
@@ -1426,7 +1674,7 @@ function createActor({ id, role, stripSet, nodeId, label, tint = 0xffffff, heigh
   spriteMesh.position.y = height * 0.44;
   group.add(spriteMesh);
 
-  const iconMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: loadTex(SPRITE_BASE + stripSet.icon), transparent: true, alphaTest: 0.08 }));
+  const iconMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: loadTex(spriteUrl(stripSet.icon)), transparent: true, alphaTest: 0.08 }));
   iconMesh.rotation.x = -Math.PI / 2;
   iconMesh.position.y = 0.14;
   iconMesh.visible = false;
@@ -1467,10 +1715,25 @@ function createActor({ id, role, stripSet, nodeId, label, tint = 0xffffff, heigh
     },
   };
 }
+// Pick the directional strip: walk_n / walk_s when moving away / toward the camera,
+// walk_e otherwise (west is mirrored). Falls back to the side strip when missing.
+function resolveAnimKey(actor, key) {
+  const set = actor.stripSet;
+  const walking = key === "walk_e" || key === "sneak_e";
+  if (walking && (actor.dir === "n" || actor.dir === "s")) {
+    const dk = "walk_" + actor.dir;
+    if (set[dk]) return dk;
+  }
+  if (set[key]) return key;
+  if (key === "sneak_e" && set.walk_e) return "walk_e";
+  return "idle_e";
+}
 function setActorAnim(actor, key) {
-  const path = actor.stripSet[key] || actor.stripSet.idle_e;
-  if (actor.animKey === key) return;
-  actor.animKey = key;
+  actor.wantKey = key;
+  const rk = resolveAnimKey(actor, key);
+  const path = actor.stripSet[rk] || actor.stripSet.idle_e;
+  if (actor.animKey === rk) return;
+  actor.animKey = rk;
   actor.frame = 0;
   const prev = actor.spriteMat.map;
   actor.spriteMat.map = cloneStrip(path);
@@ -1484,8 +1747,10 @@ function stepActorAnim(actor, dt, fps = 6) {
     actor.frame = (actor.frame + 1) % 4;
     if (actor.spriteMat.map) actor.spriteMat.map.offset.x = actor.frame * 0.25;
   }
+  if (actor.wantKey && actor.moving) setActorAnim(actor, actor.wantKey);
   const k = actor.visScale || 1;
-  actor.spriteMesh.scale.set(actor.facing < 0 ? -k : k, k, 1);
+  const mirror = actor.facing < 0 && !(actor.animKey === "walk_n" || actor.animKey === "walk_s");
+  actor.spriteMesh.scale.set(mirror ? -k : k, k, 1);
 }
 // Keep characters readable when zoomed out: grow sprites/badges with camera distance.
 function applyActorScale(actor, k) {
@@ -1504,14 +1769,29 @@ function actorHeight(actor) {
   const n = NODE_BY_ID.get(actor.nodeId);
   return n && n.y ? n.y : 0;
 }
+function faceAlong(actor, dx, dz) {
+  if (Math.abs(dz) > Math.abs(dx) * 1.25) {
+    actor.dir = dz > 0 ? "s" : "n";
+  } else if (Math.abs(dx) > 0.01) {
+    actor.dir = "e";
+    actor.facing = dx > 0 ? 1 : -1;
+  }
+}
 function advanceAlongPath(actor, dt) {
   if (!actor.path.length) { actor.moving = false; return true; }
   actor.moving = true;
   const step = actor.path[0];
   const from = NODE_BY_ID.get(step.from), to = NODE_BY_ID.get(step.to);
-  const len = Math.max(0.01, Math.hypot(to.x - from.x, to.z - from.z));
+  const edge = step.edge || edgeBetween(step.from, step.to);
+  const fwd = edge ? edge.a === step.from : true;
+  const len = Math.max(0.01, edge ? (edgeCurvePoints(edge), edge.curveLen) : Math.hypot(to.x - from.x, to.z - from.z));
   actor.segT += (actor.speed * dt) / len;
-  actor.facing = to.x >= from.x - 0.01 ? (to.x > from.x + 0.01 ? 1 : actor.facing) : -1;
+  const at = (t) => {
+    if (!edge) return [from.x + (to.x - from.x) * t, from.z + (to.z - from.z) * t];
+    return edgePointAt(edge, fwd ? t : 1 - t);
+  };
+  const p0 = at(Math.min(actor.segT, 1)), p1 = at(Math.min(actor.segT + 0.04, 1)), pm = at(Math.max(actor.segT - 0.04, 0));
+  faceAlong(actor, p1[0] - pm[0], p1[1] - pm[1]);
   if (actor.segT >= 1) {
     actor.segT = 0;
     actor.nodeId = step.to;
@@ -1522,8 +1802,8 @@ function advanceAlongPath(actor, dt) {
     if (!actor.path.length) { actor.moving = false; return true; }
     return false;
   }
-  actor.x = from.x + (to.x - from.x) * actor.segT;
-  actor.z = from.z + (to.z - from.z) * actor.segT;
+  actor.x = p0[0];
+  actor.z = p0[1];
   actor.group.position.set(actor.x, (from.y || 0) + ((to.y || 0) - (from.y || 0)) * actor.segT, actor.z);
   return false;
 }
@@ -1739,6 +2019,29 @@ function drawCardArt(def, affordable = true) {
     ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(38, -30); ctx.lineTo(34, 6); ctx.quadraticCurveTo(28, 36, 0, 48); ctx.quadraticCurveTo(-28, 36, -34, 6); ctx.lineTo(-38, -30); ctx.closePath();
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#f4ecd6"; ctx.fillRect(-6, -24, 12, 50); ctx.fillRect(-22, -6, 44, 12);
+  } else if (art === "bag") {
+    ctx.fillStyle = "#c8923e";
+    ctx.beginPath(); ctx.moveTo(-12, -16); ctx.quadraticCurveTo(-34, 0, -26, 30); ctx.quadraticCurveTo(0, 42, 26, 30); ctx.quadraticCurveTo(34, 0, 12, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-14, -18); ctx.lineTo(-20, -36); ctx.lineTo(0, -26); ctx.lineTo(20, -36); ctx.lineTo(14, -18); ctx.closePath(); ctx.fillStyle = "#e6c27a"; ctx.fill(); ctx.stroke();
+  } else if (art === "ladder") {
+    ctx.strokeStyle = "#7a4a2c"; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(-18, -46); ctx.lineTo(-18, 46); ctx.moveTo(18, -46); ctx.lineTo(18, 46); ctx.stroke();
+    ctx.lineWidth = 5;
+    for (let y = -32; y <= 34; y += 16) { ctx.beginPath(); ctx.moveTo(-18, y); ctx.lineTo(18, y); ctx.stroke(); }
+  } else if (art === "vent") {
+    ctx.fillStyle = "#aeb8b0"; ctx.fillRect(-40, -28, 80, 56); ctx.strokeRect(-40, -28, 80, 56);
+    for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(-30, i * 14 + 3); ctx.lineTo(30, i * 14 - 3); ctx.stroke(); }
+  } else if (art === "bush") {
+    ctx.fillStyle = "#5f8a4e";
+    ctx.beginPath(); ctx.arc(-20, 8, 18, 0, Math.PI * 2); ctx.arc(20, 8, 18, 0, Math.PI * 2); ctx.arc(0, -12, 22, 0, Math.PI * 2); ctx.arc(0, 12, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -12, 22, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+  } else if (art === "door") {
+    ctx.fillStyle = "#b0895c"; ctx.fillRect(-24, -44, 48, 88); ctx.strokeRect(-24, -44, 48, 88);
+    ctx.fillStyle = "#e0b23a"; ctx.beginPath(); ctx.arc(13, 2, 4, 0, Math.PI * 2); ctx.fill();
+  } else if (art === "trap") {
+    ctx.beginPath(); ctx.arc(0, 0, 34, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 34, Math.PI * 0.05, Math.PI * 0.95); ctx.stroke();
+    for (let i = 0; i < 5; i++) { const x = -24 + i * 12; ctx.beginPath(); ctx.moveTo(x, -30); ctx.lineTo(x + 4, -18); ctx.moveTo(x, 30); ctx.lineTo(x + 4, 18); ctx.stroke(); }
   } else if (art === "thermos" || art === "wind") {
     ctx.fillStyle = art === "wind" ? "#6f9fb0" : "#9c4034";
     ctx.beginPath(); ctx.roundRect(-20, -30, 40, 72, 10); ctx.fill(); ctx.stroke();
@@ -1810,7 +2113,10 @@ function renderHand() {
     const sunk = slot === selectedSlot ? -ch * 0.16 : -ch * 0.02;
     el.style.transform = "translate(" + (off * spread) + "px, " + (sunk + drop) + "px) rotate(" + rot + "deg)" + (slot === selectedSlot ? " scale(1.12)" : "");
     el.style.zIndex = String(slot === selectedSlot ? 7 : slot + 1);
-    el.innerHTML = cardHtml(def, affordable);
+    const reason = player ? cardBlockReason(cid) : null;
+    if (reason) el.classList.add("ctx-blocked");
+    el.dataset.card = cid;
+    el.innerHTML = cardHtml(def, affordable) + (reason ? '<span class="ctx-reason">' + reason + '</span>' : '');
     if (refillSlot === slot) { el.classList.add("refill"); refillSlot = -1; }
     el.addEventListener("pointerdown", (e) => onCardPointerDown(e, slot, el));
     handEl.appendChild(el);
@@ -1827,6 +2133,160 @@ function affordMask() { return handSlots.map(id => (CARD_DEFS[id].cost <= stamin
 let lastAffordMask = "";
 
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// v6.1: context-sensitive cards — the hand shows what you can do at this node
+// ---------------------------------------------------------------------------
+Object.assign(CARD_DEFS, {
+  search: { id: "search", cost: 1, name: "Search", meta: "loot · take item", target: "self", art: "bag",    tint: "#f2e2b0" },
+  climb:  { id: "climb",  cost: 2, name: "Climb",  meta: "up / down · noise", target: "move", hops: 1, speed: 2.6, noise: 6, sneak: true, art: "ladder", tint: "#d4e0ea" },
+  crawl:  { id: "crawl",  cost: 1, name: "Crawl",  meta: "vent · quiet",      target: "move", hops: 1, speed: 2.4, noise: 0, sneak: true, art: "vent",   tint: "#d6ded6" },
+  hide:   { id: "hide",   cost: 0, name: "Hide",   meta: "hidden 6 s",        target: "self", art: "bush",   tint: "#d3dec6" },
+  open:   { id: "open",   cost: 1, name: "Open",   meta: "door · quiet",      target: "move", hops: 1, speed: 3.6, noise: 0, sneak: true, art: "door",   tint: "#e6cfae" },
+  trap:   { id: "trap",   cost: 1, name: "Set Trap", meta: "trap slot",       target: "self", art: "trap",   tint: "#e0d0e6" },
+});
+const CONTEXT_CARDS = ["search", "climb", "crawl", "hide", "open", "trap"];
+const MOVE_IDS = ["adv", "sneak", "retreat", "sprint", "quietstep"];
+const openedDoors = new Set();
+
+function nodeHasItem(nodeId) {
+  for (const item of activePickups.values()) if (item.node === nodeId) return true;
+  return false;
+}
+function isCoverNode(n) { return !!n && (n.kind === "half" || n.kind === "full"); }
+function neighborsOf(id) { return NODE_BY_ID.get(id).neighbors; }
+
+// Guards the player could shoot at: within range, alive. Returns {guard, los}.
+function rangedCandidates(originId, card) {
+  const o = NODE_BY_ID.get(originId);
+  const out = [];
+  for (const g of guards) {
+    if (!g.alive) continue;
+    const d = graphDistance(originId, g.nodeId, card.range);
+    const eu = Math.hypot(g.x - o.x, g.z - o.z);
+    if ((d <= card.range && d >= 0) || eu <= 11) {
+      // raised lookouts see over shelves: still blocked by walls
+      const los = hasLineOfSight(o.x, o.z, g.x, g.z);
+      out.push({ guard: g, los, dist: eu });
+    }
+  }
+  return out;
+}
+
+// Returns null when usable, otherwise a short reason.
+function cardBlockReason(cardId, originId = player ? player.nodeId : null) {
+  if (!player || !originId) return null;
+  const card = CARD_DEFS[cardId];
+  const n = NODE_BY_ID.get(originId);
+  const nb = neighborsOf(originId);
+  switch (cardId) {
+    case "hunker": return isCoverNode(n) ? null : "no cover";
+    case "hide": return n.kind === "hide" ? null : "no hiding spot";
+    case "search": return nodeHasItem(originId) ? null : (n.kind === "loot" ? "nothing left" : "nothing to search");
+    case "trap": return n.kind !== "trap" ? "no trap slot" : armedTraps.has(originId) ? "trap already set" : null;
+    case "melee": {
+      const near = guards.some(g => g.alive && (g.nodeId === originId || nb.some(x => x.node.id === g.nodeId)));
+      return near ? null : "no guard next to you";
+    }
+    case "ranged": {
+      const c = rangedCandidates(originId, card);
+      if (!c.length) return "no enemy in range";
+      if (!c.some(x => x.los)) return "no line of fire";
+      return null;
+    }
+    case "climb": return nb.some(x => x.edge.type === "climb" && !x.edge.blocked) ? null : "nothing to climb";
+    case "crawl": return nb.some(x => x.edge.type === "vent" && !x.edge.blocked) ? null : "no vent";
+    case "open": {
+      const doors = nb.filter(x => (x.edge.type === "door" || x.edge.type === "locked") && !x.edge.blocked);
+      if (!doors.length) return "no door here";
+      if (doors.every(x => x.edge.type === "locked" && !hasKey)) return "need key";
+      return null;
+    }
+    case "adv": case "sprint": case "quietstep": case "sneak": case "retreat": {
+      const t = getValidTargets(cardId, originId, true);
+      return t.nodes.size ? null : (cardId === "retreat" ? "nowhere back" : "no way");
+    }
+    default: return null;
+  }
+}
+function cardUsable(cardId, originId) { return cardBlockReason(cardId, originId) === null; }
+
+function contextPool() {
+  const pool = saveState.deck.filter(id => CARD_DEFS[id]);
+  for (const id of CONTEXT_CARDS) if (!pool.includes(id)) pool.push(id);
+  return pool;
+}
+let ctxCursor = 0;
+function heldSlotNow() {
+  if (cardDrag) return cardDrag.slot;
+  if (selectedSlot >= 0) return selectedSlot;
+  return -1;
+}
+// Replace cards that can't be used here with ones that can. Keeps Rest and one move card.
+function refreshContextHand() {
+  if (!player || gameOver || !handSlots.length) return false;
+  const held = heldSlotNow();
+  let changed = false;
+  const pool = contextPool();
+  const pickValid = (exclude) => {
+    const order = [];
+    for (let k = 0; k < cycle.length; k++) order.push(cycle[(ctxCursor + k) % cycle.length]);
+    for (const id of pool) if (!order.includes(id)) order.push(id);
+    // prefer cards not already in hand, and prefer situational cards when they are usable
+    const usable = order.filter(id => cardUsable(id) && !exclude.includes(id));
+    const fresh = usable.filter(id => !handSlots.includes(id));
+    const situational = fresh.filter(id => !MOVE_IDS.includes(id) && id !== "rest");
+    const choice = situational[0] || fresh[0] || usable[0] || null;
+    if (choice) ctxCursor = (ctxCursor + 1) % Math.max(1, cycle.length);
+    return choice;
+  };
+  for (let slot = 0; slot < handSlots.length; slot++) {
+    const id = handSlots[slot];
+    if (slot === held) continue;
+    if (cardUsable(id)) continue;
+    // keep an unusable move card only if it is the only move card (greyed)
+    const moves = handSlots.filter(x => MOVE_IDS.includes(x)).length;
+    if (MOVE_IDS.includes(id) && moves <= 1) continue;
+    if (id === "rest") continue;
+    const repl = pickValid([]);
+    if (repl && repl !== id) {
+      const ci = cycle.indexOf(repl);
+      if (ci >= 0) { cycle.splice(ci, 1); cycle.push(id); }
+      handSlots[slot] = repl;
+      changed = true;
+    }
+  }
+  // always keep Rest
+  if (!handSlots.includes("rest")) {
+    const slot = handSlots.findIndex((id, i) => i !== held && id !== "rest" && !(MOVE_IDS.includes(id) && handSlots.filter(x => MOVE_IDS.includes(x)).length <= 1));
+    if (slot >= 0) { cycle.push(handSlots[slot]); handSlots[slot] = "rest"; const ri = cycle.indexOf("rest"); if (ri >= 0) cycle.splice(ri, 1); changed = true; }
+  }
+  // always keep one move card
+  if (!handSlots.some(id => MOVE_IDS.includes(id))) {
+    const mv = ["sneak", "adv", "retreat"].find(id => cardUsable(id)) || "sneak";
+    const slot = handSlots.findIndex((id, i) => i !== held && id !== "rest");
+    if (slot >= 0) { cycle.push(handSlots[slot]); handSlots[slot] = mv; changed = true; }
+  }
+  // bring in situational cards that just became possible here (Hunker at cover, Search at loot, ...)
+  const SITUATIONAL = ["hunker", "search", "hide", "climb", "crawl", "open", "trap", "melee", "ranged"];
+  for (const sid of SITUATIONAL) {
+    if (handSlots.includes(sid) || !cardUsable(sid)) continue;
+    const slot = handSlots.findIndex((id, i) => i !== held && id !== "rest"
+      && !SITUATIONAL.includes(id)
+      && !(MOVE_IDS.includes(id) && handSlots.filter(x => MOVE_IDS.includes(x)).length <= 1));
+    if (slot < 0) break;
+    cycle.push(handSlots[slot]);
+    handSlots[slot] = sid;
+    changed = true;
+  }
+  if (changed) handDirty = true;
+  return changed;
+}
+function contextMask() {
+  return handSlots.map(id => cardBlockReason(id) || "").join("|") + "#" + handSlots.join(",");
+}
+let lastContextMask = "";
+
 // Valid targets for a card
 // ---------------------------------------------------------------------------
 function cardExtraCost(card, path) {
@@ -1837,11 +2297,22 @@ function cardExtraCost(card, path) {
   }
   return extra;
 }
-function getValidTargets(cardId) {
-  const res = { nodes: new Map(), guards: new Map() }; // nodeId -> {path, cost}
+function getValidTargets(cardId, fromId = null, ignoreContext = false) {
+  const res = { nodes: new Map(), guards: new Map(), blocked: new Map() }; // nodeId -> {path, cost}
   if (!cardId || !player || gameOver) return res;
   const card = CARD_DEFS[cardId];
-  const originId = player.nodeId;
+  const originId = fromId || player.nodeId;
+  if (!ignoreContext && cardBlockReason(cardId, originId)) return res;
+  if (cardId === "climb" || cardId === "crawl" || cardId === "open") {
+    for (const { node, edge } of neighborsOf(originId)) {
+      if (edge.blocked) continue;
+      const ok = cardId === "climb" ? edge.type === "climb"
+        : cardId === "crawl" ? edge.type === "vent"
+        : (edge.type === "door" || (edge.type === "locked" && hasKey));
+      if (ok) res.nodes.set(node.id, { path: [{ from: originId, to: node.id, edge }], cost: card.cost });
+    }
+    return res;
+  }
   if (card.target === "self") {
     res.nodes.set(originId, { path: [], cost: card.cost });
     return res;
@@ -1861,8 +2332,15 @@ function getValidTargets(cardId) {
   if (card.target === "guard") {
     for (const g of guards) {
       if (!g.alive) continue;
+      if (cardId === "ranged") {
+        const c = rangedCandidates(originId, card).find(x => x.guard === g);
+        if (!c) continue;
+        if (c.los) res.guards.set(g.id, { guard: g, cost: card.cost });
+        else res.blocked.set(g.id, { guard: g });
+        continue;
+      }
       const d = graphDistance(originId, g.nodeId, card.range);
-      if (d <= card.range && d >= 0) res.guards.set(g.id, { guard: g, cost: card.cost });
+      if (d <= 1 && d >= 0) res.guards.set(g.id, { guard: g, cost: card.cost });
     }
     return res;
   }
@@ -1876,10 +2354,39 @@ function getValidTargets(cardId) {
 
 let activeCardId = null; // card currently selected or dragged
 let hoveredNodeId = null;
-
+// LOS lines while aiming a ranged card: gold = clear line of fire, red = blocked
+const losLines = [];
+function showLosLines(valid, originId) {
+  let k = 0;
+  const o = NODE_BY_ID.get(originId);
+  const add = (g, color) => {
+    let ln = losLines[k];
+    if (!ln) {
+      ln = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.92, depthTest: false, side: THREE.DoubleSide }));
+      ln.renderOrder = 9;
+      ln.rotation.x = -Math.PI / 2;
+      scene.add(ln);
+      losLines.push(ln);
+    }
+    const dx = g.x - o.x, dz = g.z - o.z;
+    const len = Math.hypot(dx, dz);
+    ln.scale.set(len, 0.22, 1);
+    ln.rotation.z = -Math.atan2(dz, dx);
+    ln.position.set((o.x + g.x) / 2, 0.35, (o.z + g.z) / 2);
+    ln.material.color.setHex(color);
+    ln.visible = true;
+    k++;
+  };
+  if (valid) {
+    for (const v of valid.guards.values()) add(v.guard, 0xffd24d);
+    if (valid.blocked) for (const v of valid.blocked.values()) add(v.guard, 0xd23a2a);
+  }
+  for (; k < losLines.length; k++) losLines[k].visible = false;
+}
 function refreshHighlights(pulse = 0) {
   const cardId = activeCardId || (selectedSlot >= 0 ? handSlots[selectedSlot] : null);
   const valid = getValidTargets(cardId);
+  showLosLines(cardId === "ranged" && player ? valid : null, player ? player.nodeId : null);
   const guardNodes = new Set([...valid.guards.values()].map(v => v.guard.nodeId));
   const validEdges = new Set();
   for (const v of valid.nodes.values()) if (v.path) for (const st of v.path) validEdges.add(st.edge.i);
@@ -1932,8 +2439,8 @@ function checkPickupAt(nodeId, who = player) {
   }
 }
 function onPlayerArrive(step) {
-  checkPickupAt(step.to);
-  if (step.edge.type === "door") {
+  if (step.quietDoor) { /* opened quietly with the Open card */ }
+  else if (step.edge.type === "door") {
     spawnPopup(player.x, player.z, "Door squeaks!", "#a63d32");
     alertGuardsByNoise(player.x, player.z, 16);
   }
@@ -1959,10 +2466,7 @@ function onNodeFeature(step) {
     n.alarmed = true;
     triggerAlarm(n, "Alarm tripped!");
   }
-  if (n.kind === "trap" && !armedTraps.has(n.id)) {
-    armedTraps.add(n.id);
-    spawnPopup(n.x, n.z, "Trap set", "#6b4a8a");
-  }
+
   if (n.kind === "lookout") {
     for (const g of guards) g.seen = true;
     spawnPopup(n.x, n.z, "Lookout · guards revealed", "#23485a");
@@ -2046,6 +2550,8 @@ function playSlot(slot, targetId, guardId = null) {
   const cardId = handSlots[slot];
   const card = CARD_DEFS[cardId];
   if (queued && queued.slot === slot) return false;
+  const blockedReason = cardBlockReason(cardId);
+  if (blockedReason && !(player.moving && card.target === "move")) { setHint(card.name + ": " + blockedReason); return false; }
   const valid = getValidTargets(cardId);
 
   if (player.moving && card.target === "move") {
@@ -2067,7 +2573,7 @@ function playSlot(slot, targetId, guardId = null) {
     const t = valid.nodes.get(targetId);
     if (!t || t.cost > stamina + 1e-6) return false;
     stamina -= t.cost;
-    player.path = t.path.map(s => ({ ...s }));
+    player.path = t.path.map(s => ({ ...s, quietDoor: card.id === "open" }));
     player.segT = 0;
     player.speed = card.speed;
     player.moveAnim = card.sneak ? "sneak_e" : "walk_e";
@@ -2087,6 +2593,15 @@ function playSlot(slot, targetId, guardId = null) {
       stamina = Math.min(getMaxStamina(), stamina + add);
       setActorAnim(player, "crouch_e");
       spawnPopup(player.x, player.z, card.name + " +" + add + " ⚡", "#4f7d44");
+    } else if (card.id === "search") {
+      checkPickupAt(player.nodeId);
+    } else if (card.id === "hide") {
+      player.hunkeredUntil = elapsedRun + 6;
+      setActorAnim(player, "crouch_e");
+      spawnPopup(player.x, player.z, "Hidden", "#2f4a2a");
+    } else if (card.id === "trap") {
+      armedTraps.add(player.nodeId);
+      spawnPopup(player.x, player.z, "Trap set", "#6b4a8a");
     } else if (card.id === "bandage") {
       if (playerHp >= getMaxHp()) { stamina += card.cost; setHint("Already at full health."); return false; }
       playerHp = Math.min(getMaxHp(), playerHp + 1);
@@ -2481,7 +2996,7 @@ function initRun() {
   activePickups = new Map(PICKUPS.map(p => [p.id, { ...p }]));
   buildPickups();
 
-  player = createActor({ id: "astrid", role: "player", stripSet: STRIPS.survivor, nodeId: "start", label: "Astrid", height: 2.7, badgeMode: "detect" });
+  player = createActor({ id: "astrid", role: "player", stripSet: STRIPS.basePlayer, nodeId: "start", label: "Astrid", height: 2.7, badgeMode: "detect" });
   player.onArriveNode = onPlayerArrive;
   lastZone = "Car Park";
   marta = createActor({ id: "marta", role: "villager", stripSet: STRIPS.villager, nodeId: "prN", label: "Märta", height: 2.45 });
@@ -2489,7 +3004,7 @@ function initRun() {
   for (let i = 0; i < partySize; i++) {
     const sp = COMPANION_SPECS[i];
     const startNode = i % 2 === 0 ? "cpSW" : "cpNW";
-    const c = createActor({ id: "comp-" + i, role: "companion", stripSet: STRIPS.survivor, nodeId: startNode, label: sp.name, tint: sp.tint, height: 2.55, badgeMode: "stamina", maxStamina: 5 });
+    const c = createActor({ id: "comp-" + i, role: "companion", stripSet: i === 0 ? STRIPS.erik : STRIPS.survivor, nodeId: startNode, label: sp.name, tint: i === 0 ? 0xffffff : sp.tint, height: 2.55, badgeMode: "stamina", maxStamina: 5 });
     c.thinkTimer = 1.2 + i * 0.5;
     c.mode = i % 3 === 1 ? "attack" : i % 3 === 2 ? "loot" : "sneak";
     c.updateBadge();
@@ -2541,7 +3056,7 @@ function pickNodeAtClient(cx, cy) {
   if (cx < rect.left || cx > rect.right || cy < rect.top || cy > rect.bottom) return null;
   const pt = clientToGround(cx, cy);
   if (!pt) return null;
-  let best = null, bestD = 1.9;
+  let best = null, bestD = 2.3;
   for (const n of NODE_LIST) {
     const d = Math.hypot(n.x - pt.x, n.z - pt.z);
     if (d < bestD) { bestD = d; best = n; }
@@ -2788,7 +3303,8 @@ function drawMinimapInner() {
   for (const e of EDGE_LIST) {
     mctx.strokeStyle = e.type === "normal" ? "rgba(59, 39, 24, 0.7)" : e.type === "vault" ? "#b5532a" : e.type === "squeeze" ? "#2f6b45" : "#7a4a1a";
     mctx.setLineDash(e.type === "normal" ? [] : [3, 2]);
-    mctx.beginPath(); mctx.moveTo(mmX(e.na.x), mmY(e.na.z)); mctx.lineTo(mmX(e.nb.x), mmY(e.nb.z)); mctx.stroke();
+    const pts = edgeCurvePoints(e);
+    mctx.beginPath(); pts.forEach((p, i) => i ? mctx.lineTo(mmX(p[0]), mmY(p[1])) : mctx.moveTo(mmX(p[0]), mmY(p[1]))); mctx.stroke();
   }
   mctx.setLineDash([]);
   for (const n of NODE_LIST) {
@@ -2955,7 +3471,10 @@ function animate(now) {
   if (hudTimer > 0.1) {
     hudTimer = 0;
     syncHud();
-    if (affordMask() !== lastAffordMask && !cardDrag) renderHand();
+    refreshContextHand();
+    const cm = contextMask();
+    if ((affordMask() !== lastAffordMask || cm !== lastContextMask) && !cardDrag) renderHand();
+    lastContextMask = cm;
   }
   if (handDirty) renderHand();
   miniTimer += rawDt;
@@ -2969,6 +3488,35 @@ function animate(now) {
 buildWorld();
 buildNodes();
 buildEdges();
+
+// v6.1: node legend toggle
+(function buildLegend() {
+  const vp = document.getElementById("viewport");
+  const btn = document.createElement("button");
+  btn.id = "btn-legend"; btn.type = "button"; btn.className = "zoom-btn small legend-btn";
+  btn.textContent = "?"; btn.title = "Node legend"; btn.setAttribute("aria-label", "Node legend");
+  document.querySelector(".zoom-controls").appendChild(btn);
+  const box = document.createElement("div");
+  box.id = "legend"; box.className = "legend hidden";
+  const rows = [
+    ["half", "Half cover · crouch behind low object"],
+    ["full", "Full cover · hidden behind tall object"],
+    ["loot", "Loot · Search here"],
+    ["hide", "Hiding spot · Hide"],
+    ["lookout", "Lookout · see all guards"],
+    ["door", "Door"],
+    ["locked", "Locked door · needs key"],
+    ["vent", "Vent · Crawl"],
+    ["alarm", "Alarm"],
+    ["trap", "Trap slot · Set Trap"],
+    ["open", "Open path"],
+  ];
+  box.innerHTML = '<div class="legend-title">Nodes</div>' + rows.map(([k, t]) => '<div class="legend-row"><img alt="" src="' + markerTexture(k).image.toDataURL() + '"><span>' + t + '</span></div>').join("")
+    + '<div class="legend-title">Paths</div><div class="legend-paths"><span class="lp normal">walk</span><span class="lp sneak">sneak</span><span class="lp climb">climb</span><span class="lp noisy">noisy</span></div>';
+  vp.appendChild(box);
+  btn.addEventListener("click", () => box.classList.toggle("hidden"));
+})();
+
 
 window.__solstormDebug = {
   getState: () => ({
@@ -2991,6 +3539,19 @@ window.__solstormDebug = {
   groundLoaded: () => groundLoaded.slice(),
   actorScreen: () => [player, marta, ...companions, ...guards].filter(Boolean).map(a => { const v = new THREE.Vector3(); a.spriteMesh.getWorldPosition(v); const top = v.clone(); top.y += a.height * 0.5 * (a.visScale || 1); const p = v.project(camera), q = top.project(camera); const r = canvasEl.getBoundingClientRect(); return { id: a.id, loaded: !!(a.spriteMat.map && a.spriteMat.map.image && a.spriteMat.map.image.naturalWidth), visible: a.spriteMesh.visible, x: Math.round(r.left + (p.x + 1) / 2 * r.width), y: Math.round(r.top + (1 - p.y) / 2 * r.height), hPx: Math.round(Math.abs(p.y - q.y) / 2 * r.height * 2) }; }),
   reachExitForTest: () => openRewardScreen(),
+  refresh: () => { try { return "ret " + refreshContextHand() + " " + JSON.stringify(handSlots); } catch (e) { return "ERR " + e.stack; } },
+  context: () => ({ node: player?.nodeId, kind: NODE_BY_ID.get(player?.nodeId)?.kind, hand: handSlots.map(id => ({ id, reason: cardBlockReason(id) })), losLines: losLines.filter(l => l.visible).length }),
+  setHand: (ids) => { handSlots = ids.slice(); handDirty = true; },
+  reasons: (id) => Object.keys(CARD_DEFS).map(c => c + ":" + (cardBlockReason(c, id || player.nodeId) || "ok")).join(", "),
+  los: (a, b) => { const A = NODE_BY_ID.get(a), g = guards.find(x => x.id === b); return g ? hasLineOfSight(A.x, A.z, g.x, g.z) : null; },
+  nodeInfo: () => NODE_LIST.map(n => ({ id: n.id, x: n.x, z: n.z, kind: n.kind })),
+  coverCheck: () => NODE_LIST.filter(n => n.kind === "half" || n.kind === "full").map(n => {
+    let best = null, bd = Infinity;
+    for (const p of COVER_PROPS) { const d = Math.hypot(n.x - p.x, n.z - p.z); if (d < bd) { bd = d; best = p; } }
+    return { id: n.id, kind: n.kind, propKind: best && best.kind, dist: Math.round(bd * 10) / 10 };
+  }),
+  select: (slot) => { selectedSlot = slot; activeCardId = handSlots[slot]; renderHand(); refreshHighlights(); },
+  screenOf: (id) => { const n = NODE_BY_ID.get(id); return worldToClient(n.x, n.y || 0, n.z); },
   teleport: (id) => { const n = NODE_BY_ID.get(id); player.nodeId = id; player.x = n.x; player.z = n.z; player.path = []; player.group.position.set(n.x, n.y || 0, n.z); },
 };
 
