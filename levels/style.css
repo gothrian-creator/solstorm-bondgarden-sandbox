@@ -50,7 +50,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
   background: rgba(43, 33, 24, 0.9); color: #f7eedb; border: 1.5px solid #d4b483;
   font-family: "Alegreya SC", Georgia, serif; font-size: 14px; font-weight: 700; pointer-events: none; z-index: 5; white-space: nowrap;
 }
-.turn-banner.hidden, .pause-overlay.hidden, .bark-box.hidden, .end-modal.hidden, .queue-chip.hidden, .drag-ghost.hidden { display: none; }
+.turn-banner.hidden, .pause-overlay.hidden, .bark-box.hidden, .end-modal.hidden, .queue-chip.hidden, .pcard.ghost.hidden, .drag-ghost.hidden { display: none !important; }
 .pause-overlay {
   position: absolute; top: 46px; left: 50%; transform: translateX(-50%); padding: 6px 16px; border-radius: 999px;
   background: rgba(155, 55, 44, 0.92); color: #fff8ea; font-family: "Alegreya SC", Georgia, serif; font-weight: 700; z-index: 6; pointer-events: none;
@@ -113,8 +113,8 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 
 .hand { position: absolute; left: 50%; bottom: 0; width: 0; height: 0; }
 .next-card { position: absolute; right: 12px; bottom: 14px; pointer-events: none; }
-.next-card .pcard { position: relative; width: 54px; height: 74px; transform: rotate(4deg); }
-.next-card .next-lbl { position: absolute; top: -16px; left: 0; right: 0; text-align: center; font-family: "Alegreya SC", Georgia, serif; font-size: 11px; font-weight: 700; color: #fff6e2; text-shadow: 0 1px 2px #2b2118; }
+.next-card .pcard { position: relative; margin-left: 0; width: 54px; height: 74px; transform: rotate(4deg); }
+.next-card .next-lbl { position: absolute; top: -17px; left: -6px; right: -6px; text-align: center; white-space: nowrap; font-family: "Alegreya SC", Georgia, serif; font-size: 11px; font-weight: 700; color: #fff6e2; text-shadow: 0 1px 2px #2b2118; }
 
 /* Playing card */
 .pcard {
@@ -154,3 +154,34 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 @media (max-height: 600px) {
   .hud-bar { padding: 3px 6px; }
 }
+
+/* v5.1: visible refill of a played card */
+@keyframes cardRefill {
+  0% { opacity: 0; filter: brightness(1.6) drop-shadow(0 0 10px #ffe08a); translate: 0 46px; }
+  60% { opacity: 1; filter: brightness(1.25) drop-shadow(0 0 8px #ffd45a); }
+  100% { opacity: 1; filter: none; translate: 0 0; }
+}
+.pcard.refill { animation: cardRefill 0.42s ease-out; }
+
+/* Companion mode chips */
+.comp-modes {
+  position: absolute; left: 8px; bottom: 150px; display: flex; flex-direction: column; gap: 5px; z-index: 9; pointer-events: auto;
+}
+.comp-row { display: flex; align-items: center; gap: 4px; }
+.comp-face {
+  width: 34px; height: 34px; border-radius: 50%; border: 2px solid #3b2718; background: #f3e6c8 center / cover no-repeat;
+  box-shadow: 0 2px 4px rgba(20,14,8,.35);
+}
+.mode-chip {
+  min-width: 52px; height: 30px; padding: 0 8px; border-radius: 999px; border: 2px solid #3b2718;
+  font-family: "Alegreya SC", Georgia, serif; font-weight: 700; font-size: 13px; color: #2e2116; background: #f6ecd6;
+  box-shadow: 0 2px 0 #3b2718; touch-action: manipulation;
+}
+.mode-chip[data-mode="sneak"] { background: #d9e6c8; }
+.mode-chip[data-mode="attack"] { background: #f0c9b8; }
+.mode-chip[data-mode="loot"] { background: #f3e0a8; }
+@media (max-width: 860px) { .comp-modes { bottom: 128px; left: 5px; } .mode-chip { min-width: 46px; height: 28px; font-size: 12px; } }
+@media (max-height: 600px) { .comp-modes { bottom: 118px; } }
+.comp-name { font-family: "Alegreya SC", Georgia, serif; font-weight: 700; font-size: 12px; color: #fff6e2; text-shadow: 0 1px 2px #2b2118; min-width: 52px; }
+.comp-face { overflow: hidden; }
+.comp-face img { width: 100%; height: 100%; object-fit: cover; display: block; }

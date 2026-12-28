@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Vollkorn:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./style.css?v=5" />
+    <link rel="stylesheet" href="./style.css?v=5.1" />
     <script type="importmap">
       { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
     </script>
@@ -92,6 +92,7 @@
             <span id="stamina-num" class="stamina-num">7/7</span>
           </div>
           <div id="next-card" class="next-card" title="Next card"></div>
+          <div id="comp-modes" class="comp-modes" aria-label="Companion modes"></div>
           <div id="hand" class="hand"></div>
           <div id="queue-chip" class="queue-chip hidden"></div>
           <div id="hint-strip" class="hint-text" role="status" aria-live="polite">Drag a card onto a gold node</div>
@@ -102,6 +103,6 @@
     <div id="drag-ghost" class="pcard ghost hidden" aria-hidden="true"></div>
     <div id="fly-layer" class="fly-layer" aria-hidden="true"></div>
 
-    <script type="module" src="./game.js?v=5"></script>
+    <script type="module" src="./game.js?v=5.1"></script>
   </body>
 </html>

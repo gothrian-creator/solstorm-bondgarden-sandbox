@@ -302,38 +302,90 @@ const COMPANION_SPECS = [
 const SPRITE_BASE = "./sprites/npc-sprites/";
 const ENV_BASE = "./assets/env/";
 const texLoader = new THREE.TextureLoader();
+const ASSET_V = "5.1";
 const texCache = new Map();
 const stripWaiters = new Map();
+const stripMaterials = new Set();
+// 1x1 transparent placeholder so textures never sit with null image data
+const BLANK_CANVAS = (() => { const c = document.createElement("canvas"); c.width = 4; c.height = 4; return c; })();
+// Load an image with retries: some browsers (seen in headless Chrome) abort
+// image requests fired during module start-up; retry with a fresh URL.
+function loadImageRetry(url, onOk, tries = 0) {
+  const sep = url.includes("?") ? "&" : "?";
+  const full = url + sep + "v=" + ASSET_V + (tries ? "&r=" + tries : "");
+  const img = new Image();
+  img.decoding = "async";
+  img.onload = () => onOk(img);
+  img.onerror = () => { if (tries < 6) setTimeout(() => loadImageRetry(url, onOk, tries + 1), 250 + tries * 350); };
+  img.src = full;
+}
 function loadStrip(relPath) {
   if (texCache.has(relPath)) return texCache.get(relPath);
-  const t = texLoader.load(SPRITE_BASE + relPath + "?v=5", (loaded) => {
-    const waiters = stripWaiters.get(relPath);
-    if (waiters) { for (const c of waiters) { c.image = loaded.image; c.needsUpdate = true; } stripWaiters.delete(relPath); }
-  });
+  const t = new THREE.Texture(BLANK_CANVAS);
   t.colorSpace = THREE.SRGBColorSpace;
   t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
+  // no mipmaps: the strip starts as a small placeholder canvas and is swapped for the
+  // real image later; a stale placeholder mip chain made characters invisible
+  t.minFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
   t.wrapS = THREE.RepeatWrapping;
   t.wrapT = THREE.ClampToEdgeWrapping;
   t.repeat.set(0.25, 1);
+  t.userData.loaded = false;
+  t.needsUpdate = true;
+  loadImageRetry(SPRITE_BASE + relPath, (img) => {
+    t.image = img;
+    t.userData.loaded = true;
+    t.needsUpdate = true;
+    const waiters = stripWaiters.get(relPath);
+    if (waiters) { for (const w of waiters) w(img, relPath); stripWaiters.delete(relPath); }
+  });
   texCache.set(relPath, t);
   return t;
 }
+function makeStripTexture(img) {
+  const c = new THREE.Texture(img);
+  c.colorSpace = THREE.SRGBColorSpace;
+  c.magFilter = THREE.LinearFilter;
+  c.minFilter = THREE.LinearFilter;
+  c.generateMipmaps = false;
+  c.wrapS = THREE.RepeatWrapping;
+  c.wrapT = THREE.ClampToEdgeWrapping;
+  c.repeat.set(0.25, 1);
+  c.needsUpdate = true;
+  return c;
+}
 function cloneStrip(relPath) {
   const base = loadStrip(relPath);
-  const c = base.clone();
+  // Own Source per actor: textures cloned from the placeholder-backed base stayed blank on the GPU
+  const c = makeStripTexture(base.userData.loaded ? base.image : BLANK_CANVAS);
+  c.userData.rel = relPath;
+  c.minFilter = THREE.LinearFilter;
+  c.generateMipmaps = false;
   c.repeat.set(0.25, 1);
   c.offset.set(0, 0);
-  if (base.image && base.image.width > 0) { c.image = base.image; c.needsUpdate = true; }
-  else { if (!stripWaiters.has(relPath)) stripWaiters.set(relPath, []); stripWaiters.get(relPath).push(c); }
+  if (!base.userData.loaded) {
+    if (!stripWaiters.has(relPath)) stripWaiters.set(relPath, []);
+    stripWaiters.get(relPath).push((img, rel) => {
+      if (c.userData.rel !== rel) return;
+      // a texture first uploaded as the placeholder canvas does not show the swapped-in image,
+      // so give the material a brand-new texture built from the loaded image
+      const fresh = makeStripTexture(img);
+      fresh.userData.rel = rel;
+      for (const m of stripMaterials) if (m.map === c) { m.map = fresh; m.needsUpdate = true; }
+      c.dispose();
+    });
+  }
   return c;
 }
 function loadTex(url, rx = 1, ry = 1) {
   const key = url + ":" + rx + ":" + ry;
   if (texCache.has(key)) return texCache.get(key);
-  const t = texLoader.load(url + "?v=5");
+  const t = new THREE.Texture(BLANK_CANVAS);
   t.colorSpace = THREE.SRGBColorSpace;
   if (rx !== 1 || ry !== 1) { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); }
+  t.needsUpdate = true;
+  loadImageRetry(url, (img) => { t.image = img; t.needsUpdate = true; });
   texCache.set(key, t);
   return t;
 }
@@ -366,11 +418,12 @@ Object.values(STRIPS).forEach(set => Object.entries(set).forEach(([k, p]) => { i
 // ---------------------------------------------------------------------------
 const viewportEl = document.getElementById("viewport");
 const canvasEl = document.getElementById("scene");
-const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: false, powerPreference: "high-performance" });
+// DPR capped at 1.5 for smooth play on mid-range tablets
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xe5d8bf);
@@ -381,7 +434,7 @@ scene.add(new THREE.HemisphereLight(0xfff7e4, 0x8a7558, 1.08));
 const sunLight = new THREE.DirectionalLight(0xfff1d6, 0.9);
 sunLight.position.set(-10, 40, 22);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.mapSize.set(1024, 1024);
 sunLight.shadow.camera.left = -60;
 sunLight.shadow.camera.right = 60;
 sunLight.shadow.camera.top = 40;
@@ -618,6 +671,7 @@ function makeGroundTex(kind) {
   return t;
 }
 
+const groundLoaded = [];
 function buildFloor(url, x0, x1, z0, z1, rx, ry) {
   const kind = url.includes("store") ? "store" : url.includes("dock") ? "dock" : "carpark";
   const tex = makeGroundTex(kind).clone();
@@ -625,7 +679,27 @@ function buildFloor(url, x0, x1, z0, z1, rx, ry) {
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(rx, ry);
   tex.needsUpdate = true;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshBasicMaterial({ map: tex }));
+  // polygonOffset pushes the floor slightly back in depth so tilted character billboards
+  // (whose lower edge dips just under y=0) are not swallowed by the floor
+  const mat = new THREE.MeshBasicMaterial({ map: tex, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });
+  // Painted Stil E ground (512x512 webp). Swap in once decoded; keep the painted fallback otherwise.
+  loadImageRetry(ENV_BASE + url, (img) => {
+    if (!img.naturalWidth) return;
+    const real = new THREE.Texture(img);
+    real.colorSpace = THREE.SRGBColorSpace;
+    real.wrapS = THREE.RepeatWrapping;
+    real.wrapT = THREE.RepeatWrapping;
+    real.magFilter = THREE.LinearFilter;
+    real.minFilter = THREE.LinearMipmapLinearFilter;
+    real.generateMipmaps = true;
+    real.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    real.repeat.set(rx, ry);
+    real.needsUpdate = true;
+    mat.map = real;
+    mat.needsUpdate = true;
+    groundLoaded.push(url);
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), mat);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
   scene.add(mesh);
@@ -1019,9 +1093,8 @@ function buildPickups() {
 // ---------------------------------------------------------------------------
 // 2.5D characters
 // ---------------------------------------------------------------------------
-function makeNameBadge(text, bg, stamina = null, maxStamina = null, detect = null) {
+function paintNameBadge(c, text, bg, stamina = null, maxStamina = null, detect = null) {
   const extra = stamina !== null || detect !== null;
-  const c = document.createElement("canvas");
   c.width = 256; c.height = extra ? 72 : 52;
   const ctx = c.getContext("2d");
   ctx.fillStyle = bg;
@@ -1045,6 +1118,10 @@ function makeNameBadge(text, bg, stamina = null, maxStamina = null, detect = nul
       if (frac > 0) { ctx.beginPath(); ctx.roundRect(bx + 1, by + 1, Math.max(6, (bw - 2) * frac), bh - 2, 5); ctx.fill(); }
     }
   }
+}
+function makeNameBadge(text, bg, stamina = null, maxStamina = null, detect = null) {
+  const c = document.createElement("canvas");
+  paintNameBadge(c, text, bg, stamina, maxStamina, detect);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -1086,6 +1163,7 @@ function createActor({ id, role, stripSet, nodeId, label, tint = 0xffffff, heigh
   group.add(shadow);
 
   const spriteMat = new THREE.MeshBasicMaterial({ map: cloneStrip(stripSet.idle_e), transparent: true, alphaTest: 0.08, side: THREE.DoubleSide, color: tint });
+  stripMaterials.add(spriteMat);
   const spriteMesh = new THREE.Mesh(new THREE.PlaneGeometry(height, height), spriteMat);
   spriteMesh.rotation.x = -0.34;
   spriteMesh.position.y = height * 0.44;
@@ -1106,19 +1184,29 @@ function createActor({ id, role, stripSet, nodeId, label, tint = 0xffffff, heigh
 
   scene.add(group);
   return {
-    id, role, label, bg, stripSet, group, spriteMesh, spriteMat, iconMesh, badge, badgeMode,
+    id, role, label, bg, stripSet, group, spriteMesh, spriteMat, iconMesh, badge, badgeMode, height, visScale: 1,
     nodeId, x: n.x, z: n.z, facing: 1, animKey: "idle_e", frame: 0, frameTimer: 0,
     hp, alive: true, path: [], speed: 4, moving: false, segT: 0,
     stamina: maxStamina, maxStamina, thinkTimer: 1 + Math.random(),
     hunkeredUntil: 0, seen: false, detect: 0,
     updateBadge(detect = null) {
-      const old = this.badge.material.map;
       const showStam = this.badgeMode === "stamina";
       const showDet = this.badgeMode === "detect" && detect !== null && detect > 0.02;
-      this.badge.material.map = makeNameBadge(this.label, this.bg, showStam ? this.stamina : null, showStam ? this.maxStamina : null, showDet ? detect : null);
-      this.badge.scale.set(2.0, showStam || showDet ? 0.56 : 0.41, 1);
+      // quantise and skip redraws when nothing visible changed (no per-frame canvas/texture allocation)
+      const q = showStam ? Math.round(this.stamina * 8) : showDet ? Math.round(detect * 16) : -1;
+      const key = (showStam ? "s" : showDet ? "d" : "n") + q;
+      if (this.badgeKey === key) return;
+      this.badgeKey = key;
+      if (!this.badge.material.map || !this.badgeCanvas) {
+        this.badgeCanvas = document.createElement("canvas");
+        this.badge.material.map = new THREE.CanvasTexture(this.badgeCanvas);
+        this.badge.material.map.colorSpace = THREE.SRGBColorSpace;
+      }
+      paintNameBadge(this.badgeCanvas, this.label, this.bg, showStam ? q / 8 : null, showStam ? this.maxStamina : null, showDet ? q / 16 : null);
+      this.badge.material.map.needsUpdate = true;
+      const bk = this.badgeK || 1;
+      this.badge.scale.set(2.0 * bk, (showStam || showDet ? 0.56 : 0.41) * bk, 1);
       this.badge.material.needsUpdate = true;
-      if (old) old.dispose();
     },
   };
 }
@@ -1127,8 +1215,10 @@ function setActorAnim(actor, key) {
   if (actor.animKey === key) return;
   actor.animKey = key;
   actor.frame = 0;
+  const prev = actor.spriteMat.map;
   actor.spriteMat.map = cloneStrip(path);
   actor.spriteMat.needsUpdate = true;
+  if (prev && prev !== actor.spriteMat.map) prev.dispose();
 }
 function stepActorAnim(actor, dt, fps = 6) {
   actor.frameTimer += dt;
@@ -1137,7 +1227,19 @@ function stepActorAnim(actor, dt, fps = 6) {
     actor.frame = (actor.frame + 1) % 4;
     if (actor.spriteMat.map) actor.spriteMat.map.offset.x = actor.frame * 0.25;
   }
-  actor.spriteMesh.scale.x = actor.facing < 0 ? -1 : 1;
+  const k = actor.visScale || 1;
+  actor.spriteMesh.scale.set(actor.facing < 0 ? -k : k, k, 1);
+}
+// Keep characters readable when zoomed out: grow sprites/badges with camera distance.
+function applyActorScale(actor, k) {
+  actor.visScale = k;
+  actor.spriteMesh.position.y = actor.height * 0.44 * k;
+  actor.badge.position.y = (actor.height + 0.25) * k;
+  const bk = Math.max(1, k * 0.85);
+  const bh = actor.badge.scale.y / (actor.badgeK || 1);
+  actor.badge.scale.set(2.0 * bk, bh * bk, 1);
+  actor.badgeK = bk;
+  actor.iconMesh.scale.set(k, k, 1);
 }
 
 // Move actor along a path of graph steps; returns true when finished this frame
@@ -1237,10 +1339,14 @@ function setupCycle() {
   handSlots = [];
   for (let i = 0; i < HAND_SIZE; i++) handSlots.push(cycle.shift());
 }
+let refillSlot = -1;
+let nextPulse = false;
 function cyclePlayedSlot(slot) {
   const played = handSlots[slot];
   cycle.push(played);
   handSlots[slot] = cycle.shift();
+  refillSlot = slot;
+  nextPulse = true;
 }
 
 const runBadge = document.getElementById("run-badge");
@@ -1421,8 +1527,14 @@ function isPortrait() { return viewportEl.clientWidth < viewportEl.clientHeight;
 function renderHand() {
   handEl.innerHTML = "";
   const n = handSlots.length;
-  const small = viewportEl.clientWidth < 860;
-  const cw = small ? 74 : 92, ch = small ? 104 : 128;
+  const vw = viewportEl.clientWidth, vh = viewportEl.clientHeight;
+  const small = vw < 860;
+  let cw = small ? 104 : 124, ch = small ? 146 : 172;
+  if (vh < 620) { cw = 96; ch = 134; }
+  // keep the fan clear of the Next preview on narrow screens
+  const maxFan = vw - (small ? 70 : 110) * 2;
+  const fit = maxFan / (cw * (small ? 0.8 : 0.88) * 3 + cw);
+  if (fit < 1) { cw = Math.floor(cw * fit); ch = Math.floor(ch * fit); }
   handSlots.forEach((cid, slot) => {
     const def = CARD_DEFS[cid];
     const affordable = def.cost <= stamina + 1e-6;
@@ -1434,16 +1546,18 @@ function renderHand() {
     const off = (slot - (n - 1) / 2);
     const rot = off * 7;
     const drop = Math.abs(off) * (small ? 5 : 7);
-    const sunk = slot === selectedSlot ? ch * 0.12 : ch * (small ? 0.46 : 0.40);
+    const sunk = slot === selectedSlot ? -ch * 0.16 : -ch * 0.02;
     el.style.transform = "translate(" + (off * spread) + "px, " + (sunk + drop) + "px) rotate(" + rot + "deg)" + (slot === selectedSlot ? " scale(1.12)" : "");
     el.style.zIndex = String(slot === selectedSlot ? 7 : slot + 1);
     el.innerHTML = cardHtml(def, affordable);
+    if (refillSlot === slot) { el.classList.add("refill"); refillSlot = -1; }
     el.addEventListener("pointerdown", (e) => onCardPointerDown(e, slot, el));
     handEl.appendChild(el);
   });
   const nextId = cycle[0];
   if (nextId) {
-    nextCardEl.innerHTML = '<div class="next-lbl">Next</div><div class="pcard">' + cardHtml(CARD_DEFS[nextId], true) + "</div>";
+    nextCardEl.innerHTML = '<div class="next-lbl">Next</div><div class="pcard' + (nextPulse ? ' refill' : '') + '">' + cardHtml(CARD_DEFS[nextId], true) + "</div>";
+    nextPulse = false;
   }
   handDirty = false;
   lastAffordMask = affordMask();
@@ -1546,16 +1660,18 @@ function refreshHighlights(pulse = 0) {
 // Playing cards
 // ---------------------------------------------------------------------------
 let lastZone = "";
-function checkPickupAt(nodeId) {
+function checkPickupAt(nodeId, who = player) {
   for (const [id, item] of activePickups.entries()) {
     if (item.node !== nodeId) continue;
     activePickups.delete(id);
     const sp = pickupSprites.get(id);
     if (sp) { scene.remove(sp); pickupSprites.delete(id); }
     inventory.push(item);
-    if (item.kind === "heal") { playerHp = Math.min(getMaxHp(), playerHp + 1); spawnPopup(player.x, player.z, item.name + " +1 ♥", "#2f8a57"); }
-    else if (item.kind === "stamina") { stamina = Math.min(getMaxStamina(), stamina + 2); spawnPopup(player.x, player.z, item.name + " +2 ⚡", "#b87c2a"); }
-    else spawnPopup(player.x, player.z, item.name, "#b87c2a");
+    const px = who ? who.x : player.x, pz = who ? who.z : player.z;
+    const tag = who && who !== player ? who.label + ": " : "";
+    if (item.kind === "heal") { playerHp = Math.min(getMaxHp(), playerHp + 1); spawnPopup(px, pz, tag + item.name + " +1 ♥", "#2f8a57"); }
+    else if (item.kind === "stamina") { stamina = Math.min(getMaxStamina(), stamina + 2); spawnPopup(px, pz, tag + item.name + " +2 ⚡", "#b87c2a"); }
+    else spawnPopup(px, pz, tag + item.name, "#b87c2a");
     syncHud();
   }
 }
@@ -1710,6 +1826,17 @@ const GUARD_SPECS = [
 ];
 
 function guardNextStep(g) {
+  if (g.state === "alarmed" && g.chaseId) {
+    if (g.nodeId !== g.chaseId) {
+      const p = shortestPath(g.nodeId, g.chaseId);
+      if (p.length) { g.path = [p[0]]; g.speed = 3.6; return; }
+    }
+    g.chaseId = null;
+    g.state = "suspicious";
+    g.wait = 1.2;
+    return;
+  }
+  g.speed = 2.3;
   if (g.investigate) {
     if (g.nodeId === g.investigate) { g.investigate = null; g.wait = 1.6; g.state = "patrol"; return; }
     const p = shortestPath(g.nodeId, g.investigate);
@@ -1759,11 +1886,15 @@ function updateDetection(dt) {
   }
   if (seenBy) {
     player.detect = Math.min(1, player.detect + dt / 2.4);
-    if (seenBy.state === "patrol") { seenBy.state = "suspicious"; }
+    if (seenBy.state === "patrol") { seenBy.state = "suspicious"; seenBy.investigate = player.nodeId; }
+    seenBy.lastSeen = player.nodeId;
     if (player.detect >= 1) {
       player.detect = 0.25;
       playerHp -= 1;
       seenBy.state = "alarmed";
+      seenBy.chaseId = player.nodeId;
+      seenBy.investigate = null;
+      seenBy.wait = 0;
       setActorAnim(seenBy, "alarmed_e");
       spawnPopup(player.x, player.z, "Spotted! −1 ♥", "#a63d32");
       if (playerHp <= 0) {
@@ -1773,7 +1904,14 @@ function updateDetection(dt) {
     }
   } else {
     player.detect = Math.max(0, player.detect - dt / 1.6);
-    for (const g of guards) if (g.state === "suspicious" && !g.investigate) g.state = "patrol";
+    for (const g of guards) {
+      if (g.state === "alarmed") {
+        g.lostT = (g.lostT || 0) + dt;
+        if (g.lastSeen && pointInGuardCone(g, player.x, player.z)) { g.chaseId = player.nodeId; g.lostT = 0; }
+        if (g.lostT > 3.5) { g.state = "suspicious"; g.investigate = g.lastSeen || g.investigate; g.chaseId = null; g.lostT = 0; }
+      }
+      if (g.state === "suspicious" && !g.investigate) g.state = "patrol";
+    }
   }
   player.updateBadge(player.detect);
   // guards count as seen for minimap if within 26 units of party or previously seen
@@ -1784,49 +1922,163 @@ function updateDetection(dt) {
   }
 }
 
+const COMP_MODES = ["sneak", "attack", "loot"];
+const COMP_MODE_LABEL = { sneak: "Smyg", attack: "Anfall", loot: "Leta" };
+function neighborIds(id) {
+  return NODE_BY_ID.get(id).neighbors.map(nb => nb.node.id);
+}
+function nodeInAnyCone(id) {
+  const n = NODE_BY_ID.get(id);
+  return guards.some(g => g.alive && pointInGuardCone(g, n.x, n.z));
+}
+function occupiedByOthers(c) {
+  const occ = new Set(companions.filter(o => o !== c).map(o => o.path.length ? o.path[o.path.length - 1].to : o.nodeId));
+  occ.add(player.path.length ? player.path[player.path.length - 1].to : player.nodeId);
+  return occ;
+}
+function companionStep(c, toId, sneak) {
+  const p = shortestPath(c.nodeId, toId);
+  if (!p.length) return false;
+  let step = p[0];
+  const occ = occupiedByOthers(c);
+  if (occ.has(step.to)) {
+    const here = NODE_BY_ID.get(toId);
+    const alt = neighborIds(c.nodeId).filter(id => !occ.has(id));
+    if (!alt.length) return false;
+    alt.sort((a, b) => { const A = NODE_BY_ID.get(a), B = NODE_BY_ID.get(b); return Math.hypot(A.x - here.x, A.z - here.z) - Math.hypot(B.x - here.x, B.z - here.z); });
+    const e = edgeBetween(c.nodeId, alt[0]);
+    if (!e) return false;
+    step = { from: c.nodeId, to: alt[0], edge: e };
+  }
+  c.path = [step];
+  c.stamina -= 1;
+  c.segT = 0;
+  c.moving = true;
+  c.speed = sneak ? 3.4 : 5.0;
+  setActorAnim(c, sneak ? "sneak_e" : "walk_e");
+  return true;
+}
+function nearestPickupNode(c) {
+  let best = null, bd = Infinity;
+  for (const item of activePickups.values()) {
+    if (!NODE_BY_ID.has(item.node)) continue;
+    const d = graphDistance(c.nodeId, item.node);
+    if (d < bd) { bd = d; best = item.node; }
+  }
+  return best;
+}
+const compModesEl = document.getElementById("comp-modes");
+function renderCompModes() {
+  if (!compModesEl) return;
+  compModesEl.innerHTML = "";
+  companions.forEach((c) => {
+    const row = document.createElement("div");
+    row.className = "comp-row";
+    const face = document.createElement("div");
+    face.className = "comp-face";
+    const img = document.createElement("img");
+    img.src = "assets/ui/portrait-survivor.png";
+    img.alt = "";
+    face.appendChild(img);
+    face.title = c.label;
+    const nm = document.createElement("span");
+    nm.className = "comp-name";
+    nm.textContent = c.label;
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "mode-chip";
+    chip.dataset.mode = c.mode;
+    chip.textContent = COMP_MODE_LABEL[c.mode];
+    chip.setAttribute("aria-label", c.label + ": " + COMP_MODE_LABEL[c.mode]);
+    chip.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const k = COMP_MODES.indexOf(c.mode);
+      c.mode = COMP_MODES[(k + 1) % COMP_MODES.length];
+      c.thinkTimer = 0;
+      chip.dataset.mode = c.mode;
+      chip.textContent = COMP_MODE_LABEL[c.mode];
+      chip.setAttribute("aria-label", c.label + ": " + COMP_MODE_LABEL[c.mode]);
+      spawnPopup(c.x, c.z, c.label + ": " + COMP_MODE_LABEL[c.mode], "#2e6b62");
+    });
+    row.append(face, nm, chip);
+    compModesEl.appendChild(row);
+  });
+}
+
 function updateCompanions(dt) {
   for (let i = 0; i < companions.length; i++) {
     const c = companions[i];
     c.stamina = Math.min(c.maxStamina, c.stamina + dt / 2.0);
-    if (c.moving) { advanceAlongPath(c, dt); c.updateBadge(); continue; }
-    setActorAnim(c, "idle_e");
-    c.thinkTimer -= dt;
-    if (c.thinkTimer > 0) { c.updateBadge(); continue; }
-    c.thinkTimer = 1.4 + Math.random() * 0.8;
-
-    const nearPlayer = Math.hypot(c.x - player.x, c.z - player.z) < 12;
-    const nearGuard = nearPlayer ? guards.find(g => g.alive && graphDistance(c.nodeId, g.nodeId, 2) <= 2 && Math.hypot(g.x - c.x, g.z - c.z) < 9) : null;
-    if (nearGuard && c.stamina >= 1 && Math.random() < 0.5) {
-      c.stamina -= 1;
-      nearGuard.hp -= 1;
-      setActorAnim(c, "melee_e");
-      spawnPopup(c.x, c.z, "Ranged −1⚡", "#a63d32");
-      if (nearGuard.hp <= 0) { nearGuard.alive = false; nearGuard.group.visible = false; nearGuard.cone.mesh.visible = false; spawnPopup(nearGuard.x, nearGuard.z, "Guard down!", "#2e6b62"); }
+    if (c.moving) {
+      const done = advanceAlongPath(c, dt);
+      if (done) { c.moving = false; checkPickupAt(c.nodeId, c); }
       c.updateBadge();
       continue;
     }
-    // follow the player: move one step along shortest path if behind
+    c.thinkTimer -= dt;
+    if (c.thinkTimer > 0) { c.updateBadge(); continue; }
+    c.thinkTimer = 0.9 + Math.random() * 0.5;
+    const mode = c.mode || "sneak";
     const targetId = player.path.length ? player.path[player.path.length - 1].to : player.nodeId;
-    const occupied = new Set(companions.filter(o => o !== c).map(o => o.path.length ? o.path[o.path.length - 1].to : o.nodeId));
-    if (c.nodeId !== targetId && graphDistance(c.nodeId, targetId) > 1) {
-      const p = shortestPath(c.nodeId, targetId);
-      if (p.length && c.stamina >= 1 && !occupied.has(p[0].to)) {
-        const fast = c.stamina >= 2 && graphDistance(c.nodeId, targetId) >= 3;
+
+    if (mode === "attack") {
+      let prey = null, pd = Infinity;
+      for (const g of guards) {
+        if (!g.alive) continue;
+        const d = Math.hypot(g.x - c.x, g.z - c.z);
+        if (d < pd && d < 16) { pd = d; prey = g; }
+      }
+      if (prey && pd < 3.2 && c.stamina >= 1) {
         c.stamina -= 1;
-        c.path = [p[0]];
-        c.segT = 0;
-        c.moving = true;
-        c.speed = fast ? 5.2 : 3.6;
-        setActorAnim(c, fast ? "walk_e" : "sneak_e");
-        spawnPopup(c.x, c.z, fast ? "Advance −1⚡" : "Sneak −1⚡", "#2e6b62");
+        prey.hp -= 1;
+        c.facing = prey.x >= c.x ? 1 : -1;
+        setActorAnim(c, "melee_e");
+        spawnPopup(prey.x, prey.z, c.label + " −1", "#a63d32");
+        prey.state = "alarmed";
+        if (prey.hp <= 0) { prey.alive = false; prey.group.visible = false; prey.cone.mesh.visible = false; spawnPopup(prey.x, prey.z, "Guard down!", "#2e6b62"); }
+        c.thinkTimer = 1.1;
+        c.updateBadge();
+        continue;
+      }
+      if (prey && c.stamina >= 1 && companionStep(c, prey.nodeId, false)) {
+        spawnPopup(c.x, c.z, "Anfall −1⚡", "#a63d32");
         c.updateBadge();
         continue;
       }
     }
-    if (c.stamina < 1.5) {
-      spawnPopup(c.x, c.z, "Resting…", "#4f7d44");
-      setActorAnim(c, "crouch_e");
+
+    if (mode === "loot") {
+      const loot = nearestPickupNode(c);
+      if (loot && c.nodeId !== loot && c.stamina >= 1 && graphDistance(c.nodeId, targetId) < 7 && companionStep(c, loot, true)) {
+        spawnPopup(c.x, c.z, "Letar −1⚡", "#b87c2a");
+        c.updateBadge();
+        continue;
+      }
     }
+
+    const distToTarget = graphDistance(c.nodeId, targetId);
+    if (c.nodeId !== targetId && distToTarget > 1 && c.stamina >= 1) {
+      if (mode === "sneak") {
+        const p = shortestPath(c.nodeId, targetId);
+        const next = p.length ? p[0].to : null;
+        if (next && nodeInAnyCone(next) && distToTarget <= 3) {
+          const tn = NODE_BY_ID.get(targetId);
+          const safe = neighborIds(c.nodeId).filter(id => !nodeInAnyCone(id) && !occupiedByOthers(c).has(id));
+          if (safe.length) {
+            safe.sort((a, b) => { const A = NODE_BY_ID.get(a), B = NODE_BY_ID.get(b); return (Math.hypot(A.x - tn.x, A.z - tn.z) - (A.cover || 0)) - (Math.hypot(B.x - tn.x, B.z - tn.z) - (B.cover || 0)); });
+            if (companionStep(c, safe[0], true)) { spawnPopup(c.x, c.z, "Smyg −1⚡", "#2e6b62"); c.updateBadge(); continue; }
+          }
+        }
+      }
+      const sneak = mode !== "attack";
+      if (companionStep(c, targetId, sneak)) {
+        spawnPopup(c.x, c.z, (mode === "attack" ? "Fram" : "Smyg") + " −1⚡", "#2e6b62");
+        c.updateBadge();
+        continue;
+      }
+    }
+    if (c.stamina < 1.5) setActorAnim(c, "crouch_e");
+    else setActorAnim(c, "idle_e");
     c.updateBadge();
   }
 }
@@ -1899,6 +2151,7 @@ function initRun() {
     const startNode = i % 2 === 0 ? "cpSW" : "cpNW";
     const c = createActor({ id: "comp-" + i, role: "companion", stripSet: STRIPS.survivor, nodeId: startNode, label: sp.name, tint: sp.tint, height: 2.55, badgeMode: "stamina", maxStamina: 5 });
     c.thinkTimer = 1.2 + i * 0.5;
+    c.mode = i % 3 === 1 ? "attack" : i % 3 === 2 ? "loot" : "sneak";
     c.updateBadge();
     companions.push(c);
   }
@@ -1910,9 +2163,10 @@ function initRun() {
     g.cone = createViewCone();
     guards.push(g);
   }
+  renderCompModes();
   applyTacticalVisibility();
   camTarget.x = player.x + 4; camTarget.z = player.z;
-  userPanned = false;
+  userPanned = false; overviewMode = false; zoom = DEFAULT_ZOOM;
   renderHand();
   syncHud();
   refreshHighlights();
@@ -2073,10 +2327,13 @@ window.addEventListener("pointercancel", () => {
 // Camera: follow, drag pan, pinch zoom, zoom buttons, minimap
 // ---------------------------------------------------------------------------
 const camTarget = { x: -32, z: 3 };
-let zoom = 1.0;          // 1 = normal play zoom
+const DEFAULT_ZOOM = 1.45; // medium zoom: whole party at the car park in view
+let zoom = DEFAULT_ZOOM;
 let userPanned = false;
 let overviewMode = false;
 const CAM_DIR = new THREE.Vector3(0, 15.2, 11.2).normalize(); // ~54° down
+const TAC_DIR = new THREE.Vector3(0, 1, 0.18).normalize();
+const _desired = new THREE.Vector3();
 const BASE_DIST = 19.5;
 
 function clampTarget() {
@@ -2145,7 +2402,7 @@ document.getElementById("btn-zoom-out").addEventListener("click", () => setZoom(
 document.getElementById("btn-zoom-fit").addEventListener("click", () => {
   overviewMode = !overviewMode;
   if (overviewMode) { camTarget.x = 7; camTarget.z = 1; userPanned = true; }
-  else { userPanned = false; zoom = 1; }
+  else { userPanned = false; zoom = DEFAULT_ZOOM; }
 });
 
 function camDist() {
@@ -2166,6 +2423,9 @@ const MM = { x0: -42, x1: 57, z0: -20, z1: 23 };
 function mmX(x) { return ((x - MM.x0) / (MM.x1 - MM.x0)) * mini.width; }
 function mmY(z) { return ((z - MM.z0) / (MM.z1 - MM.z0)) * mini.height; }
 function drawMinimap() {
+  try { drawMinimapInner(); } catch (err) { console.warn("minimap", err); }
+}
+function drawMinimapInner() {
   const W = mini.width, H = mini.height;
   mctx.clearRect(0, 0, W, H);
   mctx.fillStyle = "#efe3c8"; mctx.fillRect(0, 0, W, H);
@@ -2196,6 +2456,7 @@ function drawMinimap() {
   }
   for (const item of activePickups.values()) {
     const n = NODE_BY_ID.get(item.node);
+    if (!n) continue;
     mctx.fillStyle = "#d99226"; mctx.fillRect(mmX(n.x) - 2, mmY(n.z) - 2, 4, 4);
   }
   for (const g of guards) {
@@ -2283,7 +2544,7 @@ function resize() {
 new ResizeObserver(resize).observe(viewportEl);
 resize();
 
-let clockPrev = performance.now(), elapsed = 0, hudTimer = 0, miniTimer = 0;
+let clockPrev = performance.now(), elapsed = 0, hudTimer = 0, miniTimer = 0, coneTimer = 0, hiTimer = 0;
 const camPos = new THREE.Vector3();
 
 function animate(now) {
@@ -2318,11 +2579,16 @@ function animate(now) {
   }
 
   const all = [player, marta, ...companions, ...guards].filter(Boolean);
-  for (const a of all) stepActorAnim(a, dt, a.moving ? 8 : 4);
+  const actorK = Math.max(1, Math.min(3.2, camDist() / 24));
+  for (const a of all) { if (Math.abs((a.visScale || 1) - actorK) > 0.01) applyActorScale(a, actorK); stepActorAnim(a, dt, a.moving ? 8 : 4); }
 
-  for (const g of guards) {
-    if (!g.alive) continue;
-    updateViewCone(g.cone, g.x, g.z, g.viewAngle, g.viewRange, g.halfAngle, g.state);
+  coneTimer += rawDt;
+  if (coneTimer > 0.08) {
+    coneTimer = 0;
+    for (const g of guards) {
+      if (!g.alive) continue;
+      updateViewCone(g.cone, g.x, g.z, g.viewAngle, g.viewRange, g.halfAngle, g.state);
+    }
   }
   for (const sp of pickupSprites.values()) sp.position.y = 1.0 + 0.14 * Math.sin(elapsed * 3.2 + sp.position.x);
 
@@ -2335,9 +2601,9 @@ function animate(now) {
   }
 
   const dist = camDist();
-  const dir = tacticalMode ? new THREE.Vector3(0, 1, 0.18).normalize() : CAM_DIR;
-  const desired = new THREE.Vector3(camTarget.x, 0, camTarget.z).addScaledVector(dir, dist);
-  camPos.lerp(desired, Math.min(1, rawDt * 6));
+  const dir = tacticalMode ? TAC_DIR : CAM_DIR;
+  _desired.set(camTarget.x, 0, camTarget.z).addScaledVector(dir, dist);
+  camPos.lerp(_desired, Math.min(1, rawDt * 6));
   camera.position.copy(camPos);
   camera.lookAt(camTarget.x, 0.2, camTarget.z);
   sunLight.target.position.set(camTarget.x, 0, camTarget.z);
@@ -2352,7 +2618,8 @@ function animate(now) {
   miniTimer += rawDt;
   if (miniTimer > 0.15) { miniTimer = 0; drawMinimap(); }
 
-  refreshHighlights(elapsed);
+  hiTimer += rawDt;
+  if (hiTimer > 0.06 || cardDrag) { hiTimer = 0; refreshHighlights(elapsed); }
   renderer.render(scene, camera);
 }
 
@@ -2377,10 +2644,14 @@ window.__solstormDebug = {
   play: (slot, targetId) => playSlot(slot, targetId),
   setOverview: (on) => { overviewMode = on; if (on) { camTarget.x = 7; camTarget.z = 1; userPanned = true; } },
   setZoom,
+  cam: () => ({ zoom, overviewMode, dist: Math.round(camDist() * 10) / 10, target: [Math.round(camTarget.x), Math.round(camTarget.z)] }),
+  groundLoaded: () => groundLoaded.slice(),
+  actorScreen: () => [player, marta, ...companions, ...guards].filter(Boolean).map(a => { const v = new THREE.Vector3(); a.spriteMesh.getWorldPosition(v); const top = v.clone(); top.y += a.height * 0.5 * (a.visScale || 1); const p = v.project(camera), q = top.project(camera); const r = canvasEl.getBoundingClientRect(); return { id: a.id, loaded: !!(a.spriteMat.map && a.spriteMat.map.image && a.spriteMat.map.image.naturalWidth), visible: a.spriteMesh.visible, x: Math.round(r.left + (p.x + 1) / 2 * r.width), y: Math.round(r.top + (1 - p.y) / 2 * r.height), hPx: Math.round(Math.abs(p.y - q.y) / 2 * r.height * 2) }; }),
   reachExitForTest: () => openRewardScreen(),
   teleport: (id) => { const n = NODE_BY_ID.get(id); player.nodeId = id; player.x = n.x; player.z = n.z; player.path = []; player.group.position.set(n.x, 0, n.z); },
 };
 
 initRun();
+drawMinimap();
 camPos.set(camTarget.x, 15, camTarget.z + 11);
 requestAnimationFrame(animate);
