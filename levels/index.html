@@ -7,11 +7,11 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-    <title>Solstorm — H1: Lindqvists Matmarknad (2.5D Level Test)</title>
+    <title>Solstorm — Lindqvists Matmarknad (Roguelite 2.5D)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Vollkorn:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./style.css?v=2" />
+    <link rel="stylesheet" href="./style.css?v=3" />
     <script type="importmap">
       { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
     </script>
@@ -21,10 +21,9 @@
       <header class="hud-bar" aria-label="Level controls">
         <div class="hud-group">
           <a href="../hd2d/" class="pill-btn back-link" title="Return to Base Builder">← Base</a>
-          <div class="title-pill">
-            <span class="title-main">Lindqvists Matmarknad</span>
-            <span id="node-badge" class="title-sub">Col 1/9 · Car Park</span>
-          </div>
+          <span id="run-badge" class="stat-pill run-pill">Run 1</span>
+          <span id="hp-badge" class="stat-pill hp-pill">♥ 3/3</span>
+          <span id="inv-badge" class="stat-pill inv-pill" title="Picked up items">🎒 0</span>
         </div>
         <div class="hud-group">
           <div class="party-picker" role="group" aria-label="Companion count">
@@ -34,15 +33,14 @@
             <button class="seg-btn" data-party="3" type="button">3</button>
             <button class="seg-btn" data-party="4" type="button">4</button>
           </div>
-          <span id="deck-badge" class="deck-pill" title="Deck / Discard">Deck 7</span>
           <button id="btn-tactical" class="pill-btn" type="button" aria-pressed="false">Tactical</button>
-          <button id="btn-reset" class="pill-btn" type="button" title="Restart level">Reset</button>
+          <button id="btn-reset" class="pill-btn" type="button" title="Restart run">Reset</button>
         </div>
       </header>
 
       <main id="viewport" class="map-viewport">
         <canvas id="scene"></canvas>
-        <div id="freeze-banner" class="freeze-banner">Drag a card onto a glowing node →</div>
+        <div id="turn-banner" class="turn-banner hidden"></div>
         <div id="bark-box" class="bark-box hidden" role="status" aria-live="polite">
           <img id="bark-icon" class="bark-icon" src="./sprites/npc-sprites/icons/bybo-smabyn_icon.webp" alt="Märta" />
           <div class="bark-text-wrap">
@@ -51,30 +49,52 @@
           </div>
           <button id="bark-close" class="bark-close" type="button" aria-label="Close">✕</button>
         </div>
-        <div id="end-modal" class="end-modal hidden" role="dialog" aria-modal="true">
-          <div class="end-card">
-            <h2 id="end-title">Loading Dock Reached!</h2>
-            <p id="end-desc"></p>
+
+        <div id="reward-modal" class="end-modal hidden" role="dialog" aria-modal="true" aria-label="Run Complete Reward">
+          <div class="end-card reward-card">
+            <h2 id="reward-title">Run 1 Cleared — Loading Dock!</h2>
+            <p id="reward-sub">Pick 1 of 3 cards to add permanently to your deck for the next run:</p>
+            <div id="reward-choices" class="reward-choices"></div>
             <div class="end-actions">
-              <button id="btn-again" class="pill-btn primary" type="button">Play Again</button>
-              <a href="../hd2d/" class="pill-btn">← Back to Base</a>
+              <button id="btn-skip-reward" class="pill-btn" type="button">Skip &amp; Next Run</button>
+              <button id="btn-wipe-run" class="pill-btn" type="button">Reset to Run 1</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="defeat-modal" class="end-modal hidden" role="dialog" aria-modal="true">
+          <div class="end-card">
+            <h2>Party Overrun!</h2>
+            <p id="defeat-desc">The militia guards caught Astrid. Use cover, Hunker, and Distract cans to slip past.</p>
+            <div class="end-actions">
+              <button id="btn-retry" class="pill-btn primary" type="button">Retry Run</button>
+              <a href="../hd2d/" class="pill-btn">← Base</a>
             </div>
           </div>
         </div>
       </main>
 
-      <div id="hint-strip" class="hint-strip" role="status" aria-live="polite">
-        Drag a card onto a node (or tap card then node). Companions play their own card after yours.
+      <div class="turn-strip" aria-label="Turn and deck status">
+        <div class="pile-group">
+          <span id="energy-orb" class="energy-orb" title="Energy this turn">⚡ 3/3</span>
+          <span id="draw-pile" class="pile-chip" title="Draw pile">Draw 5</span>
+          <span id="discard-pile" class="pile-chip" title="Discard pile">Disc 0</span>
+        </div>
+        <div id="hint-strip" class="hint-text" role="status" aria-live="polite">
+          Turn 1 · Drag a card onto a gold node
+        </div>
+        <button id="btn-end-turn" class="end-turn-btn" type="button">End Turn →</button>
       </div>
 
       <footer id="card-bar" class="card-bar" aria-label="Card hand"></footer>
     </div>
 
     <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true">
+      <span id="ghost-cost" class="card-cost">1</span>
       <span id="ghost-name" class="card-name"></span>
       <span id="ghost-meta" class="card-meta"></span>
     </div>
 
-    <script type="module" src="./game.js?v=2"></script>
+    <script type="module" src="./game.js?v=3"></script>
   </body>
 </html>
