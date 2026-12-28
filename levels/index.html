@@ -7,11 +7,11 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-    <title>Solstorm — H1: Corner Store (Level Test)</title>
+    <title>Solstorm — H1: Lindqvists Matmarknad (2.5D Level Test)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Vollkorn:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./style.css?v=1" />
+    <link rel="stylesheet" href="./style.css?v=2" />
     <script type="importmap">
       { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
     </script>
@@ -22,8 +22,8 @@
         <div class="hud-group">
           <a href="../hd2d/" class="pill-btn back-link" title="Return to Base Builder">← Base</a>
           <div class="title-pill">
-            <span class="title-main">H1: Corner Store</span>
-            <span id="node-badge" class="title-sub">0/8 · Street</span>
+            <span class="title-main">Lindqvists Matmarknad</span>
+            <span id="node-badge" class="title-sub">Col 1/9 · Car Park</span>
           </div>
         </div>
         <div class="hud-group">
@@ -34,6 +34,7 @@
             <button class="seg-btn" data-party="3" type="button">3</button>
             <button class="seg-btn" data-party="4" type="button">4</button>
           </div>
+          <span id="deck-badge" class="deck-pill" title="Deck / Discard">Deck 7</span>
           <button id="btn-tactical" class="pill-btn" type="button" aria-pressed="false">Tactical</button>
           <button id="btn-reset" class="pill-btn" type="button" title="Restart level">Reset</button>
         </div>
@@ -41,7 +42,7 @@
 
       <main id="viewport" class="map-viewport">
         <canvas id="scene"></canvas>
-        <div id="freeze-banner" class="freeze-banner">Read the patrols…</div>
+        <div id="freeze-banner" class="freeze-banner">Drag a card onto a glowing node →</div>
         <div id="bark-box" class="bark-box hidden" role="status" aria-live="polite">
           <img id="bark-icon" class="bark-icon" src="./sprites/npc-sprites/icons/bybo-smabyn_icon.webp" alt="Märta" />
           <div class="bark-text-wrap">
@@ -52,7 +53,7 @@
         </div>
         <div id="end-modal" class="end-modal hidden" role="dialog" aria-modal="true">
           <div class="end-card">
-            <h2 id="end-title">Exit Reached</h2>
+            <h2 id="end-title">Loading Dock Reached!</h2>
             <p id="end-desc"></p>
             <div class="end-actions">
               <button id="btn-again" class="pill-btn primary" type="button">Play Again</button>
@@ -63,32 +64,17 @@
       </main>
 
       <div id="hint-strip" class="hint-strip" role="status" aria-live="polite">
-        Select a card, then tap a glowing node to move. Tap Märta to talk.
+        Drag a card onto a node (or tap card then node). Companions play their own card after yours.
       </div>
 
-      <footer id="card-bar" class="card-bar" aria-label="Action cards">
-        <button class="card-btn active" data-card="sneak" type="button">
-          <span class="card-name">Sneak</span>
-          <span class="card-meta">Quiet · 0.5× vis</span>
-        </button>
-        <button class="card-btn" data-card="adv" type="button">
-          <span class="card-name">Advance</span>
-          <span class="card-meta">Fast · 1.4× vis</span>
-        </button>
-        <button class="card-btn" data-card="retreat" type="button">
-          <span class="card-name">Retreat</span>
-          <span class="card-meta">Back · 0.8× vis</span>
-        </button>
-        <button class="card-btn combat" data-card="melee" type="button">
-          <span class="card-name">Melee</span>
-          <span class="card-meta">1 lane · Crowbar</span>
-        </button>
-        <button class="card-btn combat" data-card="ranged" type="button">
-          <span class="card-name">Ranged</span>
-          <span class="card-meta">2 lanes · Cover</span>
-        </button>
-      </footer>
+      <footer id="card-bar" class="card-bar" aria-label="Card hand"></footer>
     </div>
-    <script type="module" src="./game.js?v=1"></script>
+
+    <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true">
+      <span id="ghost-name" class="card-name"></span>
+      <span id="ghost-meta" class="card-meta"></span>
+    </div>
+
+    <script type="module" src="./game.js?v=2"></script>
   </body>
 </html>
