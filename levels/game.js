@@ -41,10 +41,10 @@ function saveProgress() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify
 
 // Card catalog. target: "move" | "self" | "guard" | "node"
 const CARD_DEFS = {
-  adv:       { id: "adv",       cost: 2, name: "Advance",    meta: "1–2 paths",      target: "move", hops: 2, speed: 5.6, noise: 7,  sneak: false, art: "boot",    tint: "#e9d7b0" },
+  adv:       { id: "adv",       cost: 2, name: "Advance",    meta: "1–2 paths",      target: "move", hops: 2, speed: 6.2, noise: 7,  sneak: false, run: true, art: "boot",    tint: "#e9d7b0" },
   sneak:     { id: "sneak",     cost: 1, name: "Sneak",      meta: "1 path · quiet", target: "move", hops: 1, speed: 3.2, noise: 0,  sneak: true,  art: "sneak",   tint: "#d9e2cf" },
-  retreat:   { id: "retreat",   cost: 1, name: "Retreat",    meta: "1 path back",    target: "move", hops: 1, speed: 5.0, noise: 2,  sneak: false, art: "retreat", tint: "#e6dcc4" },
-  sprint:    { id: "sprint",    cost: 3, name: "Sprint",     meta: "up to 3 paths",  target: "move", hops: 3, speed: 8.0, noise: 10, sneak: false, art: "sprint",  tint: "#f0d3a8" },
+  retreat:   { id: "retreat",   cost: 1, name: "Retreat",    meta: "1 path back",    target: "move", hops: 1, speed: 4.4, noise: 2,  sneak: false, art: "retreat", tint: "#e6dcc4" },
+  sprint:    { id: "sprint",    cost: 3, name: "Sprint",     meta: "up to 3 paths",  target: "move", hops: 3, speed: 7.6, noise: 10, sneak: false, run: true, art: "sprint",  tint: "#f0d3a8" },
   quietstep: { id: "quietstep", cost: 1, name: "Quiet Step", meta: "1–2 · silent",   target: "move", hops: 2, speed: 3.8, noise: 0,  sneak: true,  art: "quiet",   tint: "#d6e0d8" },
   hunker:    { id: "hunker",    cost: 0, name: "Hunker",     meta: "hide 4 s",       target: "self", art: "shield",  tint: "#e8d9b4" },
   crowbar:   { id: "crowbar",   cost: 2, name: "Crowbar",    meta: "1 step · 3 dmg", target: "guard", range: 1, dmg: 3, noise: 4, anim: "crowbar_e", art: "crowbar", tint: "#ecd0c4" },
@@ -461,7 +461,7 @@ const SPRITE_BASE = "./sprites/npc-sprites/";
 function spriteUrl(relPath) { return relPath.startsWith("base/") ? "./sprites/" + relPath : SPRITE_BASE + relPath; }
 const ENV_BASE = "./assets/env/";
 const texLoader = new THREE.TextureLoader();
-const ASSET_V = "6.3";
+const ASSET_V = "6.4";
 const texCache = new Map();
 const stripWaiters = new Map();
 const stripMaterials = new Set();
@@ -491,18 +491,23 @@ function loadStrip(relPath) {
   t.wrapT = THREE.ClampToEdgeWrapping;
   t.repeat.set(0.25, 1);
   t.userData.loaded = false;
+  t.userData.frameCount = 4;
   t.needsUpdate = true;
   loadImageRetry(spriteUrl(relPath), (img) => {
+    const fc = Math.max(1, Math.round((img.naturalWidth || img.width || 1024) / 256));
     t.image = img;
     t.userData.loaded = true;
+    t.userData.frameCount = fc;
+    t.repeat.set(1 / fc, 1);
     t.needsUpdate = true;
     const waiters = stripWaiters.get(relPath);
-    if (waiters) { for (const w of waiters) w(img, relPath); stripWaiters.delete(relPath); }
+    if (waiters) { for (const w of waiters) w(img, relPath, fc); stripWaiters.delete(relPath); }
   });
   texCache.set(relPath, t);
   return t;
 }
-function makeStripTexture(img) {
+function makeStripTexture(img, frameCount = null) {
+  const fc = frameCount || (img && (img.naturalWidth || img.width) >= 256 ? Math.max(1, Math.round((img.naturalWidth || img.width) / 256)) : 4);
   const c = new THREE.Texture(img);
   c.colorSpace = THREE.SRGBColorSpace;
   c.magFilter = THREE.LinearFilter;
@@ -510,27 +515,31 @@ function makeStripTexture(img) {
   c.generateMipmaps = false;
   c.wrapS = THREE.RepeatWrapping;
   c.wrapT = THREE.ClampToEdgeWrapping;
-  c.repeat.set(0.25, 1);
+  c.repeat.set(1 / fc, 1);
+  c.userData.frameCount = fc;
   c.needsUpdate = true;
   return c;
 }
 function cloneStrip(relPath) {
   const base = loadStrip(relPath);
+  const fc = base.userData.loaded ? (base.userData.frameCount || 4) : 4;
   // Own Source per actor: textures cloned from the placeholder-backed base stayed blank on the GPU
-  const c = makeStripTexture(base.userData.loaded ? base.image : BLANK_CANVAS);
+  const c = makeStripTexture(base.userData.loaded ? base.image : BLANK_CANVAS, fc);
   c.userData.rel = relPath;
+  c.userData.frameCount = fc;
   c.minFilter = THREE.LinearFilter;
   c.generateMipmaps = false;
-  c.repeat.set(0.25, 1);
+  c.repeat.set(1 / fc, 1);
   c.offset.set(0, 0);
   if (!base.userData.loaded) {
     if (!stripWaiters.has(relPath)) stripWaiters.set(relPath, []);
-    stripWaiters.get(relPath).push((img, rel) => {
+    stripWaiters.get(relPath).push((img, rel, loadedFc) => {
       if (c.userData.rel !== rel) return;
       // a texture first uploaded as the placeholder canvas does not show the swapped-in image,
       // so give the material a brand-new texture built from the loaded image
-      const fresh = makeStripTexture(img);
+      const fresh = makeStripTexture(img, loadedFc);
       fresh.userData.rel = rel;
+      fresh.offset.x = ((c.userData.frame || 0) % fresh.userData.frameCount) / fresh.userData.frameCount;
       for (const m of stripMaterials) if (m.map === c) { m.map = fresh; m.needsUpdate = true; }
       c.dispose();
     });
@@ -575,6 +584,7 @@ const STRIPS = {
     walk_e: "base/player_walk_e.webp",
     walk_n: "base/player_walk_n.webp",
     walk_s: "base/player_walk_s.webp",
+    run_e: "base/player_run_e.webp",
     crowbar_e: "base/player_crowbar_e.webp",
     knife_e: "base/player_knife_e.webp",
     shoot_e: "base/player_shoot_e.webp",
@@ -590,6 +600,7 @@ const STRIPS = {
     walk_e: "base/erik_walk_e.webp",
     walk_n: "base/erik_walk_n.webp",
     walk_s: "base/erik_walk_s.webp",
+    run_e: "base/erik_run_e.webp",
     sneak_e: "base/erik_sneak_e.webp",
     crouch_e: "base/erik_crouch_e.webp",
     melee_e: "base/erik_melee_e.webp",
@@ -603,6 +614,7 @@ const STRIPS = {
     walk_e: "base/signe_walk_e.webp",
     walk_n: "base/signe_walk_n.webp",
     walk_s: "base/signe_walk_s.webp",
+    run_e: "base/signe_run_e.webp",
     sneak_e: "base/signe_sneak_e.webp",
     crouch_e: "base/signe_crouch_e.webp",
     melee_e: "base/signe_melee_e.webp",
@@ -1779,11 +1791,14 @@ function createActor({ id, role, stripSet, nodeId, label, tint = 0xffffff, heigh
 function resolveAnimKey(actor, key) {
   const set = actor.stripSet;
   if (key === "sneak_e" && set.sneak_e) return "sneak_e";
-  if (key === "walk_e" && (actor.dir === "n" || actor.dir === "s")) {
+  if ((key === "walk_e" || key === "run_e") && (actor.dir === "n" || actor.dir === "s")) {
+    const rk = key === "run_e" ? "run_" + actor.dir : null;
+    if (rk && set[rk]) return rk;
     const dk = "walk_" + actor.dir;
     if (set[dk]) return dk;
   }
   if (set[key]) return key;
+  if (key === "run_e" && set.walk_e) return "walk_e";
   if (key === "sneak_e" && set.walk_e) return "walk_e";
   if ((key === "crowbar_e" || key === "knife_e") && set.melee_e) return "melee_e";
   return "idle_e";
@@ -1808,18 +1823,42 @@ function playActorAnim(actor, key, { dur = 0.55, fps = 7.5, holdLast = false, on
   actor.animLock = { key, timer: dur, dur, fps, holdLast, onDone };
   setActorAnim(actor, key, true);
 }
+function animFpsFor(actor) {
+  const fc = (actor.spriteMat.map && actor.spriteMat.map.userData.frameCount) || 4;
+  if (!actor.moving) return 4;
+  if (actor.wantKey === "run_e") {
+    if (actor.animKey === "run_e") {
+      // Scale run fps slightly with movement speed (~13.5 for Advance, ~15 for Sprint)
+      return actor.speed >= 7.0 ? 15 : 13.5;
+    }
+    // N/S fallback to walk_n/walk_s plays faster when running
+    return fc >= 8 ? 14.5 : 10;
+  }
+  if (actor.animKey === "sneak_e") return 6.5;
+  if (actor.animKey === "walk_e" || actor.animKey === "walk_n" || actor.animKey === "walk_s") {
+    return fc >= 8 ? 11 : 8;
+  }
+  return 8;
+}
 function stepActorAnim(actor, dt, fps = 6) {
   const lock = actor.animLock;
   const effFps = lock ? lock.fps : fps;
+  const map = actor.spriteMat.map;
+  const frameCount = (map && map.userData.frameCount) || 4;
+  if (actor.frame >= frameCount) actor.frame = actor.frame % frameCount;
   actor.frameTimer += dt;
-  if (actor.frameTimer >= 1 / effFps) {
-    actor.frameTimer -= 1 / effFps;
+  const stepDur = 1 / Math.max(0.5, effFps);
+  if (actor.frameTimer >= stepDur) {
+    actor.frameTimer = actor.frameTimer % stepDur;
     if (lock && lock.holdLast) {
-      if (actor.frame < 3) actor.frame += 1;
+      if (actor.frame < frameCount - 1) actor.frame += 1;
     } else {
-      actor.frame = (actor.frame + 1) % 4;
+      actor.frame = (actor.frame + 1) % frameCount;
     }
-    if (actor.spriteMat.map) actor.spriteMat.map.offset.x = actor.frame * 0.25;
+    if (map) {
+      map.offset.x = actor.frame / frameCount;
+      map.userData.frame = actor.frame;
+    }
   }
   if (lock && !lock.holdLast) {
     lock.timer -= dt;
@@ -2685,7 +2724,7 @@ function playSlot(slot, targetId, guardId = null) {
     player.path = t.path.map(s => ({ ...s, quietDoor: card.id === "open" }));
     player.segT = 0;
     player.speed = card.speed;
-    player.moveAnim = card.sneak ? "sneak_e" : "walk_e";
+    player.moveAnim = card.run ? "run_e" : card.sneak ? "sneak_e" : "walk_e";
     player.hunkeredUntil = 0;
     player.noise = card.noise;
     setActorAnim(player, player.moveAnim);
@@ -2924,7 +2963,7 @@ function occupiedByOthers(c) {
   occ.add(player.path.length ? player.path[player.path.length - 1].to : player.nodeId);
   return occ;
 }
-function companionStep(c, toId, sneak) {
+function companionStep(c, toId, sneak, hurry = false) {
   const p = shortestPath(c.nodeId, toId);
   if (!p.length) return false;
   let step = p[0];
@@ -2942,8 +2981,9 @@ function companionStep(c, toId, sneak) {
   c.stamina -= 1;
   c.segT = 0;
   c.moving = true;
-  c.speed = sneak ? 3.4 : 5.0;
-  setActorAnim(c, sneak ? "sneak_e" : "walk_e");
+  const run = hurry && !sneak;
+  c.speed = run ? 6.6 : sneak ? 3.2 : 4.4;
+  setActorAnim(c, run ? "run_e" : sneak ? "sneak_e" : "walk_e");
   return true;
 }
 function nearestPickupNode(c) {
@@ -3037,7 +3077,7 @@ function updateCompanions(dt) {
         c.updateBadge();
         continue;
       }
-      if (prey && c.stamina >= 1 && companionStep(c, prey.nodeId, false)) {
+      if (prey && c.stamina >= 1 && companionStep(c, prey.nodeId, false, true)) {
         spawnPopup(c.x, c.z, "Anfall −1⚡", "#a63d32");
         c.updateBadge();
         continue;
@@ -3067,9 +3107,10 @@ function updateCompanions(dt) {
           }
         }
       }
-      const sneak = mode !== "attack";
-      if (companionStep(c, targetId, sneak)) {
-        spawnPopup(c.x, c.z, (mode === "attack" ? "Fram" : "Smyg") + " −1⚡", "#2e6b62");
+      const hurry = distToTarget >= 3 && !nodeInAnyCone(c.nodeId);
+      const sneak = !hurry && mode !== "attack";
+      if (companionStep(c, targetId, sneak, hurry)) {
+        spawnPopup(c.x, c.z, (hurry ? "Spring" : mode === "attack" ? "Fram" : "Smyg") + " −1⚡", "#2e6b62");
         c.updateBadge();
         continue;
       }
@@ -3599,7 +3640,7 @@ function animate(now) {
 
   const all = [player, marta, ...companions, ...guards].filter(Boolean);
   const actorK = Math.max(1, Math.min(3.2, camDist() / 24));
-  for (const a of all) { if (Math.abs((a.visScale || 1) - actorK) > 0.01) applyActorScale(a, actorK); stepActorAnim(a, dt, a.moving ? 8 : 4); }
+  for (const a of all) { if (Math.abs((a.visScale || 1) - actorK) > 0.01) applyActorScale(a, actorK); stepActorAnim(a, dt, animFpsFor(a)); }
 
   coneTimer += rawDt;
   if (coneTimer > 0.08) {
