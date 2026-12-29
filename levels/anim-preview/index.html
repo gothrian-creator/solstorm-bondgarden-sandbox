@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Solstorm — Astrid Smooth Animation Pilot</title>
+<style>
+  :root {
+    --bg: #ede8dc;
+    --card: #f7f3ea;
+    --ink: #2c241c;
+    --muted: #6e6152;
+    --border: #d5cbb8;
+    --accent: #3d6b4e;
+    --accent-old: #9b4f3d;
+    --accent-ink: #ffffff;
+    --ground: #c8bca8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 14px 28px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 14px;
+    margin-bottom: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 3vw, 24px);
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+  .seg {
+    display: inline-flex;
+    background: #e4ddd0;
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg button, .btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 40px;
+    padding: 0 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .seg button.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .seg button.active.old-btn {
+    background: var(--accent-old);
+  }
+  .btn {
+    background: #e4ddd0;
+    min-width: 42px;
+  }
+  .btn.active {
+    background: var(--ink);
+    color: #fff;
+  }
+  .slider-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 200px;
+    min-width: 180px;
+  }
+  .slider-box label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  input[type="range"] {
+    flex: 1;
+    height: 36px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .fps-val {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 13px;
+    min-width: 68px;
+    text-align: right;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 820px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+  .card-title {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #dce8df;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .badge.old {
+    background: #f0ddd7;
+    color: var(--accent-old);
+  }
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 340px;
+    background: radial-gradient(circle at 50% 62%, #f4efe4 0%, #e7e0d2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage-wrap.compare {
+    aspect-ratio: 16 / 10;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: auto;
+  }
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+  .status {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Astrid — Smooth Animation Pilot</h1>
+    <div class="sub">Cut-out rig · 256×256 RGBA · Feet y=238</div>
+  </header>
+
+  <div class="controls" role="toolbar" aria-label="Animation controls">
+    <div class="seg" role="group" aria-label="Version">
+      <button id="btnNew" class="active" type="button">NEW Smooth</button>
+      <button id="btnOld" class="old-btn" type="button">OLD 4-frame</button>
+      <button id="btnCmp" type="button">Side-by-Side</button>
+    </div>
+
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button id="btnPlay" class="btn active" type="button" aria-label="Play or Pause">Pause</button>
+      <button id="btnPrev" class="btn" type="button" aria-label="Previous frame">&lsaquo;</button>
+      <button id="btnNext" class="btn" type="button" aria-label="Next frame">&rsaquo;</button>
+      <button id="btnGrid" class="btn active" type="button" title="Ground line at y=238">Ground</button>
+    </div>
+
+    <div class="slider-box">
+      <label for="fpsRange">Speed</label>
+      <input id="fpsRange" type="range" min="3" max="24" step="1" value="12" />
+      <span id="fpsLabel" class="fps-val">12 fps (1.0×)</span>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="status" id="status">Loading sprite strips…</div>
+</div>
+
+<script>
+const ANIMS = [
+  {
+    id: "idle",
+    title: "Idle (East)",
+    desc: "Breathing, weight shift, alert head sway, braid lag",
+    newSrc: "./astrid_idle_e_16.webp",
+    newFrames: 16,
+    oldSrc: "../sprites/base/player_idle_e.webp",
+    oldFrames: 4,
+    oldFpsRatio: 0.5
+  },
+  {
+    id: "walk",
+    title: "Walk (East)",
+    desc: "Contact / down / passing / up stride, grounded feet",
+    newSrc: "./astrid_walk_e_12.webp",
+    newFrames: 12,
+    oldSrc: "../sprites/base/player_walk_e.webp",
+    oldFrames: 4,
+    oldFpsRatio: 0.5
+  },
+  {
+    id: "crowbar",
+    title: "Crowbar Swing (East)",
+    desc: "Overhead wind-up, lunge smear, impact hold, recovery",
+    newSrc: "./astrid_crowbar_e_14.webp",
+    newFrames: 14,
+    oldSrc: "../sprites/base/player_crowbar_e.webp",
+    oldFrames: 4,
+    oldFpsRatio: 0.5
+  }
+];
+
+let mode = "new"; // "new" | "old" | "compare"
+let playing = true;
+let showGround = true;
+let fps = 12;
+let simTime = 0;
+let lastTs = 0;
+let manualStep = 0;
+
+const grid = document.getElementById("grid");
+const statusEl = document.getElementById("status");
+const cards = [];
+
+function loadImg(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Failed to load " + src));
+    img.src = src + "?v=1";
+  });
+}
+
+for (const a of ANIMS) {
+  const card = document.createElement("section");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="card-head">
+      <span class="card-title">${a.title}</span>
+      <span class="badge" id="badge-${a.id}">${a.newFrames}f</span>
+    </div>
+    <div class="stage-wrap" id="wrap-${a.id}">
+      <canvas id="cv-${a.id}" width="512" height="512"></canvas>
+    </div>
+    <div class="card-foot">
+      <span>${a.desc}</span>
+      <span id="frame-${a.id}">1 / ${a.newFrames}</span>
+    </div>
+  `;
+  grid.appendChild(card);
+  cards.push({
+    anim: a,
+    canvas: card.querySelector("canvas"),
+    ctx: card.querySelector("canvas").getContext("2d"),
+    wrap: card.querySelector(".stage-wrap"),
+    badge: card.querySelector(".badge"),
+    frameEl: card.querySelector("#frame-" + a.id),
+    newImg: null,
+    oldImg: null
+  });
+}
+
+function setMode(next) {
+  mode = next;
+  document.getElementById("btnNew").classList.toggle("active", mode === "new");
+  document.getElementById("btnOld").classList.toggle("active", mode === "old");
+  document.getElementById("btnCmp").classList.toggle("active", mode === "compare");
+  for (const c of cards) {
+    c.wrap.classList.toggle("compare", mode === "compare");
+    if (mode === "compare") {
+      c.canvas.width = 640;
+      c.canvas.height = 400;
+      c.badge.textContent = "4f vs " + c.anim.newFrames + "f";
+      c.badge.classList.remove("old");
+    } else if (mode === "old") {
+      c.canvas.width = 512;
+      c.canvas.height = 512;
+      c.badge.textContent = "OLD · " + c.anim.oldFrames + "f";
+      c.badge.classList.add("old");
+    } else {
+      c.canvas.width = 512;
+      c.canvas.height = 512;
+      c.badge.textContent = "NEW · " + c.anim.newFrames + "f";
+      c.badge.classList.remove("old");
+    }
+  }
+  drawAll();
+}
+
+document.getElementById("btnNew").addEventListener("click", () => setMode("new"));
+document.getElementById("btnOld").addEventListener("click", () => setMode("old"));
+document.getElementById("btnCmp").addEventListener("click", () => setMode("compare"));
+
+const btnPlay = document.getElementById("btnPlay");
+btnPlay.addEventListener("click", () => {
+  playing = !playing;
+  btnPlay.textContent = playing ? "Pause" : "Play";
+  btnPlay.classList.toggle("active", playing);
+});
+
+document.getElementById("btnPrev").addEventListener("click", () => {
+  playing = false;
+  btnPlay.textContent = "Play";
+  btnPlay.classList.remove("active");
+  manualStep -= 1;
+  simTime = Math.max(0, manualStep / fps);
+  drawAll();
+});
+
+document.getElementById("btnNext").addEventListener("click", () => {
+  playing = false;
+  btnPlay.textContent = "Play";
+  btnPlay.classList.remove("active");
+  manualStep += 1;
+  simTime = Math.max(0, manualStep / fps);
+  drawAll();
+});
+
+const btnGrid = document.getElementById("btnGrid");
+btnGrid.addEventListener("click", () => {
+  showGround = !showGround;
+  btnGrid.classList.toggle("active", showGround);
+  drawAll();
+});
+
+const fpsRange = document.getElementById("fpsRange");
+const fpsLabel = document.getElementById("fpsLabel");
+fpsRange.addEventListener("input", () => {
+  fps = Number(fpsRange.value);
+  fpsLabel.textContent = fps + " fps (" + (fps / 12).toFixed(2).replace(/0$/, "") + "×)";
+});
+
+function drawSingle(ctx, img, frameIdx, dx, dy, dw, dh, label) {
+  if (showGround) {
+    const gy = dy + (238 / 256) * dh;
+    ctx.strokeStyle = "rgba(150, 128, 105, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(dx + 14, gy);
+    ctx.lineTo(dx + dw - 14, gy);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(110, 96, 80, 0.14)";
+    ctx.beginPath();
+    ctx.ellipse(dx + dw * 0.5, gy + 2, dw * 0.14, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (img) {
+    ctx.drawImage(img, frameIdx * 256, 0, 256, 256, dx, dy, dw, dh);
+  }
+  if (label) {
+    ctx.fillStyle = "rgba(44, 36, 28, 0.78)";
+    ctx.font = "bold 16px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(label, dx + dw * 0.5, dy + 24);
+  }
+}
+
+function drawAll() {
+  for (const c of cards) {
+    const ctx = c.ctx;
+    const W = c.canvas.width;
+    const H = c.canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const newIdx = Math.floor(simTime * fps) % c.anim.newFrames;
+    const oldIdx = Math.floor(simTime * fps * c.anim.oldFpsRatio) % c.anim.oldFrames;
+
+    if (mode === "compare") {
+      const s = 310;
+      const top = 66;
+      drawSingle(ctx, c.oldImg, oldIdx, 6, top, s, s, "OLD (4f)");
+      ctx.strokeStyle = "rgba(160, 148, 130, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W / 2, 16);
+      ctx.lineTo(W / 2, H - 16);
+      ctx.stroke();
+      drawSingle(ctx, c.newImg, newIdx, W / 2 + 4, top, s, s, "NEW (" + c.anim.newFrames + "f)");
+      c.frameEl.textContent = "Old " + (oldIdx + 1) + "/4 · New " + (newIdx + 1) + "/" + c.anim.newFrames;
+    } else if (mode === "old") {
+      drawSingle(ctx, c.oldImg, oldIdx, 0, 0, W, H, "");
+      c.frameEl.textContent = (oldIdx + 1) + " / " + c.anim.oldFrames;
+    } else {
+      drawSingle(ctx, c.newImg, newIdx, 0, 0, W, H, "");
+      c.frameEl.textContent = (newIdx + 1) + " / " + c.anim.newFrames;
+    }
+  }
+}
+
+function tick(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.1, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (playing) {
+    simTime += dt;
+    manualStep = Math.floor(simTime * fps);
+    drawAll();
+  }
+  requestAnimationFrame(tick);
+}
+
+Promise.all(
+  cards.flatMap(c => [
+    loadImg(c.anim.newSrc).then(img => { c.newImg = img; }),
+    loadImg(c.anim.oldSrc).then(img => { c.oldImg = img; })
+  ])
+).then(() => {
+  statusEl.textContent = "Loaded all 6 strips (3 new cut-out rig + 3 original 4-frame). Tap NEW / OLD / Side-by-Side to compare.";
+  drawAll();
+  requestAnimationFrame(tick);
+}).catch(err => {
+  statusEl.textContent = "Error: " + err.message;
+});
+</script>
+</body>
+</html>
