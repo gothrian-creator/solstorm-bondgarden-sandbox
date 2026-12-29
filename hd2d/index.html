@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <title>Solstorm — HD-2D Base &amp; Survival Prototype</title>
-    <script type="module" crossorigin src="./assets/index-Bvo5WYMY.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CbymDsdL.css">
+    <script type="module" crossorigin src="./assets/index-DTuiZFk5.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B6DaZ6re.css">
   </head>
   <body>
     <div id="app">
@@ -103,23 +103,9 @@
       </div>
 
       <!-- Bottom compact room-upgrade bar (FREE in test mode!) -->
-      <footer class="bottom-bar" aria-label="Room upgrades">
-        <button class="upg-btn" data-zone="kitchen" type="button">
-          <span class="upg-name">Kitchen</span>
-          <span class="upg-tier" data-tier-label="kitchen">Base</span>
-        </button>
-        <button class="upg-btn" data-zone="workshop" type="button">
-          <span class="upg-name">Workshop</span>
-          <span class="upg-tier" data-tier-label="workshop">Base</span>
-        </button>
-        <button class="upg-btn" data-zone="bedroom" type="button">
-          <span class="upg-name">Bedroom</span>
-          <span class="upg-tier" data-tier-label="bedroom">Base</span>
-        </button>
-        <button class="upg-btn" data-zone="yard" type="button">
-          <span class="upg-name">Yard</span>
-          <span class="upg-tier" data-tier-label="yard">Base</span>
-        </button>
+      <footer class="bottom-bar" aria-label="Byggnader">
+        <button class="bldg-overview" id="btn-overview" type="button" title="Översikt">🏡<span>Översikt</span></button>
+        <div class="bldg-scroll" id="bldg-scroll"></div>
       </footer>
     </div>
   </body>
