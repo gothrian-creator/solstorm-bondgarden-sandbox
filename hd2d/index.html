@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <title>Solstorm — HD-2D Base &amp; Survival Prototype</title>
-    <script type="module" crossorigin src="./assets/index-Bb-R10he.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-u8-jlhEL.css">
+    <script type="module" crossorigin src="./assets/index-Cdvp830l.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CbJnNXRw.css">
   </head>
   <body>
     <div id="app">
@@ -30,6 +30,9 @@
             </button>
             <button id="btn-base-next" class="base-flip-arrow" type="button" title="Nästa bas" aria-label="Nästa bas">▶</button>
           </div>
+          <button id="btn-buildings" class="pill-btn sheet-trigger" type="button" title="Byggnader, tiers & Flexrum">
+            <span class="ico">🧱</span><span class="lbl">Byggnader</span>
+          </button>
           <button id="btn-sheet" class="pill-btn sheet-trigger" type="button">
             <span class="ico">📋</span><span class="lbl">Karaktärer</span>
           </button>
@@ -55,6 +58,20 @@
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
       <div id="hint" class="hint-pill">Tap floor to walk · Tap counter/stove to prepare meal · Drag to pan</div>
       <button id="btn-action" class="action-fab hidden" type="button"></button>
+
+      <!-- Collapsible Mobile-Friendly Buildings & Flex Rooms Tester Modal -->
+      <div id="buildings-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Byggnader & Flexrum">
+        <div class="sheet-card base-modal-card buildings-modal-card">
+          <div class="sheet-header">
+            <div class="base-modal-title">
+              <span>🧱</span>
+              <span id="buildings-modal-title">Byggnader &amp; Flexrum</span>
+            </div>
+            <button id="buildings-modal-close" class="sheet-close" type="button" aria-label="Stäng">✕</button>
+          </div>
+          <div id="buildings-modal-body" class="sheet-body buildings-modal-body"></div>
+        </div>
+      </div>
 
       <!-- Mobile-friendly 9-Base Switcher Modal -->
       <div id="base-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Välj bas (9 baser)">
