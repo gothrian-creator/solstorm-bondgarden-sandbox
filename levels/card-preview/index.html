@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Solstorm · Card restyle mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Vollkorn:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink:#3a2515; --paper:#f3e6c8; --paper2:#e9d7b0; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #e8d9b8; color: var(--ink); font-family: Vollkorn, Georgia, serif; }
+  body { background-image: radial-gradient(rgba(120,84,40,.08) 1px, transparent 1.4px); background-size: 7px 7px; }
+  header { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 8px 12px; background: rgba(243,230,200,.94); border-bottom: 2px solid #6b4d30; box-shadow: 0 2px 8px rgba(40,26,12,.18); }
+  h1 { font-family: "Alegreya SC", Georgia, serif; font-size: 20px; margin: 0 8px 0 0; letter-spacing: .02em; }
+  .seg { display: inline-flex; border: 2px solid #3b2718; border-radius: 999px; overflow: hidden; background: #fbf3e0; }
+  .seg button { font: 700 14px "Alegreya SC", Georgia, serif; border: 0; background: transparent; color: var(--ink); padding: 7px 14px; min-height: 38px; cursor: pointer; }
+  .seg button + button { border-left: 2px solid #3b2718; }
+  .seg button.on { background: #3f5d55; color: #fff6e2; }
+  .lbl { font: 600 13px Vollkorn, serif; color: #5c4936; margin-left: 4px; }
+  main { padding: 12px; max-width: 1280px; margin: 0 auto; }
+  h2 { font-family: "Alegreya SC", Georgia, serif; font-size: 18px; margin: 18px 0 8px; display: flex; align-items: center; gap: 8px; }
+  h2 .sw { width: 26px; height: 7px; border-radius: 4px; display: inline-block; }
+  .sw.move { background: #606e5c; } .sw.combat { background: #963e2c; } .sw.utility { background: #b0802c; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 12px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .cell .cap { font-size: 12px; color: #5c4936; }
+
+  /* card */
+  .card { position: relative; width: 184px; height: 256px; flex: none; border-radius: 9px; overflow: hidden;
+    box-shadow: 0 6px 14px rgba(20,14,8,.38); background: #f3e6c8; transition: transform .18s ease, filter .18s ease; touch-action: manipulation; }
+  .card img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .card.old { border: 2.5px solid #3b2718; box-shadow: inset 0 0 0 2px #e2cfaa, inset 0 0 0 3.5px #6b4d30, 0 6px 14px rgba(20,14,8,.38); }
+  .card.new { border: 1.5px solid rgba(59,39,24,.55); }
+  .card.disabled.new img { filter: grayscale(.85) brightness(.93) sepia(.25); }
+  .card.disabled.old img { filter: grayscale(.75) brightness(.92); }
+  .card.disabled { opacity: .86; }
+  .card.disabled.new::after { content: ""; position: absolute; inset: 0; background: rgba(120,110,95,.18); pointer-events: none; }
+  .card.selected { transform: translateY(-14px) scale(1.06); z-index: 3;
+    filter: drop-shadow(0 0 7px #ffd45a) drop-shadow(0 0 2px #fff1b8); }
+  .card.selected.new { box-shadow: 0 0 0 3px #f2c14e, 0 14px 22px rgba(20,14,8,.45); }
+  .grid .card { width: 100%; height: auto; aspect-ratio: 184 / 256; max-width: 220px; }
+
+  .states { display: flex; flex-wrap: wrap; gap: 18px 22px; align-items: flex-end; padding: 18px 14px 10px; background: rgba(255,250,236,.55); border: 2px dashed #8a6a45; border-radius: 12px; }
+  .states .cell .card { width: 150px; height: 209px; }
+
+  /* in-game mock */
+  .mock { position: relative; margin: 0 auto; overflow: hidden; border: 3px solid #3b2718; border-radius: 10px; background: #222; box-shadow: 0 8px 20px rgba(20,14,8,.35); }
+  .mock .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+  .mock .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(to bottom, rgba(20,14,8,0), rgba(20,14,8,.55)); pointer-events: none; }
+  .mock .tag { position: absolute; top: 8px; left: 8px; font: 700 13px "Alegreya SC", Georgia, serif; background: rgba(243,230,200,.9); border: 1.5px solid #3b2718; border-radius: 8px; padding: 3px 8px; }
+  .hand { position: absolute; left: 50%; bottom: 0; width: 0; height: 0; }
+  .hand .card { position: absolute; left: 0; bottom: 0; transform-origin: 50% 120%; cursor: pointer; }
+  .hand .card.selected { filter: drop-shadow(0 0 7px #ffd45a) drop-shadow(0 0 2px #fff1b8); }
+  .stam { position: absolute; left: 10px; bottom: 12px; display: flex; align-items: center; gap: 6px; font: 700 13px "Alegreya SC", Georgia, serif; color: #fff6e2; text-shadow: 0 1px 2px #2b2118; }
+  .stam .bar { width: 70px; height: 10px; border-radius: 6px; background: #3b2d1e; border: 1.5px solid #e2cfaa; overflow: hidden; }
+  .stam .bar i { display: block; height: 100%; width: 70%; background: #d8b24a; }
+  .next { position: absolute; right: 12px; bottom: 14px; }
+  .next .card { width: 54px; height: 75px; transform: rotate(4deg); }
+  .next .nl { position: absolute; top: -17px; left: -6px; right: -6px; text-align: center; font: 700 11px "Alegreya SC", Georgia, serif; color: #fff6e2; text-shadow: 0 1px 2px #2b2118; }
+  .mocks { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: flex-start; }
+  .note { font-size: 13.5px; color: #4d3a28; line-height: 1.45; background: rgba(255,250,236,.6); border-left: 4px solid #b0802c; padding: 8px 12px; margin: 10px 0; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; margin: 4px 0 8px; }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; border: 1.5px solid #3b2718; }
+  .legend .m::before { background: #606e5c; } .legend .c::before { background: #963e2c; } .legend .u::before { background: #b0802c; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Solstorm · Card mockup</h1>
+  <span class="lbl">Cards:</span>
+  <div class="seg" id="verSeg"><button data-v="new" class="on">New</button><button data-v="old">Old</button></div>
+  <span class="lbl">State:</span>
+  <div class="seg" id="stateSeg"><button data-s="normal" class="on">Normal</button><button data-s="disabled">Greyed</button></div>
+</header>
+<main>
+  <p class="note">Mockup only. The level game itself is unchanged. Tap a card in the hand below to select or lift it. Move = green-grey, Combat = rust red, Utility = ochre.</p>
+
+  <h2>In-game size · Galaxy Tab portrait 640×880</h2>
+  <div class="mocks"><div class="mock" id="mockP" data-w="640" data-h="880"><img class="bg" src="../card-art/bg-640.webp" alt="" /><div class="shade"></div><div class="tag"></div>
+    <div class="stam"><span>⚡</span><div class="bar"><i></i></div><span id="stamP">5/7</span></div>
+    <div class="hand"></div><div class="next"><div class="nl">Next</div></div></div></div>
+
+  <h2>In-game size · landscape 1340×800</h2>
+  <div class="mocks"><div class="mock" id="mockL" data-w="1340" data-h="800"><img class="bg" src="../card-art/bg-1340.webp" alt="" /><div class="shade"></div><div class="tag"></div>
+    <div class="stam"><span>⚡</span><div class="bar"><i></i></div><span>5/7</span></div>
+    <div class="hand"></div><div class="next"><div class="nl">Next</div></div></div></div>
+
+  <h2>Card states · full size</h2>
+  <div class="states" id="states"></div>
+
+  <h2><span class="sw move"></span>Move</h2>
+  <div class="grid" id="g-move"></div>
+  <h2><span class="sw combat"></span>Combat</h2>
+  <div class="grid" id="g-combat"></div>
+  <h2><span class="sw utility"></span>Utility</h2>
+  <div class="grid" id="g-utility"></div>
+</main>
+<script>
+const CARDS = [
+  ["adv","Advance","move"],["sneak","Sneak","move"],["retreat","Retreat","move"],["sprint","Sprint","move"],["quietstep","Quiet Step","move"],
+  ["crowbar","Crowbar","combat"],["knife","Knife","combat"],["shoot","Shoot","combat"],["melee","Melee","combat"],["ranged","Ranged","combat"],
+  ["hunker","Hunker","utility"],["distract","Distract","utility"],["bandage","Bandage","utility"],["rest","Rest","utility"],["search","Search","utility"],
+  ["climb","Climb","utility"],["crawl","Crawl","utility"],["hide","Hide","utility"],["open","Open","utility"],["trap","Set Trap","utility"],
+];
+const byId = Object.fromEntries(CARDS.map(c => [c[0], c]));
+let ver = "new", state = "normal";
+const HANDS = { mockP: ["knife","sneak","crowbar","rest"], mockL: ["adv","shoot","hunker","search"] };
+const NEXT = { mockP: "bandage", mockL: "open" };
+const selected = { mockP: -1, mockL: 2 };
+const DISABLED_IN_HAND = { mockP: 2, mockL: 1 }; // one greyed card in each hand when state = disabled
+
+function src(id, oldUnaff) {
+  if (ver === "old") return "../card-art/old/" + id + (oldUnaff ? "_unaffordable" : "") + ".webp";
+  return "../card-art/" + id + ".webp";
+}
+function mkCard(id, opts = {}) {
+  const el = document.createElement("div");
+  el.className = "card " + ver + (opts.disabled ? " disabled" : "") + (opts.selected ? " selected" : "");
+  const img = document.createElement("img");
+  img.src = src(id, ver === "old" && opts.disabled && (id === "sprint" || id === "crowbar"));
+  img.alt = byId[id][1];
+  img.draggable = false;
+  el.appendChild(img);
+  el.dataset.card = id;
+  return el;
+}
+function renderGrids() {
+  for (const cat of ["move","combat","utility"]) {
+    const g = document.getElementById("g-" + cat); g.innerHTML = "";
+    CARDS.filter(c => c[2] === cat).forEach(([id, name]) => {
+      const cell = document.createElement("div"); cell.className = "cell";
+      cell.appendChild(mkCard(id, { disabled: state === "disabled" }));
+      const cap = document.createElement("div"); cap.className = "cap"; cap.textContent = name;
+      cell.appendChild(cap); g.appendChild(cell);
+    });
+  }
+}
+function renderStates() {
+  const s = document.getElementById("states"); s.innerHTML = "";
+  const items = [["crowbar","Normal",{}],["crowbar","Greyed · can't afford",{disabled:true}],["crowbar","Selected · lifted",{selected:true}],["hunker","Normal",{}],["hunker","Greyed",{disabled:true}],["hunker","Selected · lifted",{selected:true}]];
+  for (const [id, cap, o] of items) {
+    const cell = document.createElement("div"); cell.className = "cell";
+    cell.appendChild(mkCard(id, o));
+    const c = document.createElement("div"); c.className = "cap"; c.textContent = byId[id][1] + " · " + cap;
+    cell.appendChild(c); s.appendChild(cell);
+  }
+}
+// Mirrors renderHand() sizing in game.js
+function renderMock(mid) {
+  const mock = document.getElementById(mid);
+  const W = +mock.dataset.w, H = +mock.dataset.h;
+  const avail = Math.min(W, document.documentElement.clientWidth - 30);
+  const k = avail / W;
+  mock.style.width = (W * k) + "px"; mock.style.height = (H * k) + "px";
+  mock.querySelector(".tag").textContent = (ver === "new" ? "New" : "Old") + " cards · " + W + "×" + H + (k < 1 ? " · shown at " + Math.round(k * 100) + "%" : "");
+  const hand = mock.querySelector(".hand"); hand.innerHTML = "";
+  hand.style.transform = "scale(" + k + ")";
+  const ids = HANDS[mid], n = ids.length;
+  const small = W < 860;
+  let cw = small ? 104 : 124, ch = small ? 146 : 172;
+  if (H < 620) { cw = 96; ch = 134; }
+  const maxFan = W - (small ? 70 : 110) * 2;
+  const fit = maxFan / (cw * (small ? 0.8 : 0.88) * 3 + cw);
+  if (fit < 1) { cw = Math.floor(cw * fit); ch = Math.floor(ch * fit); }
+  const spread = cw * (small ? 0.8 : 0.88);
+  ids.forEach((id, slot) => {
+    const dis = state === "disabled" && DISABLED_IN_HAND[mid] === slot;
+    const sel = selected[mid] === slot;
+    const el = mkCard(id, { disabled: dis, selected: sel });
+    el.style.width = cw + "px"; el.style.height = ch + "px"; el.style.marginLeft = (-cw / 2) + "px";
+    const off = slot - (n - 1) / 2;
+    const rot = off * (small ? 5 : 4);
+    const drop = Math.abs(off) * (small ? 5 : 6);
+    const sunk = sel ? -ch * 0.16 : -ch * 0.02;
+    el.style.transform = "translate(" + (off * spread) + "px, " + (sunk + drop) + "px) rotate(" + rot + "deg)" + (sel ? " scale(1.12)" : "");
+    el.style.zIndex = String(sel ? 7 : slot + 1);
+    el.addEventListener("pointerup", () => { selected[mid] = selected[mid] === slot ? -1 : slot; renderMock(mid); });
+    hand.appendChild(el);
+  });
+  const nx = mock.querySelector(".next");
+  nx.querySelectorAll(".card").forEach(e => e.remove());
+  const nc = mkCard(NEXT[mid]); nx.appendChild(nc);
+  nc.style.width = (small ? 42 : 54) + "px"; nc.style.height = (small ? 58 : 75) + "px";
+  mock.querySelector(".stam").style.transform = "scale(" + k + ")";
+  mock.querySelector(".stam").style.transformOrigin = "left bottom";
+  nx.style.transform = "scale(" + k + ")"; nx.style.transformOrigin = "right bottom";
+}
+function renderAll() { renderGrids(); renderStates(); renderMock("mockP"); renderMock("mockL"); }
+document.getElementById("verSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  ver = b.dataset.v; [...e.currentTarget.children].forEach(x => x.classList.toggle("on", x === b)); renderAll();
+});
+document.getElementById("stateSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state = b.dataset.s; [...e.currentTarget.children].forEach(x => x.classList.toggle("on", x === b)); renderAll();
+});
+window.addEventListener("resize", () => { renderMock("mockP"); renderMock("mockL"); });
+renderAll();
+</script>
+</body>
+</html>
