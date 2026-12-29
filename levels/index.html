@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Vollkorn:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./style.css?v=6.1" />
+    <link rel="stylesheet" href="./style.css?v=6.2" />
     <script type="importmap">
       { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
     </script>
@@ -22,7 +22,7 @@
         <div class="hud-group">
           <a href="../hd2d/" class="pill-btn back-link" title="Return to Base Builder">← Base</a>
           <span id="run-badge" class="stat-pill run-pill">Run 1</span>
-          <span id="hp-badge" class="stat-pill hp-pill">♥ 3/3</span>
+          <span id="hp-badge" class="stat-pill hp-pill">♥ 6/6</span>
           <span id="inv-badge" class="stat-pill inv-pill" title="Picked up items">🎒 0</span>
         </div>
         <div class="hud-group">
@@ -33,6 +33,7 @@
             <button class="seg-btn" data-party="3" type="button">3</button>
             <button class="seg-btn" data-party="4" type="button">4</button>
           </div>
+          <button id="btn-slowmo" class="pill-btn active" type="button" aria-pressed="true" title="30% slow-motion while dragging a card">Slow-Mo</button>
           <button id="btn-pause" class="pill-btn" type="button" aria-pressed="false">❚❚ Pause</button>
           <button id="btn-tactical" class="pill-btn" type="button" aria-pressed="false">Tactical</button>
           <button id="btn-reset" class="pill-btn" type="button" title="Restart run">Reset</button>
@@ -76,8 +77,8 @@
 
         <div id="defeat-modal" class="end-modal hidden" role="dialog" aria-modal="true">
           <div class="end-card">
-            <h2>Party Overrun!</h2>
-            <p id="defeat-desc">The militia guards caught Astrid. Stay out of the cones, use cover, and time your cards while stamina refills.</p>
+            <h2>Captured!</h2>
+            <p id="defeat-desc">The militia guards captured Astrid and took the loot you were carrying. No permadeath — regroup and try the run again.</p>
             <div class="end-actions">
               <button id="btn-retry" class="pill-btn primary" type="button">Retry Run</button>
               <a href="../hd2d/" class="pill-btn">← Base</a>
@@ -103,6 +104,6 @@
     <div id="drag-ghost" class="pcard ghost hidden" aria-hidden="true"></div>
     <div id="fly-layer" class="fly-layer" aria-hidden="true"></div>
 
-    <script type="module" src="./game.js?v=6.1"></script>
+    <script type="module" src="./game.js?v=6.2"></script>
   </body>
 </html>

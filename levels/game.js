@@ -16,8 +16,8 @@ if (window.visualViewport) {
 // ---------------------------------------------------------------------------
 // Persistent progress: cycling deck (cards added by rewards)
 // ---------------------------------------------------------------------------
-const STORAGE_KEY = "solstorm_levels_v5";
-const STARTER_DECK = ["adv", "sneak", "adv", "sneak", "retreat", "hunker", "melee", "ranged", "distract", "bandage", "rest", "sneak"];
+const STORAGE_KEY = "solstorm_levels_v62";
+const STARTER_DECK = ["adv", "sneak", "adv", "sneak", "retreat", "hunker", "crowbar", "knife", "shoot", "distract", "bandage", "rest"];
 
 function loadSave() {
   try {
@@ -47,8 +47,11 @@ const CARD_DEFS = {
   sprint:    { id: "sprint",    cost: 3, name: "Sprint",     meta: "up to 3 paths",  target: "move", hops: 3, speed: 8.0, noise: 10, sneak: false, art: "sprint",  tint: "#f0d3a8" },
   quietstep: { id: "quietstep", cost: 1, name: "Quiet Step", meta: "1–2 · silent",   target: "move", hops: 2, speed: 3.8, noise: 0,  sneak: true,  art: "quiet",   tint: "#d6e0d8" },
   hunker:    { id: "hunker",    cost: 0, name: "Hunker",     meta: "hide 4 s",       target: "self", art: "shield",  tint: "#e8d9b4" },
-  melee:     { id: "melee",     cost: 2, name: "Melee",      meta: "guard · 2 dmg",  target: "guard", range: 1, dmg: 2, art: "crowbar", tint: "#ecd0c4" },
-  ranged:    { id: "ranged",    cost: 1, name: "Ranged",     meta: "2 paths · 1 dmg",target: "guard", range: 2, dmg: 1, art: "bottle",  tint: "#e4d2c8" },
+  crowbar:   { id: "crowbar",   cost: 2, name: "Crowbar",    meta: "1 step · 3 dmg", target: "guard", range: 1, dmg: 3, noise: 4, anim: "crowbar_e", art: "crowbar", tint: "#ecd0c4" },
+  knife:     { id: "knife",     cost: 1, name: "Knife",      meta: "1 step · 2 quiet", target: "guard", range: 1, dmg: 2, noise: 2, anim: "knife_e", art: "knife", tint: "#e8d4cc" },
+  shoot:     { id: "shoot",     cost: 2, name: "Shoot",      meta: "pistol · 3 dmg", target: "guard", range: 3, dmg: 3, noise: 18, ranged: true, ammo: true, anim: "shoot_e", art: "pistol", tint: "#e4d2c8" },
+  melee:     { id: "melee",     cost: 2, name: "Melee",      meta: "guard · 2 dmg",  target: "guard", range: 1, dmg: 2, noise: 4, anim: "crowbar_e", art: "crowbar", tint: "#ecd0c4" },
+  ranged:    { id: "ranged",    cost: 1, name: "Ranged",     meta: "2 paths · 1 dmg",target: "guard", range: 2, dmg: 1, noise: 14, ranged: true, anim: "shoot_e", art: "bottle",  tint: "#e4d2c8" },
   distract:  { id: "distract",  cost: 1, name: "Distract",   meta: "throw can · lure", target: "node", range: 3, art: "can", tint: "#eadcb8" },
   bandage:   { id: "bandage",   cost: 1, name: "Bandage",    meta: "heal +1 ♥",      target: "self", art: "bandage", tint: "#f0e4dc" },
   rest:      { id: "rest",      cost: 0, name: "Rest",       meta: "+3 ⚡ stamina",   target: "self", art: "thermos", tint: "#dfe6cc" },
@@ -64,7 +67,7 @@ const REWARD_POOL = [
 ];
 
 function getMaxStamina() { return 7 + (saveState.maxStaminaBonus || 0); }
-function getMaxHp() { return 3 + (saveState.maxHpBonus || 0); }
+function getMaxHp() { return 6 + (saveState.maxHpBonus || 0); }
 const STAMINA_REGEN_SEC = 1.5;
 
 // ---------------------------------------------------------------------------
@@ -227,10 +230,10 @@ const LAYOUT_V61 = {
   // Produce
   prW: [-10.9, 3.3], prN: [-10.2, -3.4], prS: [-10.8, 8.9],
   prC: [-8.3, 1.7], prN2: [-6.9, -4.3], prS2: [-6.3, 8.2], prE: [-3.3, 3.5],
-  // Aisles (wavy)
-  n0: [-0.6, -6.6], n1: [4.6, -5.4], n2: [9.3, -6.7], n3: [14.7, -5.3], n4: [19.6, -6.5],
-  m0: [-0.3, 0.6], m1: [4.7, 1.9], m2: [9.7, 0.4], m3: [14.2, 1.9], m4: [19.7, 0.6],
-  s0: [-0.7, 8.0], s1: [4.3, 9.3], s2: [9.8, 7.8], s3: [14.7, 9.2], s4: [19.3, 8.0],
+  // Aisles (v6.2: winding around shelf ends, pallet stacks & end-cap displays)
+  n0: [-0.8, -7.7], n1: [4.5, -4.5], n2: [9.4, -7.9], n3: [14.8, -4.4], n4: [19.7, -7.6],
+  m0: [-0.6, -0.4], m1: [4.6, 2.8], m2: [9.6, -0.5], m3: [14.3, 2.9], m4: [19.8, -0.4],
+  s0: [-0.9, 6.9], s1: [4.4, 9.8], s2: [9.7, 6.9], s3: [14.8, 9.7], s4: [19.4, 6.9],
   // Back corridor
   b0: [-3.7, -14.3], b1: [4.2, -13.3], b2: [9.8, -14.6], b3: [14.2, -13.3], b4: [19.8, -14.6], b5: [26.3, -13.6],
   // Checkouts
@@ -262,12 +265,14 @@ const EXTRA_PROPS = [
   { id: "palVest", kind: "low", type: "pallet", x: -15.9, z: 4.6 },
   { id: "palPrN", kind: "low", type: "pallet", x: -8.4, z: -3.7 },
   { id: "binB0", kind: "tall", type: "bin", x: -4.6, z: -15.7 },
-  // aisles: low pallet stacks at the shelf ends, tall shelf-end displays
-  { id: "palN1", kind: "low", type: "pallet", x: 4.6, z: -4.0 },
-  { id: "palN3", kind: "low", type: "pallet", x: 14.7, z: -3.9 },
-  { id: "palM3", kind: "low", type: "pallet", x: 14.2, z: 3.3 },
-  { id: "palS3", kind: "low", type: "pallet", x: 14.7, z: 7.8 },
-  { id: "dispS2", kind: "tall", type: "display", x: 9.8, z: 6.5 },
+  // aisles: low pallet stacks & end-cap displays that paths weave around
+  { id: "palN1", kind: "low", type: "pallet", x: 4.5, z: -6.1 },
+  { id: "dispN2", kind: "tall", type: "display", x: 9.4, z: -5.9 },
+  { id: "palN3", kind: "low", type: "pallet", x: 14.8, z: -6.0 },
+  { id: "dispM1", kind: "tall", type: "display", x: 4.6, z: 1.0 },
+  { id: "palM3", kind: "low", type: "pallet", x: 14.3, z: 1.2 },
+  { id: "palS3", kind: "low", type: "pallet", x: 14.8, z: 8.1 },
+  { id: "dispS2", kind: "tall", type: "display", x: 9.7, z: 8.6 },
   { id: "dispSt1", kind: "tall", type: "display", x: 22.4, z: 17.3 },
   // checkouts
   { id: "palCkN", kind: "low", type: "pallet", x: 23.6, z: -5.5 },
@@ -299,6 +304,11 @@ const DETOUR_NODES = {
   dkDet: [43.0, 4.6, "Loading Dock", "open"],
   ydDet: [59.6, -2.6, "Back Yard", "open"],
   ydDet2: [65.6, 5.2, "Back Yard", "open"],
+  // v6.2: store aisle end-cap detours
+  aisDet1: [1.8, -6.3, "Aisles", "open"],
+  aisDet2: [12.1, -6.4, "Aisles", "half"],
+  aisDet3: [7.2, 1.8, "Aisles", "open"],
+  aisDet4: [17.1, 8.6, "Aisles", "open"],
 };
 for (const [id, v] of Object.entries(DETOUR_NODES)) NODES[id] = [v[0], v[1], v[2]];
 const DETOUR_EDGES = [
@@ -310,6 +320,10 @@ const DETOUR_EDGES = [
   ["dk1", "dkDet"], ["dkDet", "dkS"],
   ["ydN", "ydDet"], ["ydDet", "yd2"],
   ["ydS2", "ydDet2"], ["ydDet2", "exit"],
+  ["n0", "aisDet1"], ["aisDet1", "n1"],
+  ["n2", "aisDet2"], ["aisDet2", "n3"],
+  ["m1", "aisDet3"], ["aisDet3", "m2"],
+  ["s3", "aisDet4"], ["aisDet4", "s4"],
 ];
 for (const e of DETOUR_EDGES) EDGES.push(e);
 
@@ -449,7 +463,7 @@ const SPRITE_BASE = "./sprites/npc-sprites/";
 function spriteUrl(relPath) { return relPath.startsWith("base/") ? "./sprites/" + relPath : SPRITE_BASE + relPath; }
 const ENV_BASE = "./assets/env/";
 const texLoader = new THREE.TextureLoader();
-const ASSET_V = "5.1";
+const ASSET_V = "6.2";
 const texCache = new Map();
 const stripWaiters = new Map();
 const stripMaterials = new Set();
@@ -544,6 +558,9 @@ const STRIPS = {
     alarmed_e: "enemies/hog/vakt-milis/vakt-milis_alarmed_e.webp",
     walk_n: "enemies/hog/vakt-milis/vakt-milis_walk_n.webp",
     walk_s: "enemies/hog/vakt-milis/vakt-milis_walk_s.webp",
+    attack_e: "enemies/hog/vakt-milis/vakt-milis_attack_e.webp",
+    hit_e: "enemies/hog/vakt-milis/vakt-milis_hit_e.webp",
+    down_e: "enemies/hog/vakt-milis/vakt-milis_down_e.webp",
     icon: "icons/vakt-milis_icon.webp",
   },
   villager: {
@@ -554,12 +571,20 @@ const STRIPS = {
     walk_s: "neutral/byborna/bybo-smabyn/bybo-smabyn_walk_s.webp",
     icon: "icons/bybo-smabyn_icon.webp",
   },
-  // v6.1: base-builder characters (hd2d player + Erik), walk cycles generated from their strips
+  // v6.2: base-builder characters (Astrid + Erik) with full per-card & combat animation strips
   basePlayer: {
     idle_e: "base/player_idle_e.webp",
     walk_e: "base/player_walk_e.webp",
     walk_n: "base/player_walk_n.webp",
     walk_s: "base/player_walk_s.webp",
+    crowbar_e: "base/player_crowbar_e.webp",
+    knife_e: "base/player_knife_e.webp",
+    shoot_e: "base/player_shoot_e.webp",
+    melee_e: "base/player_crowbar_e.webp",
+    sneak_e: "base/player_sneak_e.webp",
+    crouch_e: "base/player_crouch_e.webp",
+    hit_e: "base/player_hit_e.webp",
+    down_e: "base/player_down_e.webp",
     icon: "base/player_icon.webp",
   },
   erik: {
@@ -567,6 +592,11 @@ const STRIPS = {
     walk_e: "base/erik_walk_e.webp",
     walk_n: "base/erik_walk_n.webp",
     walk_s: "base/erik_walk_s.webp",
+    sneak_e: "base/erik_sneak_e.webp",
+    crouch_e: "base/erik_crouch_e.webp",
+    melee_e: "base/erik_melee_e.webp",
+    hit_e: "base/erik_hit_e.webp",
+    down_e: "base/erik_down_e.webp",
     icon: "base/erik_icon.webp",
   },
   survivor: {
@@ -1327,12 +1357,14 @@ function buildNodes() {
     g.position.set(n.x, 0.06 + (n.y > 0 ? n.y + 0.02 : 0), n.z);
     const halo = new THREE.Mesh(new THREE.RingGeometry(1.35, 1.8, 36), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
     halo.rotation.x = -Math.PI / 2;
-    halo.position.y = -0.01;
+    halo.position.y = -0.02;
+    halo.renderOrder = 0;
     g.add(halo);
-    const marker = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3.3), new THREE.MeshBasicMaterial({ map: markerTexture(n.kind, n.isExit), transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    const marker = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3.3), new THREE.MeshBasicMaterial({ map: markerTexture(n.kind, n.isExit), transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide }));
     marker.rotation.x = -Math.PI / 2;
+    marker.position.y = -0.01;
     marker.userData.node = n;
-    marker.renderOrder = 2;
+    marker.renderOrder = 1;
     g.add(marker);
     scene.add(g);
     nodeMeshes.set(n.id, { group: g, halo, marker, ring: marker, fill: marker });
@@ -1600,15 +1632,18 @@ function buildPickups() {
 // ---------------------------------------------------------------------------
 function paintNameBadge(c, text, bg, stamina = null, maxStamina = null, detect = null) {
   const extra = stamina !== null || detect !== null;
-  c.width = 256; c.height = extra ? 72 : 52;
+  if (c.width !== 256 || c.height !== 72) { c.width = 256; c.height = 72; }
   const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+  const py = extra ? 4 : 15;
+  const ph = extra ? 62 : 42;
   ctx.fillStyle = bg;
-  ctx.beginPath(); ctx.roundRect(14, 4, 228, extra ? 62 : 42, 16); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(14, py, 228, ph, 16); ctx.fill();
   ctx.strokeStyle = "#f2e5c6"; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = "#fff9eb";
   ctx.font = "700 23px Georgia, serif";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(text, 128, extra ? 24 : 26);
+  ctx.fillText(text, 128, extra ? 24 : 36);
   if (extra) {
     const bx = 36, by = 43, bw = 184, bh = 12;
     ctx.fillStyle = "#20160e";
@@ -1657,6 +1692,24 @@ function spawnPopup(x, z, text, color = "#2e6b62") {
   scene.add(sp);
   popups.push({ sprite: sp, tex, age: 0, dur: 1.6 });
 }
+const flashes = [];
+function spawnMuzzleFlash(fx, fz, tx, tz) {
+  const dx = tx - fx, dz = tz - fz;
+  const len = Math.hypot(dx, dz) || 1;
+  const sx = fx + (dx / len) * 0.9, sz = fz + (dz / len) * 0.9;
+  const orb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.42, 10, 10),
+    new THREE.MeshBasicMaterial({ color: 0xfff099, transparent: true, opacity: 0.95 })
+  );
+  orb.position.set(sx, 1.55, sz);
+  orb.renderOrder = 9;
+  scene.add(orb);
+  const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(sx, 1.55, sz), new THREE.Vector3(tx, 1.45, tz)]);
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xffd56b, transparent: true, opacity: 0.9 }));
+  line.renderOrder = 9;
+  scene.add(line);
+  flashes.push({ orb, line, age: 0, dur: 0.22 });
+}
 
 function createActor({ id, role, stripSet, nodeId, label, tint = 0xffffff, height = 2.6, hp = 3, badgeMode = "none", maxStamina = 5 }) {
   const n = NODE_BY_ID.get(nodeId);
@@ -1672,82 +1725,113 @@ function createActor({ id, role, stripSet, nodeId, label, tint = 0xffffff, heigh
   const spriteMesh = new THREE.Mesh(new THREE.PlaneGeometry(height, height), spriteMat);
   spriteMesh.rotation.x = -0.34;
   spriteMesh.position.y = height * 0.44;
+  spriteMesh.renderOrder = 5;
   group.add(spriteMesh);
 
   const iconMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: loadTex(spriteUrl(stripSet.icon)), transparent: true, alphaTest: 0.08 }));
   iconMesh.rotation.x = -Math.PI / 2;
   iconMesh.position.y = 0.14;
+  iconMesh.renderOrder = 5;
   iconMesh.visible = false;
   group.add(iconMesh);
 
   const bg = role === "guard" ? "rgba(145, 42, 34, 0.92)" : role === "villager" ? "rgba(116, 86, 48, 0.92)" : "rgba(38, 30, 22, 0.88)";
-  const badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeNameBadge(label, bg), transparent: true, depthTest: false }));
-  badge.scale.set(2.0, 0.41, 1);
-  badge.position.y = height + 0.25;
+  const badgeCanvas = document.createElement("canvas");
+  badgeCanvas.width = 256; badgeCanvas.height = 72;
+  paintNameBadge(badgeCanvas, label, bg);
+  const badgeTex = new THREE.CanvasTexture(badgeCanvas);
+  badgeTex.colorSpace = THREE.SRGBColorSpace;
+  badgeTex.generateMipmaps = false;
+  badgeTex.minFilter = THREE.LinearFilter;
+  badgeTex.magFilter = THREE.LinearFilter;
+  badgeTex.wrapS = THREE.ClampToEdgeWrapping;
+  badgeTex.wrapT = THREE.ClampToEdgeWrapping;
+  const badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex, transparent: true, depthTest: false }));
+  badge.scale.set(2.0, 0.5625, 1);
+  badge.position.y = height + 0.28;
   badge.renderOrder = 8;
   group.add(badge);
 
   scene.add(group);
   return {
-    id, role, label, bg, stripSet, group, spriteMesh, spriteMat, iconMesh, badge, badgeMode, height, visScale: 1,
-    nodeId, x: n.x, z: n.z, facing: 1, animKey: "idle_e", frame: 0, frameTimer: 0,
+    id, role, label, bg, stripSet, group, spriteMesh, spriteMat, iconMesh, badge, badgeCanvas, badgeMode, height, visScale: 1,
+    nodeId, x: n.x, z: n.z, facing: 1, animKey: "idle_e", frame: 0, frameTimer: 0, animLock: null, downed: false,
     hp, alive: true, path: [], speed: 4, moving: false, segT: 0,
     stamina: maxStamina, maxStamina, thinkTimer: 1 + Math.random(),
     hunkeredUntil: 0, seen: false, detect: 0,
     updateBadge(detect = null) {
       const showStam = this.badgeMode === "stamina";
       const showDet = this.badgeMode === "detect" && detect !== null && detect > 0.02;
-      // quantise and skip redraws when nothing visible changed (no per-frame canvas/texture allocation)
       const q = showStam ? Math.round(this.stamina * 8) : showDet ? Math.round(detect * 16) : -1;
       const key = (showStam ? "s" : showDet ? "d" : "n") + q;
       if (this.badgeKey === key) return;
       this.badgeKey = key;
-      if (!this.badge.material.map || !this.badgeCanvas) {
-        this.badgeCanvas = document.createElement("canvas");
-        this.badge.material.map = new THREE.CanvasTexture(this.badgeCanvas);
-        this.badge.material.map.colorSpace = THREE.SRGBColorSpace;
-      }
       paintNameBadge(this.badgeCanvas, this.label, this.bg, showStam ? q / 8 : null, showStam ? this.maxStamina : null, showDet ? q / 16 : null);
       this.badge.material.map.needsUpdate = true;
       const bk = this.badgeK || 1;
-      this.badge.scale.set(2.0 * bk, (showStam || showDet ? 0.56 : 0.41) * bk, 1);
-      this.badge.material.needsUpdate = true;
+      this.badge.scale.set(2.0 * bk, 0.5625 * bk, 1);
     },
   };
 }
-// Pick the directional strip: walk_n / walk_s when moving away / toward the camera,
-// walk_e otherwise (west is mirrored). Falls back to the side strip when missing.
+// Pick the directional strip: walk_n / walk_s for normal walks away/toward camera;
+// keep sneak_e when sneaking so the sneak strip always plays!
 function resolveAnimKey(actor, key) {
   const set = actor.stripSet;
-  const walking = key === "walk_e" || key === "sneak_e";
-  if (walking && (actor.dir === "n" || actor.dir === "s")) {
+  if (key === "sneak_e" && set.sneak_e) return "sneak_e";
+  if (key === "walk_e" && (actor.dir === "n" || actor.dir === "s")) {
     const dk = "walk_" + actor.dir;
     if (set[dk]) return dk;
   }
   if (set[key]) return key;
   if (key === "sneak_e" && set.walk_e) return "walk_e";
+  if ((key === "crowbar_e" || key === "knife_e") && set.melee_e) return "melee_e";
   return "idle_e";
 }
-function setActorAnim(actor, key) {
+function setActorAnim(actor, key, force = false) {
+  if (!force && actor.animLock && actor.animLock.key !== key) return;
+  if (!force && actor.downed && key !== "down_e") return;
   actor.wantKey = key;
   const rk = resolveAnimKey(actor, key);
   const path = actor.stripSet[rk] || actor.stripSet.idle_e;
-  if (actor.animKey === rk) return;
+  if (actor.animKey === rk && !force) return;
   actor.animKey = rk;
   actor.frame = 0;
+  actor.frameTimer = 0;
   const prev = actor.spriteMat.map;
   actor.spriteMat.map = cloneStrip(path);
+  if (actor.spriteMat.map) actor.spriteMat.map.offset.x = 0;
   actor.spriteMat.needsUpdate = true;
   if (prev && prev !== actor.spriteMat.map) prev.dispose();
 }
+function playActorAnim(actor, key, { dur = 0.55, fps = 7.5, holdLast = false, onDone = null } = {}) {
+  actor.animLock = { key, timer: dur, dur, fps, holdLast, onDone };
+  setActorAnim(actor, key, true);
+}
 function stepActorAnim(actor, dt, fps = 6) {
+  const lock = actor.animLock;
+  const effFps = lock ? lock.fps : fps;
   actor.frameTimer += dt;
-  if (actor.frameTimer >= 1 / fps) {
-    actor.frameTimer -= 1 / fps;
-    actor.frame = (actor.frame + 1) % 4;
+  if (actor.frameTimer >= 1 / effFps) {
+    actor.frameTimer -= 1 / effFps;
+    if (lock && lock.holdLast) {
+      if (actor.frame < 3) actor.frame += 1;
+    } else {
+      actor.frame = (actor.frame + 1) % 4;
+    }
     if (actor.spriteMat.map) actor.spriteMat.map.offset.x = actor.frame * 0.25;
   }
-  if (actor.wantKey && actor.moving) setActorAnim(actor, actor.wantKey);
+  if (lock && !lock.holdLast) {
+    lock.timer -= dt;
+    if (lock.timer <= 0) {
+      const cb = lock.onDone;
+      actor.animLock = null;
+      if (cb) cb();
+      else if (!actor.downed && !actor.moving) {
+        setActorAnim(actor, actor === player && elapsedRun < actor.hunkeredUntil ? "crouch_e" : "idle_e");
+      }
+    }
+  }
+  if (!lock && actor.wantKey && actor.moving) setActorAnim(actor, actor.wantKey);
   const k = actor.visScale || 1;
   const mirror = actor.facing < 0 && !(actor.animKey === "walk_n" || actor.animKey === "walk_s");
   actor.spriteMesh.scale.set(mirror ? -k : k, k, 1);
@@ -1997,6 +2081,18 @@ function drawCardArt(def, affordable = true) {
     ctx.beginPath(); ctx.moveTo(-30, 40); ctx.lineTo(14, -22); ctx.quadraticCurveTo(26, -40, 40, -30); ctx.stroke();
     ctx.strokeStyle = "#3b2718"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(-30, 40); ctx.lineTo(14, -22); ctx.stroke();
+  } else if (art === "knife") {
+    ctx.fillStyle = "#c8ced4";
+    ctx.beginPath(); ctx.moveTo(-8, 8); ctx.lineTo(36, -34); ctx.quadraticCurveTo(32, -8, 6, 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#6e462a";
+    ctx.beginPath(); ctx.moveTo(-8, 8); ctx.lineTo(-34, 34); ctx.lineTo(-22, 44); ctx.lineTo(6, 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (art === "pistol") {
+    ctx.fillStyle = "#4d5258";
+    ctx.beginPath(); ctx.roundRect(-34, -24, 72, 22, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#6e462a";
+    ctx.beginPath(); ctx.moveTo(-26, -2); ctx.lineTo(-8, -2); ctx.lineTo(-16, 38); ctx.lineTo(-34, 34); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f2cf66";
+    ctx.beginPath(); ctx.arc(44, -14, 7, 0, Math.PI * 2); ctx.fill();
   } else if (art === "bottle") {
     ctx.fillStyle = "#5f7f5a";
     ctx.beginPath(); ctx.moveTo(-12, -44); ctx.lineTo(12, -44); ctx.lineTo(12, -20); ctx.lineTo(24, -4); ctx.lineTo(24, 42); ctx.lineTo(-24, 42); ctx.lineTo(-24, -4); ctx.lineTo(-12, -20); ctx.closePath();
@@ -2184,11 +2280,12 @@ function cardBlockReason(cardId, originId = player ? player.nodeId : null) {
     case "hide": return n.kind === "hide" ? null : "no hiding spot";
     case "search": return nodeHasItem(originId) ? null : (n.kind === "loot" ? "nothing left" : "nothing to search");
     case "trap": return n.kind !== "trap" ? "no trap slot" : armedTraps.has(originId) ? "trap already set" : null;
-    case "melee": {
+    case "melee": case "crowbar": case "knife": {
       const near = guards.some(g => g.alive && (g.nodeId === originId || nb.some(x => x.node.id === g.nodeId)));
       return near ? null : "no guard next to you";
     }
-    case "ranged": {
+    case "ranged": case "shoot": {
+      if (card.ammo && pistolAmmo <= 0) return "out of ammo";
       const c = rangedCandidates(originId, card);
       if (!c.length) return "no enemy in range";
       if (!c.some(x => x.los)) return "no line of fire";
@@ -2268,7 +2365,7 @@ function refreshContextHand() {
     if (slot >= 0) { cycle.push(handSlots[slot]); handSlots[slot] = mv; changed = true; }
   }
   // bring in situational cards that just became possible here (Hunker at cover, Search at loot, ...)
-  const SITUATIONAL = ["hunker", "search", "hide", "climb", "crawl", "open", "trap", "melee", "ranged"];
+  const SITUATIONAL = ["hunker", "search", "hide", "climb", "crawl", "open", "trap", "crowbar", "knife", "shoot", "melee", "ranged"];
   for (const sid of SITUATIONAL) {
     if (handSlots.includes(sid) || !cardUsable(sid)) continue;
     const slot = handSlots.findIndex((id, i) => i !== held && id !== "rest"
@@ -2332,7 +2429,7 @@ function getValidTargets(cardId, fromId = null, ignoreContext = false) {
   if (card.target === "guard") {
     for (const g of guards) {
       if (!g.alive) continue;
-      if (cardId === "ranged") {
+      if (card.ranged || cardId === "ranged" || cardId === "shoot") {
         const c = rangedCandidates(originId, card).find(x => x.guard === g);
         if (!c) continue;
         if (c.los) res.guards.set(g.id, { guard: g, cost: card.cost });
@@ -2386,16 +2483,27 @@ function showLosLines(valid, originId) {
 function refreshHighlights(pulse = 0) {
   const cardId = activeCardId || (selectedSlot >= 0 ? handSlots[selectedSlot] : null);
   const valid = getValidTargets(cardId);
-  showLosLines(cardId === "ranged" && player ? valid : null, player ? player.nodeId : null);
+  const isRangedCard = cardId === "ranged" || cardId === "shoot";
+  showLosLines(isRangedCard && player ? valid : null, player ? player.nodeId : null);
   const guardNodes = new Set([...valid.guards.values()].map(v => v.guard.nodeId));
   const validEdges = new Set();
   for (const v of valid.nodes.values()) if (v.path) for (const st of v.path) validEdges.add(st.edge.i);
+
+  // v6.2: track occupied nodes so markers shrink & fade beneath standing characters
+  const occupied = new Set();
+  if (player) occupied.add(player.nodeId);
+  if (marta) occupied.add(marta.nodeId);
+  for (const c of companions) occupied.add(c.nodeId);
+  for (const g of guards) occupied.add(g.nodeId);
 
   for (const n of NODE_LIST) {
     const m = nodeMeshes.get(n.id);
     const isHere = player && n.id === player.nodeId;
     const isValid = valid.nodes.has(n.id) || guardNodes.has(n.id);
     const isHover = hoveredNodeId === n.id && isValid;
+    const isOcc = occupied.has(n.id);
+    m.marker.scale.setScalar(isOcc && !isHover ? 0.52 : 1.0);
+    m.marker.material.opacity = isOcc && !isHover ? 0.25 : 0.92;
     if (isHover) {
       m.halo.material.opacity = 0.95; m.halo.material.color.setHex(0xfff1a0);
       m.group.scale.setScalar(1.32);
@@ -2404,8 +2512,8 @@ function refreshHighlights(pulse = 0) {
       m.halo.material.color.setHex(guardNodes.has(n.id) ? 0xe0705a : 0xffd24d);
       m.group.scale.setScalar(1.1 + 0.05 * Math.sin(pulse * 5));
     } else if (isHere) {
-      m.halo.material.opacity = 0.7; m.halo.material.color.setHex(0x4ba89b);
-      m.group.scale.setScalar(1.05);
+      m.halo.material.opacity = 0.55; m.halo.material.color.setHex(0x4ba89b);
+      m.group.scale.setScalar(1.0);
     } else {
       m.halo.material.opacity = 0;
       m.group.scale.setScalar(1);
@@ -2488,7 +2596,7 @@ function triggerAlarm(n, text) {
 // Scripted events
 let evPatrol = false, evBlock = false, evAlarm = false;
 function spawnGuard(id, label, nodeId, route) {
-  const g = createActor({ id, role: "guard", stripSet: STRIPS.guard, nodeId, label, height: 2.7, hp: 2 });
+  const g = createActor({ id, role: "guard", stripSet: STRIPS.guard, nodeId, label, height: 2.7, hp: 4 });
   g.route = route; g.routeIdx = 0; g.viewRange = 8.2; g.halfAngle = 0.46; g.viewAngle = 0; g.state = "patrol";
   g.speed = 2.3; g.wait = 0.4; g.investigate = null; g.phase = Math.random() * 6;
   g.cone = createViewCone();
@@ -2594,31 +2702,49 @@ function playSlot(slot, targetId, guardId = null) {
       setActorAnim(player, "crouch_e");
       spawnPopup(player.x, player.z, card.name + " +" + add + " ⚡", "#4f7d44");
     } else if (card.id === "search") {
+      playActorAnim(player, "crouch_e", { dur: 0.45, fps: 6 });
       checkPickupAt(player.nodeId);
     } else if (card.id === "hide") {
       player.hunkeredUntil = elapsedRun + 6;
-      setActorAnim(player, "crouch_e");
+      setActorAnim(player, "crouch_e", true);
       spawnPopup(player.x, player.z, "Hidden", "#2f4a2a");
     } else if (card.id === "trap") {
       armedTraps.add(player.nodeId);
+      playActorAnim(player, "crouch_e", { dur: 0.45, fps: 6 });
       spawnPopup(player.x, player.z, "Trap set", "#6b4a8a");
     } else if (card.id === "bandage") {
       if (playerHp >= getMaxHp()) { stamina += card.cost; setHint("Already at full health."); return false; }
       playerHp = Math.min(getMaxHp(), playerHp + 1);
+      playActorAnim(player, "crouch_e", { dur: 0.45, fps: 6 });
       spawnPopup(player.x, player.z, "Bandage +1 ♥", "#2f8a57");
     }
   } else if (card.target === "guard") {
     let g = guardId ? guards.find(x => x.id === guardId) : null;
     if (!g && targetId) g = guards.find(x => x.alive && x.nodeId === targetId);
     if (!g || !valid.guards.has(g.id) || card.cost > stamina + 1e-6) return false;
+    if (card.ammo && pistolAmmo <= 0) return false;
     stamina -= card.cost;
-    setActorAnim(player, "melee_e");
+    if (card.ammo) pistolAmmo -= 1;
     player.facing = g.x >= player.x ? 1 : -1;
+    const animKey = card.anim || (card.ranged ? "shoot_e" : "crowbar_e");
+    playActorAnim(player, animKey, { dur: card.ranged ? 0.65 : 0.58, fps: 7.5 });
+    if (card.ranged) spawnMuzzleFlash(player.x, player.z, g.x, g.z);
+    if (card.noise) alertGuardsByNoise(player.x, player.z, card.noise);
     g.hp -= card.dmg;
-    spawnPopup(g.x, g.z, card.name + " −" + card.dmg, "#a63d32");
-    if (g.hp <= 0) { g.alive = false; g.group.visible = false; g.cone.mesh.visible = false; spawnPopup(g.x, g.z, "Guard down!", "#2e6b62"); }
-    else { g.state = "alarmed"; setActorAnim(g, "alarmed_e"); }
-    setTimeout(() => { if (player && !player.moving) setActorAnim(player, "idle_e"); }, 500);
+    g.facing = player.x >= g.x ? 1 : -1;
+    spawnPopup(g.x, g.z, card.name + " −" + card.dmg + (card.ammo ? " (" + pistolAmmo + " ammo)" : ""), "#a63d32");
+    if (g.hp <= 0) {
+      g.alive = false;
+      g.downed = true;
+      g.path = [];
+      g.cone.mesh.visible = false;
+      playActorAnim(g, "down_e", { dur: 0.7, fps: 6.5, holdLast: true });
+      spawnPopup(g.x, g.z, "Guard down!", "#2e6b62");
+    } else {
+      g.state = "alarmed";
+      g.chaseId = player.nodeId;
+      playActorAnim(g, "hit_e", { dur: 0.48, fps: 8, onDone: () => { if (g.alive) setActorAnim(g, "alarmed_e"); } });
+    }
   } else if (card.target === "node") {
     if (!valid.nodes.has(targetId) || card.cost > stamina + 1e-6) return false;
     stamina -= card.cost;
@@ -2742,16 +2868,25 @@ function updateDetection(dt) {
     seenBy.lastSeen = player.nodeId;
     if (player.detect >= 1) {
       player.detect = 0.25;
-      playerHp -= 1;
+      playerHp = Math.max(0, playerHp - 1);
       seenBy.state = "alarmed";
       seenBy.chaseId = player.nodeId;
       seenBy.investigate = null;
       seenBy.wait = 0;
-      setActorAnim(seenBy, "alarmed_e");
-      spawnPopup(player.x, player.z, "Spotted! −1 ♥", "#a63d32");
+      seenBy.facing = player.x >= seenBy.x ? 1 : -1;
+      playActorAnim(seenBy, "attack_e", { dur: 0.55, fps: 7.5, onDone: () => { if (seenBy.alive) setActorAnim(seenBy, "alarmed_e"); } });
+      player.facing = seenBy.x >= player.x ? 1 : -1;
+      spawnPopup(player.x, player.z, "Guard strike! −1 ♥", "#a63d32");
       if (playerHp <= 0) {
-        gameOver = true;
-        defeatModal.classList.remove("hidden");
+        player.alive = false;
+        player.downed = true;
+        player.path = [];
+        inventory = []; // Captured: lose carried loot, no permadeath
+        playActorAnim(player, "down_e", { dur: 0.7, fps: 6.5, holdLast: true });
+        spawnPopup(player.x, player.z, "Captured!", "#a63d32");
+        setTimeout(() => { gameOver = true; defeatModal.classList.remove("hidden"); }, 650);
+      } else {
+        playActorAnim(player, "hit_e", { dur: 0.48, fps: 8 });
       }
     }
   } else {
@@ -2884,10 +3019,19 @@ function updateCompanions(dt) {
         c.stamina -= 1;
         prey.hp -= 1;
         c.facing = prey.x >= c.x ? 1 : -1;
-        setActorAnim(c, "melee_e");
+        playActorAnim(c, "melee_e", { dur: 0.58, fps: 7.5 });
         spawnPopup(prey.x, prey.z, c.label + " −1", "#a63d32");
         prey.state = "alarmed";
-        if (prey.hp <= 0) { prey.alive = false; prey.group.visible = false; prey.cone.mesh.visible = false; spawnPopup(prey.x, prey.z, "Guard down!", "#2e6b62"); }
+        if (prey.hp <= 0) {
+          prey.alive = false;
+          prey.downed = true;
+          prey.path = [];
+          prey.cone.mesh.visible = false;
+          playActorAnim(prey, "down_e", { dur: 0.7, fps: 6.5, holdLast: true });
+          spawnPopup(prey.x, prey.z, "Guard down!", "#2e6b62");
+        } else {
+          playActorAnim(prey, "hit_e", { dur: 0.48, fps: 8, onDone: () => { if (prey.alive) setActorAnim(prey, "alarmed_e"); } });
+        }
         c.thinkTimer = 1.1;
         c.updateBadge();
         continue;
@@ -2983,6 +3127,7 @@ function initRun() {
   pauseBtn.classList.remove("active"); pauseBtn.textContent = "❚❚ Pause"; pauseOverlay.classList.add("hidden");
   stamina = getMaxStamina();
   playerHp = getMaxHp();
+  pistolAmmo = 6;
   inventory = [];
   elapsedRun = 0;
   rewardModal.classList.add("hidden");
@@ -2998,6 +3143,7 @@ function initRun() {
 
   player = createActor({ id: "astrid", role: "player", stripSet: STRIPS.basePlayer, nodeId: "start", label: "Astrid", height: 2.7, badgeMode: "detect" });
   player.onArriveNode = onPlayerArrive;
+  player.updateBadge(0);
   lastZone = "Car Park";
   marta = createActor({ id: "marta", role: "villager", stripSet: STRIPS.villager, nodeId: "prN", label: "Märta", height: 2.45 });
 
@@ -3012,7 +3158,7 @@ function initRun() {
   }
 
   for (const spec of GUARD_SPECS) {
-    const g = createActor({ id: spec.id, role: "guard", stripSet: STRIPS.guard, nodeId: spec.start, label: spec.label, height: 2.7, hp: 2 });
+    const g = createActor({ id: spec.id, role: "guard", stripSet: STRIPS.guard, nodeId: spec.start, label: spec.label, height: 2.7, hp: 4 });
     g.route = spec.route; g.routeIdx = 0; g.viewRange = 8.2; g.halfAngle = 0.46; g.viewAngle = 0; g.state = "patrol";
     g.speed = 2.3; g.wait = 0.8; g.investigate = null; g.phase = Math.random() * 6;
     g.cone = createViewCone();
@@ -3402,6 +3548,17 @@ function resize() {
 new ResizeObserver(resize).observe(viewportEl);
 resize();
 
+let pistolAmmo = 6;
+let slowMoEnabled = true;
+const slowMoBtn = document.getElementById("btn-slowmo");
+if (slowMoBtn) {
+  slowMoBtn.addEventListener("click", () => {
+    slowMoEnabled = !slowMoEnabled;
+    slowMoBtn.classList.toggle("active", slowMoEnabled);
+    slowMoBtn.setAttribute("aria-pressed", String(slowMoEnabled));
+    slowMoBtn.textContent = slowMoEnabled ? "Slow-Mo" : "Slow-Mo Off";
+  });
+}
 let clockPrev = performance.now(), elapsed = 0, hudTimer = 0, miniTimer = 0, coneTimer = 0, hiTimer = 0;
 const camPos = new THREE.Vector3();
 
@@ -3409,7 +3566,9 @@ function animate(now) {
   requestAnimationFrame(animate);
   const rawDt = Math.min(0.05, (now - clockPrev) / 1000);
   clockPrev = now;
-  const dt = paused || gameOver ? 0 : rawDt;
+  const slowActive = slowMoEnabled && !!cardDrag && !paused && !gameOver;
+  viewportEl.classList.toggle("slowmo-dragging", slowActive);
+  const dt = paused || gameOver ? 0 : rawDt * (slowActive ? 0.3 : 1.0);
   elapsed += rawDt;
   elapsedRun += dt;
 
@@ -3451,6 +3610,20 @@ function animate(now) {
   }
   for (const sp of pickupSprites.values()) sp.position.y = 1.0 + 0.14 * Math.sin(elapsed * 3.2 + sp.position.x);
 
+  for (let i = flashes.length - 1; i >= 0; i--) {
+    const f = flashes[i];
+    f.age += rawDt;
+    const op = Math.max(0, 1 - f.age / f.dur);
+    f.orb.material.opacity = op;
+    f.orb.scale.setScalar(1 + f.age * 3.5);
+    f.line.material.opacity = op;
+    if (f.age >= f.dur) {
+      scene.remove(f.orb); scene.remove(f.line);
+      f.orb.geometry.dispose(); f.orb.material.dispose();
+      f.line.geometry.dispose(); f.line.material.dispose();
+      flashes.splice(i, 1);
+    }
+  }
   for (let i = popups.length - 1; i >= 0; i--) {
     const p = popups[i];
     p.age += rawDt;
@@ -3553,6 +3726,31 @@ window.__solstormDebug = {
   select: (slot) => { selectedSlot = slot; activeCardId = handSlots[slot]; renderHand(); refreshHighlights(); },
   screenOf: (id) => { const n = NODE_BY_ID.get(id); return worldToClient(n.x, n.y || 0, n.z); },
   teleport: (id) => { const n = NODE_BY_ID.get(id); player.nodeId = id; player.x = n.x; player.z = n.z; player.path = []; player.group.position.set(n.x, n.y || 0, n.z); },
+  playSlot: (slot, targetId, guardId) => playSlot(slot, targetId, guardId),
+  animState: () => ({
+    player: { animKey: player?.animKey, frame: player?.frame, hp: playerHp, maxHp: getMaxHp(), downed: player?.downed },
+    companions: companions.map(c => ({ name: c.label, animKey: c.animKey, frame: c.frame, mode: c.mode })),
+    guards: guards.map(g => ({ id: g.id, animKey: g.animKey, frame: g.frame, hp: g.hp, alive: g.alive, downed: g.downed })),
+    pistolAmmo, slowMoEnabled,
+  }),
+  playAnim: (who, key, holdLast = false) => {
+    const a = who === "player" ? player : who === "erik" ? companions[0] : guards.find(g => g.id === who);
+    if (!a) return false;
+    playActorAnim(a, key, { dur: 1.2, fps: 6, holdLast });
+    return a.animKey;
+  },
+  spawnFlash: (gid) => {
+    const g = guards.find(x => x.id === gid);
+    if (g && player) spawnMuzzleFlash(player.x, player.z, g.x, g.z);
+  },
+  setGuardPos: (gid, nid) => {
+    const g = guards.find(x => x.id === gid), n = NODE_BY_ID.get(nid);
+    if (g && n) { g.nodeId = nid; g.x = n.x; g.z = n.z; g.path = []; g.group.position.set(n.x, n.y || 0, n.z); }
+  },
+  setStamina: (v) => { stamina = v; syncHud(); },
+  setHp: (v) => { playerHp = v; syncHud(); },
+  setKey: (v) => { hasKey = !!v; },
+  panTo: (x, z, zm) => { userPanned = true; camTarget.x = x; camTarget.z = z; if (zm) zoom = zm; },
 };
 
 initRun();
