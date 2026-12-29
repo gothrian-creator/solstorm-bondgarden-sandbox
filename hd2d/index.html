@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <title>Solstorm — HD-2D Base &amp; Survival Prototype</title>
-    <script type="module" crossorigin src="./assets/index-R40sFshD.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BnMbmT2o.css">
+    <script type="module" crossorigin src="./assets/index-Ddp7FxZM.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cpvv2xho.css">
   </head>
   <body>
     <div id="app">
@@ -36,6 +36,9 @@
           <button id="btn-sheet" class="pill-btn sheet-trigger" type="button">
             <span class="ico">📋</span><span class="lbl">Karaktärer</span>
           </button>
+          <button id="btn-wardrobe" class="pill-btn sheet-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Kläder">
+            <span class="ico">🎒</span><span class="lbl">Kläder</span>
+          </button>
           <a href="../levels/" class="pill-btn" style="text-decoration:none" title="Open Combat Levels">Levels →</a>
         </div>
         <div class="env-pills">
@@ -55,6 +58,17 @@
       <div id="res-bar" class="res-bar" aria-label="Resources"></div>
 
       <!-- Contextual action / toast -->
+      
+      <div id="wardrobe-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Kläder">
+        <div class="sheet-card wardrobe-card">
+          <div class="sheet-header">
+            <span>🎒 Kläder</span>
+            <button id="wardrobe-close" class="sheet-close" type="button" aria-label="Stäng">✕</button>
+          </div>
+          <div id="wardrobe-body" class="sheet-body wardrobe-body"></div>
+        </div>
+      </div>
+
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
       <div id="hint" class="hint-pill">Tap floor to walk · Tap counter/stove to prepare meal · Drag to pan</div>
       <button id="btn-action" class="action-fab hidden" type="button"></button>
