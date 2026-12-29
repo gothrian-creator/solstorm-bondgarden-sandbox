@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <title>Solstorm — HD-2D Base &amp; Survival Prototype</title>
-    <script type="module" crossorigin src="./assets/index-Rd8D9A1E.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CMoMNZgm.css">
+    <script type="module" crossorigin src="./assets/index-B0CI8PBO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DIHJsvhH.css">
   </head>
   <body>
     <div id="app">
@@ -36,8 +36,8 @@
           <button id="btn-sheet" class="pill-btn sheet-trigger" type="button">
             <span class="ico">📋</span><span class="lbl">Karaktärer</span>
           </button>
-          <button id="btn-wardrobe" class="pill-btn sheet-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Karaktär &amp; Utrustning">
-            <span class="ico">🎒</span><span class="lbl">Karaktär</span>
+          <button id="btn-wardrobe" class="pill-btn sheet-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Utrustning &amp; Ryggsäck">
+            <span class="ico">🎒</span><span class="lbl">Utrustning</span>
           </button>
           <a href="../levels/" class="pill-btn" style="text-decoration:none" title="Open Combat Levels">Levels →</a>
         </div>
@@ -63,7 +63,13 @@
         <div class="sheet-card char-inv-card">
           <div class="sheet-header char-inv-header">
             <div class="char-inv-title-wrap">
-              <span class="char-inv-ico">🎒</span>
+              <span class="char-inv-emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 5V4a3 3 0 0 1 6 0v1"/>
+                  <rect x="4" y="6" width="16" height="15" rx="3"/>
+                  <path d="M4 11h16M8 11v3M16 11v3M8 16h8"/>
+                </svg>
+              </span>
               <div id="char-inv-tabs" class="char-inv-tabs" role="tablist"></div>
             </div>
             <button id="wardrobe-close" class="sheet-close" type="button" aria-label="Stäng">✕</button>
