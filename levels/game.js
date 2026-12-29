@@ -117,7 +117,7 @@ const EDGES = [
   ["cpNW","back1"],["back1","back2"],["back2","back3"],["back3","cpNE"],
   ["cpN","cpNE"],["cpC","cpE"],["cpS","cpSE"],["cpNE","cpE"],["cpE","cpSE"],
   ["cpS","corral"],["cpSE","corral"],
-  ["cpE","gate"],["cpNE","gate"],["gate","ent"],
+  ["cpE","gate"],["cpNE","gate"],["gate","ent","door"],
   ["ent","vest","door"],["vest","vestN"],["vest","prW"],["vestN","prN"],
   ["prW","prN"],["prW","prS"],["prW","prC"],["prN","prN2"],["prC","prN2"],["prC","prS2"],["prS","prS2"],["prC","prE"],
   ["prN2","n0"],["prE","m0"],["prS2","s0"],
@@ -461,7 +461,7 @@ const SPRITE_BASE = "./sprites/npc-sprites/";
 function spriteUrl(relPath) { return relPath.startsWith("base/") ? "./sprites/" + relPath : SPRITE_BASE + relPath; }
 const ENV_BASE = "./assets/env/";
 const texLoader = new THREE.TextureLoader();
-const ASSET_V = "6.4";
+const ASSET_V = "6.5";
 const texCache = new Map();
 const stripWaiters = new Map();
 const stripMaterials = new Set();
@@ -593,6 +593,8 @@ const STRIPS = {
     crouch_e: "base/player_crouch_e.webp",
     hit_e: "base/player_hit_e.webp",
     down_e: "base/player_down_e.webp",
+    roll_e: "base/player_roll_e.webp",
+    dodge_e: "base/player_dodge_e.webp",
     icon: "base/player_icon.webp",
   },
   erik: {
@@ -606,6 +608,8 @@ const STRIPS = {
     melee_e: "base/erik_melee_e.webp",
     hit_e: "base/erik_hit_e.webp",
     down_e: "base/erik_down_e.webp",
+    roll_e: "base/erik_roll_e.webp",
+    dodge_e: "base/erik_dodge_e.webp",
     icon: "base/erik_icon.webp",
   },
   // v6.3: Signe, the scout — second companion, own strips incl. knife melee, hit and down
@@ -620,6 +624,8 @@ const STRIPS = {
     melee_e: "base/signe_melee_e.webp",
     hit_e: "base/signe_hit_e.webp",
     down_e: "base/signe_down_e.webp",
+    roll_e: "base/signe_roll_e.webp",
+    dodge_e: "base/signe_dodge_e.webp",
     icon: "base/signe_icon.webp",
   },
 };
@@ -1825,7 +1831,10 @@ function playActorAnim(actor, key, { dur = 0.55, fps = 7.5, holdLast = false, on
 }
 function animFpsFor(actor) {
   const fc = (actor.spriteMat.map && actor.spriteMat.map.userData.frameCount) || 4;
-  if (!actor.moving) return 4;
+  if (!actor.moving) {
+    if (actor.animKey === "crouch_e") return fc >= 8 ? 7.5 : 4;
+    return 4;
+  }
   if (actor.wantKey === "run_e") {
     if (actor.animKey === "run_e") {
       // Scale run fps slightly with movement speed (~13.5 for Advance, ~15 for Sprint)
@@ -1834,7 +1843,7 @@ function animFpsFor(actor) {
     // N/S fallback to walk_n/walk_s plays faster when running
     return fc >= 8 ? 14.5 : 10;
   }
-  if (actor.animKey === "sneak_e") return 6.5;
+  if (actor.animKey === "sneak_e") return fc >= 8 ? 10.5 : 6.5;
   if (actor.animKey === "walk_e" || actor.animKey === "walk_n" || actor.animKey === "walk_s") {
     return fc >= 8 ? 11 : 8;
   }
@@ -2587,8 +2596,11 @@ function checkPickupAt(nodeId, who = player) {
   }
 }
 function onPlayerArrive(step) {
-  if (step.quietDoor) { /* opened quietly with the Open card */ }
-  else if (step.edge.type === "door") {
+  if (step.quietDoor) {
+    openedDoors.add(step.edge.i);
+    spawnPopup(player.x, player.z, "Door opened · quiet", "#2e6b62");
+  } else if (step.edge.type === "door" && !openedDoors.has(step.edge.i)) {
+    openedDoors.add(step.edge.i);
     spawnPopup(player.x, player.z, "Door squeaks!", "#a63d32");
     alertGuardsByNoise(player.x, player.z, 16);
   }
@@ -2718,16 +2730,37 @@ function playSlot(slot, targetId, guardId = null) {
   }
 
   if (card.target === "move") {
-    const t = valid.nodes.get(targetId);
+    let effTarget = targetId;
+    if (card.id === "open" && (!effTarget || effTarget === player.nodeId || !valid.nodes.has(effTarget)) && valid.nodes.size > 0) {
+      // Allow playing Open directly on the current door node by choosing the first unopened (or first valid) door neighbor
+      let pick = null;
+      for (const [nid, info] of valid.nodes) {
+        if (!pick) pick = nid;
+        if (info.path[0] && !openedDoors.has(info.path[0].edge.i)) { pick = nid; break; }
+      }
+      if (pick) effTarget = pick;
+    }
+    const t = valid.nodes.get(effTarget);
     if (!t || t.cost > stamina + 1e-6) return false;
     stamina -= t.cost;
     player.path = t.path.map(s => ({ ...s, quietDoor: card.id === "open" }));
     player.segT = 0;
+    player.moving = true;
     player.speed = card.speed;
     player.moveAnim = card.run ? "run_e" : card.sneak ? "sneak_e" : "walk_e";
     player.hunkeredUntil = 0;
     player.noise = card.noise;
-    setActorAnim(player, player.moveAnim);
+    if (card.id === "retreat") {
+      playActorAnim(player, "roll_e", {
+        dur: 0.58,
+        fps: 14,
+        onDone: () => {
+          if (!player.downed) setActorAnim(player, player.moving ? player.moveAnim : "crouch_e");
+        },
+      });
+    } else {
+      setActorAnim(player, player.moveAnim);
+    }
     if (card.noise > 0) alertGuardsByNoise(player.x, player.z, card.noise);
   } else if (card.target === "self") {
     if (!valid.nodes.has(targetId) || card.cost > stamina + 1e-6) return false;
@@ -2742,7 +2775,7 @@ function playSlot(slot, targetId, guardId = null) {
       setActorAnim(player, "crouch_e");
       spawnPopup(player.x, player.z, card.name + " +" + add + " ⚡", "#4f7d44");
     } else if (card.id === "search") {
-      playActorAnim(player, "crouch_e", { dur: 0.45, fps: 6 });
+      playActorAnim(player, "crouch_e", { dur: 0.55, fps: 10 });
       checkPickupAt(player.nodeId);
     } else if (card.id === "hide") {
       player.hunkeredUntil = elapsedRun + 6;
@@ -2750,12 +2783,12 @@ function playSlot(slot, targetId, guardId = null) {
       spawnPopup(player.x, player.z, "Hidden", "#2f4a2a");
     } else if (card.id === "trap") {
       armedTraps.add(player.nodeId);
-      playActorAnim(player, "crouch_e", { dur: 0.45, fps: 6 });
+      playActorAnim(player, "crouch_e", { dur: 0.55, fps: 10 });
       spawnPopup(player.x, player.z, "Trap set", "#6b4a8a");
     } else if (card.id === "bandage") {
       if (playerHp >= getMaxHp()) { stamina += card.cost; setHint("Already at full health."); return false; }
       playerHp = Math.min(getMaxHp(), playerHp + 1);
-      playActorAnim(player, "crouch_e", { dur: 0.45, fps: 6 });
+      playActorAnim(player, "crouch_e", { dur: 0.55, fps: 10 });
       spawnPopup(player.x, player.z, "Bandage +1 ♥", "#2f8a57");
     }
   } else if (card.target === "guard") {
@@ -2767,7 +2800,7 @@ function playSlot(slot, targetId, guardId = null) {
     if (card.ammo) pistolAmmo -= 1;
     player.facing = g.x >= player.x ? 1 : -1;
     const animKey = card.anim || (card.ranged ? "shoot_e" : "crowbar_e");
-    playActorAnim(player, animKey, { dur: card.ranged ? 0.65 : 0.58, fps: 7.5 });
+    playActorAnim(player, animKey, { dur: card.ranged ? 0.64 : 0.62, fps: card.ranged ? 12.5 : 13 });
     if (card.ranged) spawnMuzzleFlash(player.x, player.z, g.x, g.z);
     if (card.noise) alertGuardsByNoise(player.x, player.z, card.noise);
     g.hp -= card.dmg;
@@ -2778,12 +2811,12 @@ function playSlot(slot, targetId, guardId = null) {
       g.downed = true;
       g.path = [];
       g.cone.mesh.visible = false;
-      playActorAnim(g, "down_e", { dur: 0.7, fps: 6.5, holdLast: true });
+      playActorAnim(g, "down_e", { dur: 0.75, fps: 11, holdLast: true });
       spawnPopup(g.x, g.z, "Guard down!", "#2e6b62");
     } else {
       g.state = "alarmed";
       g.chaseId = player.nodeId;
-      playActorAnim(g, "hit_e", { dur: 0.48, fps: 8, onDone: () => { if (g.alive) setActorAnim(g, "alarmed_e"); } });
+      playActorAnim(g, "hit_e", { dur: 0.54, fps: 14.5, onDone: () => { if (g.alive) setActorAnim(g, "alarmed_e"); } });
     }
   } else if (card.target === "node") {
     if (!valid.nodes.has(targetId) || card.cost > stamina + 1e-6) return false;
@@ -2889,6 +2922,62 @@ function updateGuards(dt) {
   }
 }
 
+let forcedDodgeRoll = null; // debug hook: number in [0,1] or null for Math.random()
+function computeDodgeChance(actor) {
+  let chance = 0.25; // 25% base dodge chance
+  if (actor && elapsedRun < (actor.hunkeredUntil || 0)) chance += 0.15; // 40% when hunkered
+  else if (actor && (actor.animKey === "sneak_e" || (actor.moving && actor.moveAnim === "sneak_e") || actor.mode === "sneak")) chance += 0.10; // 35% when sneaking
+  return Math.min(0.6, chance);
+}
+function rollDodge(actor) {
+  const r = forcedDodgeRoll !== null ? forcedDodgeRoll : Math.random();
+  forcedDodgeRoll = null;
+  return r < computeDodgeChance(actor);
+}
+function resolveGuardStrikeOnPlayer(seenBy) {
+  seenBy.state = "alarmed";
+  seenBy.chaseId = player.nodeId;
+  seenBy.investigate = null;
+  seenBy.wait = 0;
+  seenBy.facing = player.x >= seenBy.x ? 1 : -1;
+  playActorAnim(seenBy, "attack_e", { dur: 0.62, fps: 13, onDone: () => { if (seenBy.alive) setActorAnim(seenBy, "alarmed_e"); } });
+  player.facing = seenBy.x >= player.x ? 1 : -1;
+  if (rollDodge(player)) {
+    playActorAnim(player, "dodge_e", { dur: 0.56, fps: 14.5 });
+    spawnPopup(player.x, player.z, "Dodged", "#2e6b62");
+    return "dodged";
+  }
+  playerHp = Math.max(0, playerHp - 1);
+  spawnPopup(player.x, player.z, "Guard strike! −1 ♥", "#a63d32");
+  if (playerHp <= 0) {
+    player.alive = false;
+    player.downed = true;
+    player.path = [];
+    inventory = []; // Captured: lose carried loot, no permadeath
+    playActorAnim(player, "down_e", { dur: 0.75, fps: 11, holdLast: true });
+    spawnPopup(player.x, player.z, "Captured!", "#a63d32");
+    setTimeout(() => { gameOver = true; defeatModal.classList.remove("hidden"); }, 650);
+    return "down";
+  }
+  playActorAnim(player, "hit_e", { dur: 0.54, fps: 14.5 });
+  return "hit";
+}
+function resolveGuardStrikeOnCompanion(g, c) {
+  if (!g || !g.alive || !c || c.downed) return "none";
+  g.facing = c.x >= g.x ? 1 : -1;
+  playActorAnim(g, "attack_e", { dur: 0.62, fps: 13, onDone: () => { if (g.alive) setActorAnim(g, "alarmed_e"); } });
+  c.facing = g.x >= c.x ? 1 : -1;
+  if (rollDodge(c)) {
+    playActorAnim(c, "dodge_e", { dur: 0.56, fps: 14.5 });
+    spawnPopup(c.x, c.z, "Dodged", "#2e6b62");
+    return "dodged";
+  }
+  c.stamina = Math.max(0, c.stamina - 1);
+  playActorAnim(c, "hit_e", { dur: 0.54, fps: 14.5 });
+  spawnPopup(c.x, c.z, c.label + " hit!", "#a63d32");
+  return "hit";
+}
+
 function updateDetection(dt) {
   if (!player) return;
   const pNode = NODE_BY_ID.get(player.nodeId);
@@ -2908,26 +2997,7 @@ function updateDetection(dt) {
     seenBy.lastSeen = player.nodeId;
     if (player.detect >= 1) {
       player.detect = 0.25;
-      playerHp = Math.max(0, playerHp - 1);
-      seenBy.state = "alarmed";
-      seenBy.chaseId = player.nodeId;
-      seenBy.investigate = null;
-      seenBy.wait = 0;
-      seenBy.facing = player.x >= seenBy.x ? 1 : -1;
-      playActorAnim(seenBy, "attack_e", { dur: 0.55, fps: 7.5, onDone: () => { if (seenBy.alive) setActorAnim(seenBy, "alarmed_e"); } });
-      player.facing = seenBy.x >= player.x ? 1 : -1;
-      spawnPopup(player.x, player.z, "Guard strike! −1 ♥", "#a63d32");
-      if (playerHp <= 0) {
-        player.alive = false;
-        player.downed = true;
-        player.path = [];
-        inventory = []; // Captured: lose carried loot, no permadeath
-        playActorAnim(player, "down_e", { dur: 0.7, fps: 6.5, holdLast: true });
-        spawnPopup(player.x, player.z, "Captured!", "#a63d32");
-        setTimeout(() => { gameOver = true; defeatModal.classList.remove("hidden"); }, 650);
-      } else {
-        playActorAnim(player, "hit_e", { dur: 0.48, fps: 8 });
-      }
+      resolveGuardStrikeOnPlayer(seenBy);
     }
   } else {
     player.detect = Math.max(0, player.detect - dt / 1.6);
@@ -3060,7 +3130,7 @@ function updateCompanions(dt) {
         c.stamina -= 1;
         prey.hp -= 1;
         c.facing = prey.x >= c.x ? 1 : -1;
-        playActorAnim(c, "melee_e", { dur: 0.58, fps: 7.5 });
+        playActorAnim(c, "melee_e", { dur: 0.62, fps: 13 });
         spawnPopup(prey.x, prey.z, c.label + " −1", "#a63d32");
         prey.state = "alarmed";
         if (prey.hp <= 0) {
@@ -3068,10 +3138,22 @@ function updateCompanions(dt) {
           prey.downed = true;
           prey.path = [];
           prey.cone.mesh.visible = false;
-          playActorAnim(prey, "down_e", { dur: 0.7, fps: 6.5, holdLast: true });
+          playActorAnim(prey, "down_e", { dur: 0.75, fps: 11, holdLast: true });
           spawnPopup(prey.x, prey.z, "Guard down!", "#2e6b62");
         } else {
-          playActorAnim(prey, "hit_e", { dur: 0.48, fps: 8, onDone: () => { if (prey.alive) setActorAnim(prey, "alarmed_e"); } });
+          playActorAnim(prey, "hit_e", {
+            dur: 0.54,
+            fps: 14.5,
+            onDone: () => {
+              if (!prey.alive) return;
+              // Guard counter-strikes adjacent companion; companion can dodge!
+              if (Math.hypot(prey.x - c.x, prey.z - c.z) < 3.6) {
+                resolveGuardStrikeOnCompanion(prey, c);
+              } else {
+                setActorAnim(prey, "alarmed_e");
+              }
+            },
+          });
         }
         c.thinkTimer = 1.1;
         c.updateBadge();
@@ -3176,7 +3258,7 @@ function initRun() {
   defeatModal.classList.add("hidden");
   barkBox.classList.add("hidden");
   setupCycle();
-  hasKey = false; evPatrol = false; evBlock = false; evAlarm = false; armedTraps.clear();
+  hasKey = false; evPatrol = false; evBlock = false; evAlarm = false; armedTraps.clear(); openedDoors.clear();
   for (const e of EDGE_LIST) e.blocked = false;
   for (const n of NODE_LIST) n.alarmed = false;
 
@@ -3767,7 +3849,16 @@ window.__solstormDebug = {
   }),
   select: (slot) => { selectedSlot = slot; activeCardId = handSlots[slot]; renderHand(); refreshHighlights(); },
   screenOf: (id) => { const n = NODE_BY_ID.get(id); return worldToClient(n.x, n.y || 0, n.z); },
-  teleport: (id) => { const n = NODE_BY_ID.get(id); player.nodeId = id; player.x = n.x; player.z = n.z; player.path = []; player.group.position.set(n.x, n.y || 0, n.z); },
+  teleport: (id) => { const n = NODE_BY_ID.get(id); player.nodeId = id; player.x = n.x; player.z = n.z; player.path = []; player.moving = false; queued = null; player.group.position.set(n.x, n.y || 0, n.z); },
+  setNextDodgeRoll: (v) => { forcedDodgeRoll = v; },
+  triggerGuardStrike: (gid, who = "player") => {
+    const g = guards.find(x => x.id === gid) || guards.find(x => x.alive);
+    if (!g) return "no-guard";
+    if (who === "player") return resolveGuardStrikeOnPlayer(g);
+    const c = companions.find(x => x.label.toLowerCase() === who);
+    return c ? resolveGuardStrikeOnCompanion(g, c) : "no-comp";
+  },
+  openedDoors: () => [...openedDoors],
   playSlot: (slot, targetId, guardId) => playSlot(slot, targetId, guardId),
   animState: () => ({
     player: { animKey: player?.animKey, frame: player?.frame, hp: playerHp, maxHp: getMaxHp(), downed: player?.downed },
